@@ -93,8 +93,8 @@ class PeringatanDiniService
         return $minus->map(fn (Collection $baris, int $id) => $this->buat(
             self::TINGKAT_TINGGI,
             $lokasi->firstWhere('id', $id),
-            $baris->count().' bahan stoknya minus',
-            $this->daftarNama($baris->pluck('nama')).'. Cek dengan stock opname.',
+            __(':n bahan stoknya minus', ['n' => $baris->count()]),
+            __(':daftar. Cek dengan stock opname.', ['daftar' => $this->daftarNama($baris->pluck('nama'))]),
             route('admin-utama.stok', ['lokasi' => $id, 'status' => PantauanStokService::STATUS_MINUS], false)
         ))->values();
     }
@@ -111,8 +111,8 @@ class PeringatanDiniService
             ->map(fn (Collection $daftar, int $id) => $this->buat(
                 $daftar->count() >= self::SELISIH_KIRIMAN_TINGGI ? self::TINGKAT_TINGGI : self::TINGKAT_SEDANG,
                 $cabang->firstWhere('id', $id),
-                $daftar->count().' kiriman diterima dengan selisih',
-                self::HARI_PENGAMATAN.' hari terakhir: '.$this->daftarNama($daftar->pluck('nomor')).'.',
+                __(':n kiriman diterima dengan selisih', ['n' => $daftar->count()]),
+                __(':hari hari terakhir: :daftar.', ['hari' => self::HARI_PENGAMATAN, 'daftar' => $this->daftarNama($daftar->pluck('nomor'))]),
                 route('admin-utama.stok', ['lokasi' => $id], false)
             ))
             ->values();
@@ -132,8 +132,8 @@ class PeringatanDiniService
             ->map(fn (Collection $daftar, int $id) => $this->buat(
                 $daftar->count() >= self::RUSAK_TINGGI ? self::TINGKAT_TINGGI : self::TINGKAT_SEDANG,
                 $lokasi->firstWhere('id', $id),
-                $daftar->count().' laporan barang rusak/terbuang',
-                self::HARI_PENGAMATAN.' hari terakhir. Cek penyimpanan barang.',
+                __(':n laporan barang rusak/terbuang', ['n' => $daftar->count()]),
+                __(':hari hari terakhir. Cek penyimpanan barang.', ['hari' => self::HARI_PENGAMATAN]),
                 route('admin-utama.persetujuan.barang-keluar', $daftar->first()->id, false)
             ))
             ->values();
@@ -164,7 +164,7 @@ class PeringatanDiniService
             return $this->buat(
                 $luar->count() >= self::OPNAME_LUAR_TINGGI ? self::TINGKAT_TINGGI : self::TINGKAT_SEDANG,
                 $lokasi->firstWhere('id', $o->cabang_id),
-                'Opname '.$o->nomor.': '.$luar->count().' bahan selisih di luar toleransi',
+                __('Opname :nomor: :n bahan selisih di luar toleransi', ['nomor' => $o->nomor, 'n' => $luar->count()]),
                 $this->daftarNama($luar->pluck('bahanBaku.nama')).'.',
                 route('admin-utama.persetujuan.opname', $o, false)
             );
@@ -181,10 +181,10 @@ class PeringatanDiniService
             ->map(fn (Opname $o) => $this->buat(
                 self::TINGKAT_SEDANG,
                 $lokasi->firstWhere('id', $o->cabang_id),
-                'Stok dikunci opname sejak '.$o->created_at->translatedFormat('j M, H.i'),
+                __('Stok dikunci opname sejak :waktu', ['waktu' => $o->created_at->translatedFormat('j M, H.i')]),
                 $o->status === Opname::STATUS_DIKIRIM
-                    ? $o->nomor.' menunggu keputusan Anda. Transaksi lokasi ini tertahan.'
-                    : $o->nomor.' belum selesai dihitung. Transaksi lokasi ini tertahan.',
+                    ? __(':nomor menunggu keputusan Anda. Transaksi lokasi ini tertahan.', ['nomor' => $o->nomor])
+                    : __(':nomor belum selesai dihitung. Transaksi lokasi ini tertahan.', ['nomor' => $o->nomor]),
                 $o->status === Opname::STATUS_DIKIRIM ? route('admin-utama.persetujuan.opname', $o, false) : null
             ));
     }
@@ -234,9 +234,8 @@ class PeringatanDiniService
             return $this->buat(
                 self::TINGKAT_SEDANG,
                 $c,
-                'Pemakaian '.$melonjak->count().' bahan melonjak',
-                $this->daftarNama($melonjak).' pada '.Carbon::parse($hariTerakhir)->translatedFormat('j M')
-                    .' lebih dari '.self::LONJAKAN_KALI.'x rata-rata '.self::HARI_PEMBANDING.' hari sebelumnya.',
+                __('Pemakaian :n bahan melonjak', ['n' => $melonjak->count()]),
+                __(':daftar pada :tanggal lebih dari :kali x rata-rata :hari hari sebelumnya.', ['daftar' => $this->daftarNama($melonjak), 'tanggal' => Carbon::parse($hariTerakhir)->translatedFormat('j M'), 'kali' => self::LONJAKAN_KALI, 'hari' => self::HARI_PEMBANDING]),
                 route('admin-utama.stok', ['lokasi' => $c->id], false)
             );
         })->filter()->values();
@@ -268,8 +267,8 @@ class PeringatanDiniService
             return $this->buat(
                 $tanggal->isEmpty() ? self::TINGKAT_TINGGI : self::TINGKAT_SEDANG,
                 $c,
-                $tanggal->isEmpty() ? 'Penjualan 3 hari terakhir belum dicatat' : 'Penjualan kemarin belum dicatat',
-                'Stok sistem jadi lebih banyak dari fisik.',
+                $tanggal->isEmpty() ? __('Penjualan 3 hari terakhir belum dicatat') : __('Penjualan kemarin belum dicatat'),
+                __('Stok sistem jadi lebih banyak dari fisik.'),
                 null
             );
         })->filter()->values();
@@ -292,7 +291,7 @@ class PeringatanDiniService
         $tampil = $nama->take(self::MAKS_NAMA)->implode(', ');
         $sisa = $nama->count() - self::MAKS_NAMA;
 
-        return $sisa > 0 ? $tampil." dan {$sisa} lainnya" : $tampil;
+        return $sisa > 0 ? __(':daftar dan :n lainnya', ['daftar' => $tampil, 'n' => $sisa]) : $tampil;
     }
 
     private function awalPengamatan(): Carbon

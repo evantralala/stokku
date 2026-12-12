@@ -46,7 +46,7 @@ class PeriodeBukuController extends Controller
         }
 
         return redirect()->to(route('admin-utama.pengaturan').'#periode')->with('sukses',
-            'Periode '.$periode->nama.' ditutup. Arsip Excel dan cadangan bisa diunduh di Periode Buku; stok terakhir menjadi stok awal periode baru.');
+            __('Periode :nama ditutup. Arsip Excel dan cadangan bisa diunduh di Periode Buku; stok terakhir menjadi stok awal periode baru.', ['nama' => $periode->nama]));
     }
 
     public function unduh(Request $request, PeriodeBuku $periode, string $jenis): BinaryFileResponse

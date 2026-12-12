@@ -59,7 +59,7 @@ trait KelolaOpname
 
         return redirect()
             ->route($this->rute.'.lihat', $opname)
-            ->with('sukses', "Opname {$opname->nomor} dimulai. Stok lokasi ini dikunci sampai Admin Utama memutuskan.");
+            ->with('sukses', __('Opname :nomor dimulai. Stok lokasi ini dikunci sampai Admin Utama memutuskan.', ['nomor' => $opname->nomor]));
     }
 
     /** PDF hasil opname. Stok sistem dan selisih baru ikut dicetak setelah opname disetujui (hitung buta). */
@@ -148,9 +148,9 @@ trait KelolaOpname
         }
 
         $pesan = match (true) {
-            $request->mauKirim() => "Opname {$opname->nomor} dikirim ke Admin Utama. Stok tetap dikunci sampai Admin Utama memutuskan.",
-            $belum > 0           => "Hasil hitung tersimpan. Masih {$belum} bahan yang belum dihitung.",
-            default              => 'Semua bahan sudah dihitung. Periksa sekali lagi, lalu kirim ke Admin Utama.',
+            $request->mauKirim() => __('Opname :nomor dikirim ke Admin Utama. Stok tetap dikunci sampai Admin Utama memutuskan.', ['nomor' => $opname->nomor]),
+            $belum > 0           => __('Hasil hitung tersimpan. Masih :belum bahan yang belum dihitung.', ['belum' => $belum]),
+            default              => __('Semua bahan sudah dihitung. Periksa sekali lagi, lalu kirim ke Admin Utama.'),
         };
 
         return redirect()->route($this->rute.'.lihat', $opname)->with('sukses', $pesan);
@@ -166,7 +166,7 @@ trait KelolaOpname
             return redirect()->route($this->rute.'.lihat', $opname)->with('galat', $e->getMessage());
         }
 
-        return redirect()->route($this->rute)->with('sukses', "Opname {$opname->nomor} dibatalkan. Stok lokasi tidak lagi dikunci.");
+        return redirect()->route($this->rute)->with('sukses', __('Opname :nomor dibatalkan. Stok lokasi tidak lagi dikunci.', ['nomor' => $opname->nomor]));
     }
 
     private function pastikanMilikLokasi(Request $request, Opname $opname): void

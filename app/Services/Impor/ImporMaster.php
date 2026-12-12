@@ -77,7 +77,7 @@ abstract class ImporMaster extends ImporExcel
 
     public function labelDilewati(): string
     {
-        return 'Sudah ada';
+        return __('Sudah ada');
     }
 
     /**
@@ -97,7 +97,7 @@ abstract class ImporMaster extends ImporExcel
             $kunci = mb_strtolower($isi['nama']);
 
             if ($kunci !== '' && isset($ada[$kunci])) {
-                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => ['nama' => $isi['nama']], 'pesan' => ['Sudah ada.'], 'catatan' => [], 'ringkas' => [$isi['nama'], '']];
+                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => ['nama' => $isi['nama']], 'pesan' => [__('Sudah ada.')], 'catatan' => [], 'ringkas' => [$isi['nama'], '']];
 
                 continue;
             }
@@ -106,11 +106,11 @@ abstract class ImporMaster extends ImporExcel
             $pesan = $periksa['pesan'];
 
             if ($kunci === '') {
-                array_unshift($pesan, 'Nama wajib diisi.');
+                array_unshift($pesan, __('Nama wajib diisi.'));
             } elseif (mb_strlen($isi['nama']) > $this->maksNama()) {
-                array_unshift($pesan, 'Nama maksimal '.$this->maksNama().' huruf.');
+                array_unshift($pesan, __('Nama maksimal :max huruf.', ['max' => $this->maksNama()]));
             } elseif (isset($diFile[$kunci])) {
-                array_unshift($pesan, 'Nama sama dengan baris '.$diFile[$kunci].'.');
+                array_unshift($pesan, __('Nama sama dengan baris :baris.', ['baris' => $diFile[$kunci]]));
             }
 
             if ($kunci !== '') {
@@ -122,7 +122,7 @@ abstract class ImporMaster extends ImporExcel
                 'status'  => $pesan === [] ? self::STATUS_SIAP : self::STATUS_SALAH,
                 'data'    => ['nama' => $isi['nama']] + $periksa['data'],
                 'pesan'   => $pesan,
-                'catatan' => $pesan === [] ? array_values(array_unique([...(isset($arsip[$kunci]) ? ['Pernah dihapus: ditambahkan kembali, riwayat lama tersambung'] : []), ...($periksa['catatan'] ?? [])])) : [],
+                'catatan' => $pesan === [] ? array_values(array_unique([...(isset($arsip[$kunci]) ? [__('Pernah dihapus: ditambahkan kembali, riwayat lama tersambung')] : []), ...($periksa['catatan'] ?? [])])) : [],
             ];
         }
 
@@ -152,7 +152,7 @@ abstract class ImporMaster extends ImporExcel
             return [
                 'disimpan' => $siap->count(),
                 'dilewati' => count($hasil) - $siap->count(),
-                'catatan'  => [...($this->dipulihkan ? [$this->dipulihkan.' ditambahkan kembali'] : []), ...$this->catatanSetelahSimpan()],
+                'catatan'  => [...($this->dipulihkan ? [__(':n ditambahkan kembali', ['n' => $this->dipulihkan])] : []), ...$this->catatanSetelahSimpan()],
             ];
         });
     }

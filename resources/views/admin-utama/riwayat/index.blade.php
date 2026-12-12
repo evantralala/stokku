@@ -2,10 +2,10 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ $kembali }}">Kembali</a>
+    <a class="link" href="{{ $kembali }}">{{ __('Kembali') }}</a>
 @endsection
 @section('judul', $judul)
-@section('sub', $daftar->total().' catatan')
+@section('sub', __(':n catatan', ['n' => $daftar->total()]))
 
 @section('content')
     <section class="panel" data-popup-isi>

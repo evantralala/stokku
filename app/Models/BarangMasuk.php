@@ -88,7 +88,7 @@ class BarangMasuk extends Model
 
     protected function labelStatus(): Attribute
     {
-        return Attribute::get(fn () => self::TAMPILAN_STATUS[$this->status][0] ?? $this->status);
+        return Attribute::get(fn () => __(self::TAMPILAN_STATUS[$this->status][0] ?? $this->status));
     }
 
     protected function kelasStatus(): Attribute

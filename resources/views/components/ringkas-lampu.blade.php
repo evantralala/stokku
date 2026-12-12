@@ -7,7 +7,7 @@
 <span {{ $attributes->class('ringkas-lampu') }}>
     @foreach (\App\Services\PantauanStokService::TAMPILAN_LAMPU as $lampu => [$label, $kelas])
         @if (($jumlah[$lampu] ?? 0) > 0)
-            <span class="ringkas-lampu-isi {{ $kelas }}"><span class="lampu-titik" aria-hidden="true"></span>{{ $jumlah[$lampu] }} {{ mb_strtolower($label) }}</span>
+            <span class="ringkas-lampu-isi {{ $kelas }}"><span class="lampu-titik" aria-hidden="true"></span>{{ $jumlah[$lampu] }} {{ mb_strtolower(__($label)) }}</span>
         @endif
     @endforeach
 </span>

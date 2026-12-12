@@ -7,12 +7,12 @@
 --}}
 @if (($pilihanTanggal ?? []) !== [])
     <fieldset class="impor-mode impor-tanggal" data-pilih-tanggal-impor>
-        <legend class="label-isian">Tanggal</legend>
+        <legend class="label-isian">{{ __('Tanggal') }}</legend>
         <div class="pilih-segmen pilih-tanggal">
             @foreach ($pilihanTanggal as $kunci => $label)
                 <label>
                     <input type="radio" name="tanggal" value="{{ $kunci }}" form="form-impor-unggah" @checked(old('tanggal', $tanggal) === $kunci)>
-                    <span>{{ $label }}</span>
+                    <span>{{ __($label) }}</span>
                 </label>
             @endforeach
         </div>
@@ -36,7 +36,7 @@
                 @foreach ($pilihanMode as $kunci => [$label])
                     <label>
                         <input type="radio" name="mode" value="{{ $kunci }}" @checked(old('mode', $mode) === $kunci)>
-                        <span>{{ $label }}</span>
+                        <span>{{ __($label) }}</span>
                     </label>
                 @endforeach
             </div>
@@ -53,6 +53,6 @@
     @enderror
     <button type="submit" class="btn btn-gelap">
         <x-ikon nama="ceklis" />
-        Cek Isi File
+        {{ __('Cek Isi File') }}
     </button>
 </form>

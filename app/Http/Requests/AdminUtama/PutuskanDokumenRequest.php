@@ -37,10 +37,10 @@ class PutuskanDokumenRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'aksi.required'    => 'Pilih tindakan.',
-            'aksi.in'          => 'Pilih tindakan dari daftar.',
-            'catatan.required' => 'Tulis alasannya supaya pencatat tahu apa yang perlu diperbaiki.',
-            'catatan.max'      => 'Catatan maksimal :max karakter.',
+            'aksi.required'    => __('Pilih tindakan.'),
+            'aksi.in'          => __('Pilih tindakan dari daftar.'),
+            'catatan.required' => __('Tulis alasannya supaya pencatat tahu apa yang perlu diperbaiki.'),
+            'catatan.max'      => __('Catatan maksimal :max karakter.'),
         ];
     }
 }

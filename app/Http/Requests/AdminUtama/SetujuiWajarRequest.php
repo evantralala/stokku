@@ -31,9 +31,9 @@ class SetujuiWajarRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'dokumen.required' => 'Pilih minimal satu dokumen.',
-            'dokumen.max'      => 'Terlalu banyak dokumen sekaligus. Setujui sebagian dulu.',
-            'dokumen.*.regex'  => 'Ada dokumen yang tidak bisa disetujui sekaligus. Muat ulang halaman lalu coba lagi.',
+            'dokumen.required' => __('Pilih minimal satu dokumen.'),
+            'dokumen.max'      => __('Terlalu banyak dokumen sekaligus. Setujui sebagian dulu.'),
+            'dokumen.*.regex'  => __('Ada dokumen yang tidak bisa disetujui sekaligus. Muat ulang halaman lalu coba lagi.'),
         ];
     }
 }

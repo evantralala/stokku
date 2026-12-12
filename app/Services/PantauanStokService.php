@@ -127,13 +127,13 @@ class PantauanStokService
     /** Label indikator satu status: Habis, Menipis, atau Aman. */
     public static function label(string $status): string
     {
-        return self::TAMPILAN_LAMPU[self::lampu($status)][0];
+        return __(self::TAMPILAN_LAMPU[self::lampu($status)][0]);
     }
 
     /** Rincian status bila berbeda dari labelnya, mis. "Minus" atau "Di bawah minimum"; null untuk habis dan aman. */
     public static function rincian(string $status): ?string
     {
-        $rincian = self::TAMPILAN_STATUS[$status][0] ?? null;
+        $rincian = isset(self::TAMPILAN_STATUS[$status]) ? __(self::TAMPILAN_STATUS[$status][0]) : null;
 
         return $rincian === null || $rincian === self::label($status) ? null : $rincian;
     }

@@ -78,7 +78,7 @@ class KategoriController extends DataMasterController
     {
         $jumlah = $item->bahanBaku()->tampil()->count();
 
-        return $jumlah > 0 ? "Masih ada {$jumlah} bahan baku di kategori {$item->nama}. Pindahkan atau hapus bahannya dulu." : null;
+        return $jumlah > 0 ? __('Masih ada :n bahan baku di kategori :nama. Pindahkan atau hapus bahannya dulu.', ['n' => $jumlah, 'nama' => $item->nama]) : null;
     }
 
 }

@@ -14,7 +14,7 @@
 @endphp
 
 @section('crumb')
-    <a class="link" href="{{ route($rute, $parameterLokasi) }}">Stok {{ $lokasi->nama }}</a>
+    <a class="link" href="{{ route($rute, $parameterLokasi) }}">{{ __('Stok :lokasi', ['lokasi' => $lokasi->nama]) }}</a>
 @endsection
 @section('judul', $bahan->nama)
 @section('sub', $lokasi->nama)
@@ -29,45 +29,45 @@
             @if ($kondisi)
                 <dl class="detail-angka">
                     <div class="detail-angka-kotak">
-                        <dt>Stok</dt>
+                        <dt>{{ __('Stok') }}</dt>
                         <dd class="num lampu-angka {{ \App\Services\PantauanStokService::kelasLampu($kondisi['status']) }}">{{ $keBeli($kondisi['saldo']) }}</dd>
-                        <span class="detail-angka-ket">saat ini</span>
+                        <span class="detail-angka-ket">{{ __('saat ini') }}</span>
                     </div>
                     <div class="detail-angka-kotak">
-                        <dt>Minimum</dt>
-                        <dd class="num">{{ $kondisi['minimum'] > 0 ? $keBeli($kondisi['minimum']) : 'Belum diatur' }}</dd>
-                        <span class="detail-angka-ket">batas menipis</span>
+                        <dt>{{ __('Minimum') }}</dt>
+                        <dd class="num">{{ $kondisi['minimum'] > 0 ? $keBeli($kondisi['minimum']) : __('Belum diatur') }}</dd>
+                        <span class="detail-angka-ket">{{ __('batas menipis') }}</span>
                     </div>
                     <div class="detail-angka-kotak">
-                        <dt>Pakai / Hari</dt>
+                        <dt>{{ __('Pakai / Hari') }}</dt>
                         <dd class="num">{{ $kondisi['pakai_per_hari'] > 0 ? $keBeli($kondisi['pakai_per_hari']) : '—' }}</dd>
-                        <span class="detail-angka-ket">rata-rata 7 hari</span>
+                        <span class="detail-angka-ket">{{ __('rata-rata 7 hari') }}</span>
                     </div>
                     <div class="detail-angka-kotak">
-                        <dt>Cukup</dt>
-                        <dd class="num">{{ $kondisi['cukup_hari'] !== null ? \App\Support\Angka::tampil($kondisi['cukup_hari'], 1).' hari' : '—' }}</dd>
-                        <span class="detail-angka-ket">perkiraan</span>
+                        <dt>{{ __('Cukup') }}</dt>
+                        <dd class="num">{{ $kondisi['cukup_hari'] !== null ? __(':n hari', ['n' => \App\Support\Angka::tampil($kondisi['cukup_hari'], 1)]) : '—' }}</dd>
+                        <span class="detail-angka-ket">{{ __('perkiraan') }}</span>
                     </div>
                 </dl>
             @else
-                <x-kosong gambar="kotak" kecil>Bahan ini tidak dipantau di {{ $lokasi->nama }}.</x-kosong>
+                <x-kosong gambar="kotak" kecil>{{ __('Bahan ini tidak dipantau di :lokasi.', ['lokasi' => $lokasi->nama]) }}</x-kosong>
             @endif
 
             <dl class="detail-data">
-                <div><dt>Nama Bahan</dt><dd>{{ $bahan->nama }}</dd></div>
-                <div><dt>Kategori</dt><dd>{{ $bahan->kategori?->nama ?? '—' }}</dd></div>
-                <div><dt>Lokasi</dt><dd>{{ $lokasi->nama }}</dd></div>
+                <div><dt>{{ __('Nama Bahan') }}</dt><dd>{{ $bahan->nama }}</dd></div>
+                <div><dt>{{ __('Kategori') }}</dt><dd>{{ $bahan->kategori?->nama ?? '—' }}</dd></div>
+                <div><dt>{{ __('Lokasi') }}</dt><dd>{{ $lokasi->nama }}</dd></div>
                 <div>
-                    <dt>Satuan</dt>
+                    <dt>{{ __('Satuan') }}</dt>
                     <dd class="num">
                         {{ $samaSatuan ? $bahan->satuanDasar->nama : '1 '.$bahan->satuanBeli->nama.' = '.\App\Support\Angka::tampil($bahan->isi_per_satuan_beli).' '.$bahan->satuanDasar->nama }}
                     </dd>
                 </div>
-                <div><dt>Toleransi Selisih</dt><dd class="num">{{ \App\Support\Angka::tampil($bahan->toleransi_persen, 2) }}%</dd></div>
+                <div><dt>{{ __('Toleransi Selisih') }}</dt><dd class="num">{{ \App\Support\Angka::tampil($bahan->toleransi_persen, 2) }}%</dd></div>
             </dl>
 
             <div class="detail-status">
-                <span class="detail-status-label">Status:</span>
+                <span class="detail-status-label">{{ __('Status:') }}</span>
                 @if ($kondisi)
                     <x-lampu-stok :status="$kondisi['status']" />
                 @endif
@@ -75,24 +75,24 @@
             </div>
 
             @if ($kondisi && $kondisi['menunggu'] != 0)
-                <p class="detail-catatan stok-menunggu">{{ $kondisi['menunggu'] > 0 ? '+' : '' }}{{ $keBeli($kondisi['menunggu']) }} menunggu persetujuan</p>
+                <p class="detail-catatan stok-menunggu">{{ __(':jumlah menunggu persetujuan', ['jumlah' => ($kondisi['menunggu'] > 0 ? '+' : '').$keBeli($kondisi['menunggu'])]) }}</p>
             @endif
             @if ($kondisi && $kondisi['status'] === \App\Services\PantauanStokService::STATUS_MINUS)
-                <p class="detail-catatan teks-kurang">Stok sistem minus. Cek dengan stock opname.</p>
+                <p class="detail-catatan teks-kurang">{{ __('Stok sistem minus. Cek dengan stock opname.') }}</p>
             @endif
 
-            <h3 class="detail-subjudul">Mutasi Terakhir</h3>
+            <h3 class="detail-subjudul">{{ __('Mutasi Terakhir') }}</h3>
             @if ($mutasi->isEmpty())
-                <p class="detail-catatan satuan">Belum ada pergerakan.</p>
+                <p class="detail-catatan satuan">{{ __('Belum ada pergerakan.') }}</p>
             @else
                 <div class="tabel-bungkus detail-tabel">
                     <table class="tabel-kartu tabel-ringkas">
                         <thead>
                             <tr>
-                                <th>Tanggal</th>
-                                <th>Kejadian</th>
-                                <th class="ka">Masuk</th>
-                                <th class="ka">Keluar</th>
+                                <th>{{ __('Tanggal') }}</th>
+                                <th>{{ __('Kejadian') }}</th>
+                                <th class="ka">{{ __('Masuk') }}</th>
+                                <th class="ka">{{ __('Keluar') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -118,18 +118,18 @@
             <div class="simpan-aksi">
                 <a class="btn" href="{{ route($rute.'.riwayat', [$bahan] + $parameterLokasi) }}">
                     <x-ikon nama="riwayat" />
-                    Kartu Stok
+                    {{ __('Kartu Stok') }}
                 </a>
                 @if ($bahan->aktif && $aksiStok['ubah'])
-                    <a class="btn btn-ubah" href="{{ route($rute.'.ubah', [$bahan] + $parameterLokasi) }}" data-popup data-popup-judul="Ubah stok {{ $bahan->nama }}">
+                    <a class="btn btn-ubah" href="{{ route($rute.'.ubah', [$bahan] + $parameterLokasi) }}" data-popup data-popup-judul="{{ __('Ubah stok :bahan', ['bahan' => $bahan->nama]) }}">
                         <x-ikon nama="pensil" />
-                        Ubah Stok
+                        {{ __('Ubah Stok') }}
                     </a>
                 @endif
                 @if ($aksiStok['tambah'])
-                    <a class="btn {{ $aksi ? '' : 'btn-merah btn-tambah' }}" href="{{ route($rute.'.tambah', ['bahan' => $bahan->id] + $parameterLokasi) }}" data-popup data-popup-judul="Tambah stok {{ $bahan->nama }}">
+                    <a class="btn {{ $aksi ? '' : 'btn-merah btn-tambah' }}" href="{{ route($rute.'.tambah', ['bahan' => $bahan->id] + $parameterLokasi) }}" data-popup data-popup-judul="{{ __('Tambah stok :bahan', ['bahan' => $bahan->nama]) }}">
                         <x-ikon nama="plus" />
-                        Tambah Stok
+                        {{ __('Tambah Stok') }}
                     </a>
                 @endif
                 @if ($aksi)

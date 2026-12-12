@@ -35,7 +35,7 @@
         'cari'     => $filter['cari'],
     ], fn ($v) => $v !== null && $v !== '');
     $jumlahBaris = $kelompok->sum(fn ($k) => count($k['baris']));
-    $labelIsi = $modeIsi === \App\Services\IsiStokService::MODE_MINTA ? 'Minta' : 'Isi';
+    $labelIsi = $modeIsi === \App\Services\IsiStokService::MODE_MINTA ? __('Minta') : __('Isi');
     $bisaDipilih = collect($pilihanIsi)->reject(fn ($diminta) => $diminta);
     $bisaKosongkan = $rute === 'admin-utama.stok';
     $adaCentang = fn (array $r) => $bisaDipilih->has($r['bahan']->id) || ($bisaKosongkan && $r['saldo'] != 0);
@@ -43,29 +43,29 @@
     $jumlahPerlu = $semuaBaris->filter(fn ($r) => $bisaDipilih->has($r['bahan']->id) && $r['lampu'] !== \App\Services\PantauanStokService::LAMPU_HIJAU)->count();
     $adaPilihan = $semuaBaris->contains($adaCentang);
     $teksKosong = match (true) {
-        $bisaKosongkan => 'Centang bahan untuk diisi atau dikosongkan',
-        $modeIsi === \App\Services\IsiStokService::MODE_TAMBAH => 'Centang bahan yang mau diisi',
-        default => 'Centang bahan habis atau menipis',
+        $bisaKosongkan => __('Centang bahan untuk diisi atau dikosongkan'),
+        $modeIsi === \App\Services\IsiStokService::MODE_TAMBAH => __('Centang bahan yang mau diisi'),
+        default => __('Centang bahan habis atau menipis'),
     };
 @endphp
 
-@section('judul', 'Stok')
-@section('sub', $lokasi->nama.' · '.array_sum($jumlahPerLampu).' bahan')
+@section('judul', __('Stok'))
+@section('sub', __(':lokasi, :n bahan', ['lokasi' => $lokasi->nama, 'n' => array_sum($jumlahPerLampu)]))
 
 @section('aksi')
-    <a class="btn tombol-ikon-hp" href="{{ route($rute.'.mutasi', $parameterLokasi) }}" aria-label="Riwayat masuk dan keluar">
+    <a class="btn tombol-ikon-hp" href="{{ route($rute.'.mutasi', $parameterLokasi) }}" aria-label="{{ __('Riwayat masuk dan keluar') }}">
         <x-ikon nama="riwayat" />
-        <span>Riwayat</span>
+        <span>{{ __('Riwayat') }}</span>
     </a>
-    <a class="btn tombol-ikon-hp" href="{{ route($rute.'.lembar-opname', $parameterLokasi) }}" data-popup aria-label="Lembar stock opname PDF">
+    <a class="btn tombol-ikon-hp" href="{{ route($rute.'.lembar-opname', $parameterLokasi) }}" data-popup aria-label="{{ __('Lembar stock opname PDF') }}">
         <x-ikon nama="ceklis" />
-        <span>Lembar Opname</span>
+        <span>{{ __('Lembar Opname') }}</span>
     </a>
     <x-tombol-unduh :href="route($rute.'.unduh', $parameterLokasi)" />
     @if ($aksiStok['excel'])
-        <a class="btn tombol-ikon-hp" href="{{ route($rute.'.excel', $parameterLokasi) }}" data-popup aria-label="Perbarui stok lewat Excel">
+        <a class="btn tombol-ikon-hp" href="{{ route($rute.'.excel', $parameterLokasi) }}" data-popup aria-label="{{ __('Perbarui stok lewat Excel') }}">
             <x-ikon nama="keluar" />
-            <span>Perbarui Lewat Excel</span>
+            <span>{{ __('Perbarui Lewat Excel') }}</span>
         </a>
     @endif
 @endsection
@@ -73,15 +73,15 @@
 @section('content')
     @php $lampuStok = \App\Services\PantauanStokService::class; @endphp
     <div class="kartu-grid kartu-grid-master">
-        <x-kartu-angka warna="ungu" ikon="kotak" label="Total Bahan" :angka="array_sum($jumlahPerLampu)" :ket="'dipantau di '.$lokasi->nama"
+        <x-kartu-angka warna="ungu" ikon="kotak" :label="__('Total Bahan')" :angka="array_sum($jumlahPerLampu)" :ket="__('dipantau di :lokasi', ['lokasi' => $lokasi->nama])"
                        :tautan="route($rute, $parameter(['lampu' => '', 'status' => '']))" />
-        <x-kartu-angka warna="merah" ikon="peringatan" label="Habis" :angka="$jumlahPerLampu[$lampuStok::LAMPU_MERAH]"
-                       :nada="$jumlahPerLampu[$lampuStok::LAMPU_MERAH] > 0 ? 'bahaya' : 'biasa'" ket="stok 0 atau minus"
+        <x-kartu-angka warna="merah" ikon="peringatan" :label="__('Habis')" :angka="$jumlahPerLampu[$lampuStok::LAMPU_MERAH]"
+                       :nada="$jumlahPerLampu[$lampuStok::LAMPU_MERAH] > 0 ? 'bahaya' : 'biasa'" :ket="__('stok 0 atau minus')"
                        :tautan="route($rute, $parameter(['lampu' => $lampuStok::LAMPU_MERAH, 'status' => '']))" />
-        <x-kartu-angka warna="jingga" ikon="grafik" label="Menipis" :angka="$jumlahPerLampu[$lampuStok::LAMPU_KUNING]"
-                       :nada="$jumlahPerLampu[$lampuStok::LAMPU_KUNING] > 0 ? 'perhatian' : 'biasa'" ket="di bawah / dekat minimum"
+        <x-kartu-angka warna="jingga" ikon="grafik" :label="__('Menipis')" :angka="$jumlahPerLampu[$lampuStok::LAMPU_KUNING]"
+                       :nada="$jumlahPerLampu[$lampuStok::LAMPU_KUNING] > 0 ? 'perhatian' : 'biasa'" :ket="__('di bawah / dekat minimum')"
                        :tautan="route($rute, $parameter(['lampu' => $lampuStok::LAMPU_KUNING, 'status' => '']))" />
-        <x-kartu-angka warna="hijau" ikon="ceklis" label="Aman" :angka="$jumlahPerLampu[$lampuStok::LAMPU_HIJAU]" nada="baik" ket="di atas minimum"
+        <x-kartu-angka warna="hijau" ikon="ceklis" :label="__('Aman')" :angka="$jumlahPerLampu[$lampuStok::LAMPU_HIJAU]" nada="baik" :ket="__('di atas minimum')"
                        :tautan="route($rute, $parameter(['lampu' => $lampuStok::LAMPU_HIJAU, 'status' => '']))" />
     </div>
 
@@ -90,7 +90,7 @@
          data-server-kategori="{{ $filter['kategori'] }}" data-server-cari="{{ $filter['cari'] }}">
         <form class="alat-stok-form" method="GET" action="{{ route($rute) }}">
             @if ($pilihanLokasi)
-                <label class="tersembunyi" for="pilih-lokasi">Lokasi</label>
+                <label class="tersembunyi" for="pilih-lokasi">{{ __('Lokasi') }}</label>
                 <select class="isian pilih-lokasi" id="pilih-lokasi" name="lokasi" data-kirim-otomatis>
                     @foreach ($pilihanLokasi as $id => $nama)
                         <option value="{{ $id }}" @selected($lokasi->id === $id)>{{ $nama }}</option>
@@ -99,22 +99,22 @@
             @endif
             <div class="kotak-cari">
                 <x-ikon nama="cari" width="18" height="18" />
-                <label class="tersembunyi" for="cari-stok">Cari Bahan</label>
+                <label class="tersembunyi" for="cari-stok">{{ __('Cari Bahan') }}</label>
                 <input class="kotak-cari-isian" id="cari-stok" type="search" name="cari" value="{{ $filter['cari'] }}"
-                       placeholder="Cari bahan" autocomplete="off" enterkeyhint="search" data-cari-utama data-cari-instan>
+                       placeholder="{{ __('Cari bahan') }}" autocomplete="off" enterkeyhint="search" data-cari-utama data-cari-instan>
             </div>
             @foreach (['lampu', 'status', 'kategori'] as $kunci)
                 @if ($filter[$kunci] !== '' && $filter[$kunci] !== null)
                     <input type="hidden" name="{{ $kunci }}" value="{{ $filter[$kunci] }}">
                 @endif
             @endforeach
-            <noscript><button type="submit" class="btn btn-sm">Tampilkan</button></noscript>
+            <noscript><button type="submit" class="btn btn-sm">{{ __('Tampilkan') }}</button></noscript>
         </form>
 
-        <nav class="chip-saring" aria-label="Saring menurut lampu stok">
+        <nav class="chip-saring" aria-label="{{ __('Saring menurut lampu stok') }}">
             <a class="chip" href="{{ route($rute, $parameter(['lampu' => '', 'status' => ''])) }}" data-saring-lampu=""
                @if ($filter['lampu'] === '' && $filter['status'] === '') aria-current="true" @endif>
-                Semua <span class="num">{{ array_sum($jumlahPerLampu) }}</span>
+                {{ __('Semua') }} <span class="num">{{ array_sum($jumlahPerLampu) }}</span>
             </a>
             @foreach ($pilihanLampu as $nilai => [$teks, $kelas])
                 <a class="chip {{ $kelas }}" href="{{ route($rute, $parameter(['lampu' => $nilai, 'status' => ''])) }}" data-saring-lampu="{{ $nilai }}"
@@ -123,7 +123,7 @@
                 </a>
             @endforeach
             @if ($filter['status'] !== '')
-                <a class="chip" href="{{ route($rute, $parameter(['status' => ''])) }}" aria-current="true" aria-label="Hapus saringan {{ $pilihanStatus[$filter['status']][0] }}">
+                <a class="chip" href="{{ route($rute, $parameter(['status' => ''])) }}" aria-current="true" aria-label="{{ __('Hapus saringan :saring', ['saring' => $pilihanStatus[$filter['status']][0]]) }}">
                     {{ $pilihanStatus[$filter['status']][0] }} <span class="chip-hapus" aria-hidden="true">×</span>
                 </a>
             @endif
@@ -131,10 +131,10 @@
     </div>
 
     <div class="tata-stok">
-        <nav class="rel-kategori" aria-label="Kategori">
+        <nav class="rel-kategori" aria-label="{{ __('Kategori') }}">
             <a class="rel-kategori-item" href="{{ route($rute, $parameter(['kategori' => ''])) }}" data-saring-kategori=""
                @if (! $filter['kategori']) aria-current="true" @endif>
-                <span class="rel-kategori-nama">Semua Kategori</span>
+                <span class="rel-kategori-nama">{{ __('Semua Kategori') }}</span>
                 <span class="num">{{ $jumlahBaris }}</span>
             </a>
             @foreach ($kelompok as $k)
@@ -171,18 +171,18 @@
                         <table @class(['tabel-kartu', 'tabel-stok', 'tanpa-ubah' => ! $aksiStok['ubah'] && $rute !== 'admin-utama.stok', 'tanpa-pilih' => ! $adaPilihan, 'ada-kosongkan' => $bisaKosongkan])>
                             <thead>
                                 <tr>
-                                    <th>Bahan</th>
-                                    <th class="ka">Stok</th>
-                                    <th class="ka">Minimum</th>
-                                    <th>Status</th>
-                                    <th class="ka"><span class="tersembunyi">Ubah</span></th>
+                                    <th>{{ __('Bahan') }}</th>
+                                    <th class="ka">{{ __('Stok') }}</th>
+                                    <th class="ka">{{ __('Minimum') }}</th>
+                                    <th>{{ __('Status') }}</th>
+                                    <th class="ka"><span class="tersembunyi">{{ __('Ubah') }}</span></th>
                                     <th class="ka kolom-pilih">
                                         @if (collect($k['baris'])->contains($adaCentang))
                                             <label class="pilih-isi">
-                                                <input type="checkbox" data-pilih-isi-semua aria-label="Pilih semua di {{ $k['kategori']->nama }}">
+                                                <input type="checkbox" data-pilih-isi-semua aria-label="{{ __('Pilih semua di :kategori', ['kategori' => $k['kategori']->nama]) }}">
                                             </label>
                                         @else
-                                            <span class="tersembunyi">Pilih</span>
+                                            <span class="tersembunyi">{{ __('Pilih') }}</span>
                                         @endif
                                     </th>
                                 </tr>
@@ -192,40 +192,40 @@
                                     @php $b = $r['bahan']; @endphp
                                     <tr class="strip-lampu {{ \App\Services\PantauanStokService::kelasLampu($r['status']) }}" id="stok-baris-{{ $b->id }}" data-segar="baris"
                                         data-stok-baris data-lampu="{{ $r['lampu'] }}" data-cari="{{ mb_strtolower($b->nama) }}">
-                                        <td class="kartu-judul" data-label="Bahan">
+                                        <td class="kartu-judul" data-label="{{ __('Bahan') }}">
                                             <div class="dengan-foto">
                                                 <x-foto :src="$b->urlFoto()" :nama="$b->nama" />
                                                 <div class="dengan-foto-teks">
                                                     <a class="nama-barang tautan-baris" href="{{ route($rute.'.intip', [$b] + $parameterLokasi) }}" data-popup="panjang" data-popup-judul="{{ $b->nama }}">{{ $b->nama }}</a>
-                                                    <span class="satuan stok-min-sempit">{{ $r['minimum'] > 0 ? 'Min. '.$keBeli($b, $r['minimum']) : 'Min. belum diatur' }}</span>
+                                                    <span class="satuan stok-min-sempit">{{ $r['minimum'] > 0 ? __('Min. :jumlah', ['jumlah' => $keBeli($b, $r['minimum'])]) : __('Min. belum diatur') }}</span>
                                                 </div>
                                             </div>
                                         </td>
                                         <td class="ka num stok-nilai {{ $r['saldo'] < 0 ? 'teks-kurang' : '' }}" data-label="">
                                             {{ $keBeli($b, $r['saldo']) }}
                                             @if ($r['menunggu'] != 0)
-                                                <div class="satuan stok-menunggu">{{ $r['menunggu'] > 0 ? '+' : '' }}{{ $keBeli($b, $r['menunggu']) }} menunggu</div>
+                                                <div class="satuan stok-menunggu">{{ $r['menunggu'] > 0 ? '+' : '' }}{{ $keBeli($b, $r['menunggu']) }} {{ __('menunggu') }}</div>
                                             @endif
                                         </td>
-                                        <td class="ka num hp-sembunyi" data-label="Minimum">
+                                        <td class="ka num hp-sembunyi" data-label="{{ __('Minimum') }}">
                                             @if ($r['minimum'] > 0)
                                                 {{ $keBeli($b, $r['minimum']) }}
                                             @else
-                                                <span class="satuan">Belum Diatur</span>
+                                                <span class="satuan">{{ __('Belum Diatur') }}</span>
                                             @endif
                                         </td>
                                         <td class="hp-saja stok-meta satuan" data-label="">
-                                            {{ $r['minimum'] > 0 ? 'Min. '.$keBeli($b, $r['minimum']) : 'Min. belum diatur' }}
+                                            {{ $r['minimum'] > 0 ? __('Min. :jumlah', ['jumlah' => $keBeli($b, $r['minimum'])]) : __('Min. belum diatur') }}
                                         </td>
                                         <td class="stok-status" data-label=""><x-lampu-stok :status="$r['status']" /></td>
                                         <td @class(['ka', 'stok-ubah', 'hp-sembunyi' => ! $b->aktif || ! $aksiStok['ubah']]) data-label="">
                                             <div class="aksi-baris">
                                                 @if ($b->aktif && $aksiStok['ubah'])
-                                                    <x-master.tombol-ubah :href="route($rute.'.ubah', [$b] + $parameterLokasi)" :nama="'stok '.$b->nama" />
+                                                    <x-master.tombol-ubah :href="route($rute.'.ubah', [$b] + $parameterLokasi)" :nama="__('stok :bahan', ['bahan' => $b->nama])" />
                                                 @endif
                                                 @if ($bisaKosongkan && $r['saldo'] != 0)
                                                     <a class="btn btn-sm tombol-ikon-aksi tombol-ikon-hapus" href="{{ route('admin-utama.stok.kosongkan', ['bahan' => $b->id] + $parameterLokasi) }}"
-                                                       data-popup title="Kosongkan stok" aria-label="Kosongkan stok {{ $b->nama }}">
+                                                       data-popup title="{{ __('Kosongkan stok') }}" aria-label="{{ __('Kosongkan stok :bahan', ['bahan' => $b->nama]) }}">
                                                         <x-ikon nama="sampah" width="18" height="18" />
                                                     </a>
                                                 @endif
@@ -234,12 +234,12 @@
                                         <td @class(['ka', 'stok-pilih', 'hp-sembunyi' => ! $adaPilihan]) data-label="">
                                             @if ($adaCentang($r))
                                                 <label class="pilih-isi">
-                                                    <input type="checkbox" value="{{ $b->id }}" data-pilih-isi aria-label="Pilih {{ $b->nama }}"
+                                                    <input type="checkbox" value="{{ $b->id }}" data-pilih-isi aria-label="{{ __('Pilih :label', ['label' => $b->nama]) }}"
                                                            data-isi="{{ $bisaDipilih->has($b->id) ? 1 : 0 }}" data-kosong="{{ $bisaKosongkan && $r['saldo'] != 0 ? 1 : 0 }}"
                                                            data-perlu="{{ $r['lampu'] !== \App\Services\PantauanStokService::LAMPU_HIJAU ? 1 : 0 }}">
                                                 </label>
                                             @elseif (array_key_exists($b->id, $pilihanIsi))
-                                                <span class="badge b-jalan">Sudah Diminta</span>
+                                                <span class="badge b-jalan">{{ __('Sudah Diminta') }}</span>
                                             @endif
                                         </td>
                                     </tr>
@@ -250,25 +250,25 @@
                 </details>
             @endforeach
 
-            <x-kosong gambar="cari" data-stok-kosong :hidden="$kelompok->isNotEmpty()">Tidak ada bahan yang cocok.</x-kosong>
+            <x-kosong gambar="cari" data-stok-kosong :hidden="$kelompok->isNotEmpty()">{{ __('Tidak ada bahan yang cocok.') }}</x-kosong>
 
             @if ($adaPilihan)
                 <div class="simpan-bar lekat bilah-isi-stok" data-isi-stok-bilah data-label="{{ $labelIsi }}" data-teks-kosong="{{ $teksKosong }}">
                     <span class="bilah-isi-stok-teks" data-isi-stok-teks aria-live="polite">{{ $teksKosong }}</span>
                     <div class="bilah-isi-stok-aksi">
-                        <button type="button" class="btn" data-isi-stok-batal hidden>Batal Pilih</button>
+                        <button type="button" class="btn" data-isi-stok-batal hidden>{{ __('Batal Pilih') }}</button>
                         @if ($bisaKosongkan)
                             <a class="btn btn-hapus" href="{{ route('admin-utama.stok.kosongkan', $parameterLokasi) }}" data-popup
                                data-dasar="{{ route('admin-utama.stok.kosongkan', $parameterLokasi) }}" data-kosong-tombol hidden>
                                 <x-ikon nama="sampah" />
-                                <span data-kosong-label>Kosongkan</span>
+                                <span data-kosong-label>{{ __('Kosongkan') }}</span>
                             </a>
                         @endif
                         @if ($bisaDipilih->isNotEmpty())
                             <a class="btn btn-merah" href="{{ route($rute.'.isi', $parameterLokasi) }}" data-popup="panjang"
                                data-dasar="{{ route($rute.'.isi', $parameterLokasi) }}" data-isi-stok-tombol>
                                 <x-ikon nama="plus" />
-                                <span data-isi-stok-label>{{ $labelIsi }} Semua ({{ $jumlahPerlu }})</span>
+                                <span data-isi-stok-label>{{ __(':aksi Semua (:n)', ['aksi' => $labelIsi, 'n' => $jumlahPerlu]) }}</span>
                             </a>
                         @endif
                     </div>

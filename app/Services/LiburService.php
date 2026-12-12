@@ -8,6 +8,7 @@ use App\Models\PenjualanHarian;
 use App\Models\PenjualanLibur;
 use App\Models\User;
 use App\Support\Periode;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -38,15 +39,15 @@ class LiburService
             $lokasi = Cabang::whereKey($lokasi->id)->lockForUpdate()->firstOrFail();
 
             if ($lokasi->isPusat()) {
-                throw new DomainException('Libur hanya untuk cabang.');
+                throw new DomainException(__('Libur hanya untuk cabang.'));
             }
 
             if (PenjualanHarian::query()->diLokasi($lokasi->id)->whereDate('tanggal', $tanggal)->exists()) {
-                throw new DomainException('Penjualan tanggal ini sudah dicatat, jadi tidak bisa ditandai libur.');
+                throw new DomainException(__('Penjualan tanggal ini sudah dicatat, jadi tidak bisa ditandai libur.'));
             }
 
             if (app(PeriodeBukuService::class)->penjualanTertutup($lokasi->id, $tanggal)) {
-                throw new DomainException(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP);
+                throw new DomainException(__(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP));
             }
 
             $ada = PenjualanLibur::query()->diLokasi($lokasi->id)->whereDate('tanggal', $tanggal)->first();
@@ -57,7 +58,7 @@ class LiburService
             $libur = PenjualanLibur::create(['cabang_id' => $lokasi->id, 'tanggal' => $tanggal, 'dicatat_oleh' => $oleh->id]);
 
             $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'libur.tandai',
-                $lokasi->nama.' libur '.Carbon::parse($tanggal)->translatedFormat('j M Y').'.', [], $libur);
+                Kalimat::buat(':lokasi libur :tanggal.', ['lokasi' => $lokasi->nama, 'tanggal' => Kalimat::tanggal(Carbon::parse($tanggal), 'j M Y')]), [], $libur);
 
             return $libur;
         });
@@ -67,14 +68,14 @@ class LiburService
     public function batal(User $oleh, PenjualanLibur $libur): void
     {
         if (app(PeriodeBukuService::class)->penjualanTertutup($libur->cabang_id, $libur->tanggal->toDateString())) {
-            throw new DomainException(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP);
+            throw new DomainException(__(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP));
         }
 
         $libur->loadMissing('cabang:id,nama');
         $libur->delete();
 
         $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'libur.batal',
-            'Libur '.$libur->cabang->nama.' '.$libur->tanggal->translatedFormat('j M Y').' dibatalkan.', [], $libur);
+            Kalimat::buat('Libur :lokasi :tanggal dibatalkan.', ['lokasi' => $libur->cabang->nama, 'tanggal' => Kalimat::tanggal($libur->tanggal, 'j M Y')]), [], $libur);
     }
 
     /** Hapus tanda libur karena penjualan tanggal itu dicatat. Dipanggil di dalam transaksi pencatatan penjualan. */

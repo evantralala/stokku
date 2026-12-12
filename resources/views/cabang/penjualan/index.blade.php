@@ -9,47 +9,47 @@
 
 @section('segar', 'ya')
 
-@section('judul', 'Penjualan')
+@section('judul', __('Penjualan'))
 @section('sub', $lokasi->nama)
 
 @php
-    $labelHari = $hariOperasional->isToday() ? 'Hari Ini' : $hariOperasional->translatedFormat('j M');
+    $labelHari = $hariOperasional->isToday() ? __('Hari Ini') : $hariOperasional->translatedFormat('j M');
     $diarsipkan = ! $sudahHariIni && $hariDiarsipkan;
 @endphp
 
 @section('aksi')
     <x-tombol-unduh :href="route('cabang.penjualan.unduh')" periode />
-    <a class="btn tombol-ikon-hp" href="{{ route('cabang.penjualan.impor') }}" data-popup aria-label="Impor penjualan dari Excel">
+    <a class="btn tombol-ikon-hp" href="{{ route('cabang.penjualan.impor') }}" data-popup aria-label="{{ __('Impor penjualan dari Excel') }}">
         <x-ikon nama="keluar" />
-        <span>Impor Excel</span>
+        <span>{{ __('Impor Excel') }}</span>
     </a>
     @if ($bolehLibur)
-        <a class="btn tombol-ikon-hp" href="{{ route('cabang.libur.catat') }}" data-popup aria-label="Tandai libur">
+        <a class="btn tombol-ikon-hp" href="{{ route('cabang.libur.catat') }}" data-popup aria-label="{{ __('Tandai libur') }}">
             <x-ikon nama="kalender" />
-            <span>Libur</span>
+            <span>{{ __('Libur') }}</span>
         </a>
     @endif
     @unless ($diarsipkan || $liburHariIni)
         <a class="btn btn-merah" href="{{ $sudahHariIni ? route('cabang.penjualan.lihat', $sudahHariIni) : route('cabang.penjualan.catat') }}"
            @unless ($sudahHariIni) data-popup="panjang" @endunless>
             <x-ikon nama="{{ $sudahHariIni ? 'ceklis' : 'plus' }}" />
-            {{ $sudahHariIni ? 'Lihat '.$labelHari : 'Catat '.$labelHari }}
+            {{ $sudahHariIni ? __('Lihat :hari', ['hari' => $labelHari]) : __('Catat :hari', ['hari' => $labelHari]) }}
         </a>
     @endunless
 @endsection
 
 @section('content')
     <div class="kartu-grid kartu-grid-master">
-        <x-kartu-angka ikon="mangkuk" :label="$labelHari" :angka="$sudahHariIni ? 'Sudah' : ($diarsipkan ? 'Arsip' : ($liburHariIni ? 'Libur' : 'Belum'))"
+        <x-kartu-angka ikon="mangkuk" :label="$labelHari" :angka="$sudahHariIni ? __('Sudah') : ($diarsipkan ? __('Arsip') : ($liburHariIni ? __('Libur') : __('Belum')))"
                        :nada="$sudahHariIni || $diarsipkan || $liburHariIni ? 'baik' : 'perhatian'"
-                       :ket="$sudahHariIni ? 'penjualan sudah dicatat' : ($diarsipkan ? 'ikut tutup buku' : ($liburHariIni ? 'tidak ada penjualan' : 'catat setelah tutup'))" />
-        <x-kartu-angka ikon="kalender" label="Catatan Penjualan" :angka="$daftar->total()" :ket="'hari tercatat di '.$lokasi->nama" />
+                       :ket="$sudahHariIni ? __('penjualan sudah dicatat') : ($diarsipkan ? __('ikut tutup buku') : ($liburHariIni ? __('tidak ada penjualan') : __('catat setelah tutup')))" />
+        <x-kartu-angka ikon="kalender" :label="__('Catatan Penjualan')" :angka="$daftar->total()" :ket="__('hari tercatat di :lokasi', ['lokasi' => $lokasi->nama])" />
     </div>
 
     @unless ($sudahHariIni || $diarsipkan || $liburHariIni)
         <div class="kilat kilat-info" role="status">
             <x-ikon nama="peringatan" />
-            <p>Penjualan {{ $hariOperasional->isToday() ? 'hari ini' : $hariOperasional->translatedFormat('l, j M') }} belum dicatat. Catat setelah tutup.</p>
+            <p>{{ __('Penjualan :hari belum dicatat. Catat setelah tutup.', ['hari' => $hariOperasional->isToday() ? __('hari ini') : $hariOperasional->translatedFormat('l, j M')]) }}</p>
         </div>
     @endunless
 
@@ -58,10 +58,10 @@
             <table class="tabel-kartu tabel-ringkas tabel-dokumen">
                 <thead>
                     <tr>
-                        <th>Tanggal</th>
-                        <th>Pencatat</th>
-                        <th class="ka">Menu</th>
-                        <th class="ka">Porsi</th>
+                        <th>{{ __('Tanggal') }}</th>
+                        <th>{{ __('Pencatat') }}</th>
+                        <th class="ka">{{ __('Menu') }}</th>
+                        <th class="ka">{{ __('Porsi') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -71,15 +71,15 @@
                             @continue
                         @endif
                         <tr>
-                            <td class="kartu-judul" data-label="Tanggal">
+                            <td class="kartu-judul" data-label="{{ __('Tanggal') }}">
                                 <a class="tautan-baris nama-barang" href="{{ route('cabang.penjualan.lihat', $p) }}">{{ $p->tanggal->translatedFormat('l, j M') }}</a>
                             </td>
                             <td data-label="">{{ $p->namaPencatat() }}</td>
-                            <td class="ka num" data-label="">{{ $p->detail_count }} menu</td>
-                            <td class="ka num kartu-utama" data-label="">{{ \App\Support\Angka::tampil($p->total_porsi ?? 0) }} porsi</td>
+                            <td class="ka num" data-label="">{{ __(':n menu', ['n' => $p->detail_count]) }}</td>
+                            <td class="ka num kartu-utama" data-label="">{{ __(':n porsi', ['n' => \App\Support\Angka::tampil($p->total_porsi ?? 0)]) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="kosong"><x-kosong gambar="dokumen">Belum ada penjualan yang dicatat.</x-kosong></td></tr>
+                        <tr><td colspan="4" class="kosong"><x-kosong gambar="dokumen">{{ __('Belum ada penjualan yang dicatat.') }}</x-kosong></td></tr>
                     @endforelse
                 </tbody>
             </table>

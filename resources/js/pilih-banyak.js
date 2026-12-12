@@ -5,6 +5,8 @@
  *   input[data-pilih-semua="id"]         centang/lepas semua baris milik bilah itu
  * Pilihan disimpan di memori, jadi tetap tercentang setelah baris diganti pembaruan otomatis (segar.js).
  */
+import { t } from './bahasa';
+
 const pilihan = new Map();
 
 export function pasangPilihBanyak() {
@@ -71,7 +73,7 @@ function sinkron() {
 
         const jumlah = terpilih.size;
         form.hidden = jumlah === 0;
-        form.querySelector('[data-pilih-teks]').textContent = `${jumlah} dipilih`;
+        form.querySelector('[data-pilih-teks]').textContent = t(':n dipilih', { n: jumlah });
 
         document.querySelectorAll(`input[data-pilih-semua="${CSS.escape(id)}"]`).forEach((semua) => {
             semua.checked = jumlah > 0 && jumlah === kotak.length;

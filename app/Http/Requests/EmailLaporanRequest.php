@@ -43,12 +43,12 @@ class EmailLaporanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'alamat.required' => 'Isi minimal satu email tujuan.',
-            'alamat.max'      => 'Email tujuan maksimal :max alamat.',
-            'alamat.*.email'  => 'Alamat ":input" bukan email yang benar.',
-            'alamat.*.max'    => 'Alamat email terlalu panjang.',
-            'laporan.required' => 'Centang minimal satu laporan.',
-            'laporan.*.in'    => 'Pilih laporan dari daftar.',
+            'alamat.required' => __('Isi minimal satu email tujuan.'),
+            'alamat.max'      => __('Email tujuan maksimal :max alamat.'),
+            'alamat.*.email'  => __('Alamat ":input" bukan email yang benar.'),
+            'alamat.*.max'    => __('Alamat email terlalu panjang.'),
+            'laporan.required' => __('Centang minimal satu laporan.'),
+            'laporan.*.in'    => __('Pilih laporan dari daftar.'),
         ];
     }
 

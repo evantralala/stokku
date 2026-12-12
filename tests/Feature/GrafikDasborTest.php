@@ -114,7 +114,7 @@ class GrafikDasborTest extends TestCase
         $this->assertNotFalse($awal, 'grafik penjualan tidak ada di dashboard cabang');
         $kepala = substr($html, $awal, (int) strpos($html, '<nav', $awal) - $awal);
         $judul = trim(preg_replace('/\s+/', ' ', strip_tags('<x '.$kepala)));
-        $this->assertStringStartsWith('Penjualan 19 porsi Porsi terjual di Cabang Jati · Tahun 2026', $judul, 'judul grafik penjualan di dashboard cabang');
+        $this->assertStringStartsWith('Penjualan 19 porsi Porsi terjual di Cabang Jati, Tahun 2026', $judul, 'judul grafik penjualan di dashboard cabang');
     }
 
     public function test_dashboard_menampilkan_sapaan_kartu_angka_dan_grafik(): void

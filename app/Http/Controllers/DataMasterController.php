@@ -180,8 +180,8 @@ abstract class DataMasterController extends Controller
         });
 
         $pesan = $dipulihkan
-            ? $this->labelKapital()." {$item->namaTampilan()} ditambahkan kembali. Riwayat lamanya tersambung lagi."
-            : $this->labelKapital()." {$item->namaTampilan()} berhasil ditambahkan.";
+            ? Str::ucfirst(__(':label :nama ditambahkan kembali. Riwayat lamanya tersambung lagi.', ['label' => __($this->label), 'nama' => $item->namaTampilan()]))
+            : Str::ucfirst(__(':label :nama berhasil ditambahkan.', ['label' => __($this->label), 'nama' => $item->namaTampilan()]));
 
         if ($request->boolean('tambah_lagi')) {
             return self::tambahLagi($request, $this->rute, $pesan);
@@ -216,14 +216,14 @@ abstract class DataMasterController extends Controller
 
         return redirect()
             ->route($this->rute)
-            ->with('sukses', "Perubahan {$this->label} {$item->namaTampilan()} berhasil disimpan.");
+            ->with('sukses', __('Perubahan :label :nama berhasil disimpan.', ['label' => __($this->label), 'nama' => $item->namaTampilan()]));
     }
 
     protected function aturAktif(Request $request, Model $item): RedirectResponse
     {
         $data = $request->validate(
             ['aktif' => ['required', 'boolean']],
-            ['aktif.*' => 'Status aktif tidak valid. Muat ulang halaman lalu coba lagi.']
+            ['aktif.*' => __('Status aktif tidak valid. Muat ulang halaman lalu coba lagi.')]
         );
 
         $tolak = $this->terapkanAktif($item, (bool) $data['aktif']);
@@ -233,8 +233,8 @@ abstract class DataMasterController extends Controller
         }
 
         $pesan = $item->aktif
-            ? $this->labelKapital()." {$item->namaTampilan()} diaktifkan kembali."
-            : $this->labelKapital()." {$item->namaTampilan()} dinonaktifkan. Riwayatnya tetap tersimpan.";
+            ? Str::ucfirst(__(':label :nama diaktifkan kembali.', ['label' => __($this->label), 'nama' => $item->namaTampilan()]))
+            : Str::ucfirst(__(':label :nama dinonaktifkan. Riwayatnya tetap tersimpan.', ['label' => __($this->label), 'nama' => $item->namaTampilan()]));
 
         return redirect()->route($this->rute)->with('sukses', $pesan);
     }
@@ -255,7 +255,7 @@ abstract class DataMasterController extends Controller
                     $this->setelahDihapus($item);
                 });
 
-                return $daftar->with('sukses', $this->labelKapital()." {$nama} dihapus.");
+                return $daftar->with('sukses', Str::ucfirst(__(':label :nama dihapus.', ['label' => __($this->label), 'nama' => $nama])));
             } catch (QueryException) {
                 // Ada relasi yang belum tercakup sudahDipakai(): diarsipkan saja.
             }
@@ -282,11 +282,7 @@ abstract class DataMasterController extends Controller
             return $daftar->with('galat', $tolak);
         }
 
-        return $daftar->with('sukses', $this->labelKapital()." {$nama} dihapus. Riwayat dan laporan lamanya tetap ada; tambahkan lagi dengan nama yang sama bila ingin dipakai kembali.");
+        return $daftar->with('sukses', Str::ucfirst(__(':label :nama dihapus. Riwayat dan laporan lamanya tetap ada; tambahkan lagi dengan nama yang sama bila ingin dipakai kembali.', ['label' => __($this->label), 'nama' => $nama])));
     }
 
-    private function labelKapital(): string
-    {
-        return Str::ucfirst($this->label);
-    }
 }

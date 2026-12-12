@@ -5,10 +5,10 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route('pusat.barang-masuk') }}">Barang masuk</a>
+    <a class="link" href="{{ route('pusat.barang-masuk') }}">{{ __('Barang masuk') }}</a>
 @endsection
-@section('judul', $dokumen ? 'Ubah '.$dokumen->nomor : 'Catat Barang Masuk')
-@section('sub', 'Stok bertambah setelah disetujui')
+@section('judul', $dokumen ? __('Ubah :nomor', ['nomor' => $dokumen->nomor]) : __('Catat Barang Masuk'))
+@section('sub', __('Stok bertambah setelah disetujui'))
 
 @section('content')
     @php $daftarBaris = old('baris', $baris); @endphp
@@ -25,27 +25,27 @@
         @if ($dataBahan->isEmpty())
             <div class="kilat kilat-info" role="status">
                 <x-ikon nama="peringatan" />
-                <p>Belum ada bahan aktif. Minta Admin Utama menambahkannya dulu.</p>
+                <p>{{ __('Belum ada bahan aktif. Minta Admin Utama menambahkannya dulu.') }}</p>
             </div>
         @endif
 
         @if ($dokumen?->status === \App\Models\BarangMasuk::STATUS_REVISI)
             <div class="kilat kilat-galat" role="status">
                 <x-ikon nama="peringatan" />
-                <p>Admin Utama minta dokumen ini diperbaiki. Cek catatannya di halaman detail.</p>
+                <p>{{ __('Admin Utama minta dokumen ini diperbaiki. Cek catatannya di halaman detail.') }}</p>
             </div>
         @endif
 
         <div class="form-grid">
-            <x-form.teks name="tanggal" label="Tanggal Diterima" type="date" wajib
+            <x-form.teks name="tanggal" :label="__('Tanggal Diterima')" type="date" wajib
                          :value="$dokumen?->tanggal->toDateString() ?? $hariIni" :max="$hariIni" />
 
-            <x-form.teks name="catatan" label="Catatan" :value="$dokumen?->catatan"
-                         :maxlength="$maksCatatan" autocomplete="off" placeholder="Opsional, mis. nomor nota" />
+            <x-form.teks name="catatan" :label="__('Catatan')" :value="$dokumen?->catatan"
+                         :maxlength="$maksCatatan" autocomplete="off" :placeholder="__('Opsional, mis. nomor nota')" />
         </div>
 
         <fieldset class="kelompok-isian" data-baris-dinamis data-baris-berikutnya="{{ count($daftarBaris) ? max(array_keys($daftarBaris)) + 1 : 0 }}">
-            <legend>Barang yang Diterima</legend>
+            <legend>{{ __('Barang yang Diterima') }}</legend>
 
             @error('baris')
                 <p class="pesan-galat baris-galat" role="alert">{{ $message }}</p>
@@ -66,12 +66,12 @@
             <div class="baris-tambah">
                 <button type="button" class="btn" data-tambah-baris>
                     <x-ikon nama="plus" />
-                    Tambah Barang
+                    {{ __('Tambah Barang') }}
                 </button>
             </div>
         </fieldset>
 
         <x-form.simpan :batal="$dokumen ? route('pusat.barang-masuk.lihat', $dokumen) : route('pusat.barang-masuk')"
-                       :label="$dokumen ? 'Simpan & Kirim Ulang' : 'Kirim'" />
+                       :label="$dokumen ? __('Simpan & Kirim Ulang') : __('Kirim')" />
     </form>
 @endsection

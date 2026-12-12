@@ -39,7 +39,7 @@ class StokController extends Controller
 
         if (! $lokasi) {
             throw new HttpResponseException(redirect()->route('admin-utama.lokasi')
-                ->with('galat', 'Belum ada lokasi aktif. Tambahkan Gudang Pusat dan cabang dulu, lalu buka Stok lagi.'));
+                ->with('galat', __('Belum ada lokasi aktif. Tambahkan Gudang Pusat dan cabang dulu, lalu buka Stok lagi.')));
         }
 
         return $lokasi;
@@ -91,6 +91,6 @@ class StokController extends Controller
             return $kembali->with('galat', $e->getMessage());
         }
 
-        return $kembali->with('sukses', "Stok {$jumlah} bahan di {$lokasi->nama} dikosongkan. Tercatat di riwayat stok sebagai penyesuaian.");
+        return $kembali->with('sukses', __('Stok :n bahan di :lokasi dikosongkan. Tercatat di riwayat stok sebagai penyesuaian.', ['n' => $jumlah, 'lokasi' => $lokasi->nama]));
     }
 }

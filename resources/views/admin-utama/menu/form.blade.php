@@ -2,14 +2,14 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route($rute) }}">Menu</a>
+    <a class="link" href="{{ route($rute) }}">{{ __('Menu') }}</a>
 @endsection
-@section('judul', $item ? 'Ubah Menu' : 'Tambah Menu')
+@section('judul', $item ? __('Ubah Menu') : __('Tambah Menu'))
 @section('sub', $item?->nama ?? '')
 
 @section('aksi')
     @if ($item)
-        <a class="btn" href="{{ route($rute.'.resep', $item) }}">Lihat Resep</a>
+        <a class="btn" href="{{ route($rute.'.resep', $item) }}">{{ __('Lihat Resep') }}</a>
     @endif
 @endsection
 
@@ -18,7 +18,7 @@
         @unless ($pilihanKategori)
             <div class="kilat kilat-info" role="status">
                 <x-ikon nama="peringatan" />
-                <p>Belum ada kategori menu. <a class="link" href="{{ route('admin-utama.kategori-menu.tambah') }}" data-popup>Tambah dulu</a></p>
+                <p>{{ __('Belum ada kategori menu.') }} <a class="link" href="{{ route('admin-utama.kategori-menu.tambah') }}" data-popup>{{ __('Tambah dulu') }}</a></p>
             </div>
         @endunless
 
@@ -30,23 +30,23 @@
             @endif
 
             <div class="form-grid">
-                <x-form.teks name="nama" label="Nama Menu" :value="$item?->nama" wajib lebar
-                             :maxlength="$maks['nama']" autocomplete="off" placeholder="Contoh: Shoyu Ramen" />
+                <x-form.teks name="nama" :label="__('Nama Menu')" :value="$item?->nama" wajib lebar
+                             :maxlength="$maks['nama']" autocomplete="off" :placeholder="__('Contoh: Shoyu Ramen')" />
 
                 <x-form.foto :src="$item?->urlFoto()" :nama="$item?->nama ?? ''" />
 
-                <x-form.pilihan name="kategori_menu_id" label="Kategori Menu" :pilihan="$pilihanKategori"
-                                :value="$item?->kategori_menu_id" kosong="Pilih Kategori" wajib />
+                <x-form.pilihan name="kategori_menu_id" :label="__('Kategori Menu')" :pilihan="$pilihanKategori"
+                                :value="$item?->kategori_menu_id" :kosong="__('Pilih Kategori')" wajib />
             </div>
 
             <x-form.simpan :batal="route($rute)"
-                           :label="$item ? 'Simpan Perubahan' : 'Simpan & Isi Resep'"
+                           :label="$item ? __('Simpan Perubahan') : __('Simpan & Isi Resep')"
                            :tambah-lagi="! $item" />
         </form>
 
         @if ($item)
-            <x-master.kelola :rute="$rute" :item="$item" label="menu" :bisa-dihapus="$bisaDihapus"
-                             dampak="tidak muncul di form penjualan harian" />
+            <x-master.kelola :rute="$rute" :item="$item" :label="__('menu')" :bisa-dihapus="$bisaDihapus"
+                             :dampak="__('tidak muncul di form penjualan harian')" />
         @endif
     </div>
 @endsection

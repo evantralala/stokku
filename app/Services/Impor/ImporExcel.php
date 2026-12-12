@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\LogPerubahanService;
 use App\Support\LembarExcel;
 use App\Support\Teks;
+use App\Support\Kalimat;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -233,7 +234,7 @@ abstract class ImporExcel
 
         $hasil = array_map(function (array $r) use ($bersih, $tunggu, $digabung) {
             if ($dari = array_keys($digabung, $r['baris'], true)) {
-                $r['catatan'][] = 'Digabung dari baris '.implode(', ', [$r['baris'], ...$dari]).', jumlahnya ditambahkan.';
+                $r['catatan'][] = __('Digabung dari baris :baris, jumlahnya ditambahkan.', ['baris' => implode(', ', [$r['baris'], ...$dari])]);
             }
 
             $info = $bersih['info'][$r['baris']] ?? ['betul' => [], 'tebakan' => []];
@@ -249,7 +250,7 @@ abstract class ImporExcel
                 $r['tunggu'] = collect($bersih['info'][$tunggu[$r['baris']]]['tebakan'])->where('jawab', null)->pluck('kunci')->values()->all();
 
                 if (! $tungguSendiri) {
-                    $r['pesan'] = ['Ikut menunggu jawaban di baris '.$tunggu[$r['baris']].', karena baris-baris ini disimpan sebagai satu catatan. Jawab pertanyaan di baris itu, lalu baris ini ikut tersimpan.'];
+                    $r['pesan'] = [__('Ikut menunggu jawaban di baris :baris, karena baris-baris ini disimpan sebagai satu catatan. Jawab pertanyaan di baris itu, lalu baris ini ikut tersimpan.', ['baris' => $tunggu[$r['baris']]])];
                 }
             }
 
@@ -257,7 +258,7 @@ abstract class ImporExcel
         }, $this->periksa($bersih['mentah']));
 
         foreach ($digabung as $no => $ke) {
-            $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => [], 'pesan' => ['Digabung ke baris '.$ke.'.'],
+            $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => [], 'pesan' => [__('Digabung ke baris :baris.', ['baris' => $ke])],
                 'catatan' => [], 'betul' => [], 'tebakan' => [], 'tunggu' => [],
                 'ringkas' => [(string) ($mentah[$no]['bahan'] ?? $mentah[$no]['nama'] ?? ''), '']];
         }
@@ -483,7 +484,7 @@ abstract class ImporExcel
      */
     public function teksUnggah(): array
     {
-        return [Teks::judul('Impor '.$this->judul()), 'Satu baris untuk satu data.', 'Unduh Templat'];
+        return [Teks::judul(__('Impor :data', ['data' => __($this->judul())])), __('Satu baris untuk satu data.'), __('Unduh Templat')];
     }
 
     /**
@@ -511,13 +512,13 @@ abstract class ImporExcel
     /** Keterangan di pratinjau bila ada baris salah isi. */
     public function teksBarisSalah(): string
     {
-        return 'Baris salah isi tidak ikut disimpan. Betulkan di file lalu unggah ulang, atau simpan yang siap dulu.';
+        return __('Baris salah isi tidak ikut disimpan. Betulkan di file lalu unggah ulang, atau simpan yang siap dulu.');
     }
 
     /** Label status dilewati di pratinjau. */
     public function labelDilewati(): string
     {
-        return 'Dilewati';
+        return __('Dilewati');
     }
 
     /** Satuan yang dihitung saat simpan, untuk pesan hasil, mis. "bahan baku" atau "resep menu". */
@@ -687,9 +688,9 @@ abstract class ImporExcel
     /** Pesan untuk pengguna setelah simpan, mis. "3 bahan baku disimpan, 1 kategori baru. 2 baris dilewati." */
     public function pesanSimpan(array $hasil): string
     {
-        $pesan = collect([$hasil['disimpan'].' '.$this->satuanHasil().' disimpan', ...$hasil['catatan']])->implode(', ').'.';
+        $pesan = collect([__(':n :data disimpan', ['n' => $hasil['disimpan'], 'data' => __($this->satuanHasil())]), ...$hasil['catatan']])->implode(', ').'.';
 
-        return $hasil['dilewati'] > 0 ? $pesan.' '.$hasil['dilewati'].' baris dilewati.' : $pesan;
+        return $hasil['dilewati'] > 0 ? $pesan.' '.__(':n baris dilewati.', ['n' => $hasil['dilewati']]) : $pesan;
     }
 
     /**
@@ -714,6 +715,8 @@ abstract class ImporExcel
     protected function catatLog(User $oleh, int $jumlah, ?string $namaFile): void
     {
         $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'impor.'.Str::slug($this->judul()),
-            'Impor '.$jumlah.' '.$this->satuanHasil().($namaFile ? ' dari '.$namaFile : '').'.');
+            $namaFile
+                ? Kalimat::buat('Impor :n :data dari :file.', ['n' => $jumlah, 'data' => Kalimat::buat($this->satuanHasil()), 'file' => $namaFile])
+                : Kalimat::buat('Impor :n :data.', ['n' => $jumlah, 'data' => Kalimat::buat($this->satuanHasil())]));
     }
 }

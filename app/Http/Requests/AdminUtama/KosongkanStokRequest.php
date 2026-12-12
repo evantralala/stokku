@@ -44,11 +44,11 @@ class KosongkanStokRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'bahan.required'    => 'Centang minimal satu bahan.',
-            'alasan.required'   => 'Tulis alasannya, mis. bahan kedaluwarsa dibuang.',
-            'alasan.max'        => 'Alasan maksimal '.self::MAKS_ALASAN.' karakter.',
-            'konfirmasi.required' => 'Ketik '.self::KATA_KONFIRMASI.' untuk melanjutkan.',
-            'konfirmasi.in'     => 'Ketik '.self::KATA_KONFIRMASI.' persis untuk melanjutkan.',
+            'bahan.required'    => __('Centang minimal satu bahan.'),
+            'alasan.required'   => __('Tulis alasannya, mis. bahan kedaluwarsa dibuang.'),
+            'alasan.max'        => __('Alasan maksimal :max karakter.', ['max' => self::MAKS_ALASAN]),
+            'konfirmasi.required' => __('Ketik :kata untuk melanjutkan.', ['kata' => self::KATA_KONFIRMASI]),
+            'konfirmasi.in'     => __('Ketik :kata persis untuk melanjutkan.', ['kata' => self::KATA_KONFIRMASI]),
         ];
     }
 }

@@ -111,7 +111,7 @@ class User extends Authenticatable
     /** $user->label_role -> "Admin Cabang" */
     protected function labelRole(): Attribute
     {
-        return Attribute::get(fn () => self::LABEL_ROLE[$this->role] ?? $this->role);
+        return Attribute::get(fn () => __(self::LABEL_ROLE[$this->role] ?? $this->role));
     }
 
     /** $user->inisial -> "FN" untuk "Fitri Nuraini" */

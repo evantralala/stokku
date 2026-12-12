@@ -51,9 +51,9 @@ class ImporPermintaanService extends ImporExcel
     public function teksUnggah(): array
     {
         return [
-            'Impor Permintaan',
-            'Ubah kolom Jumlah. Jumlah kosong atau 0 tidak diminta.',
-            'Unduh Templat',
+            __('Impor Permintaan'),
+            __('Ubah kolom Jumlah. Jumlah kosong atau 0 tidak diminta.'),
+            __('Unduh Templat'),
         ];
     }
 
@@ -163,7 +163,7 @@ class ImporPermintaanService extends ImporExcel
             ];
 
             if ($this->barisTanpaTanya($isi)) {
-                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => ['Tidak diminta (jumlah kosong atau 0).'], 'catatan' => []];
+                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => [__('Tidak diminta (jumlah kosong atau 0).')], 'catatan' => []];
 
                 continue;
             }
@@ -171,17 +171,17 @@ class ImporPermintaanService extends ImporExcel
             $pesan = [];
 
             if (! $b) {
-                $pesan[] = $namaBahan === '' ? 'Nama bahan wajib diisi.' : "Bahan {$namaBahan} tidak ada di daftar bahan baku.";
+                $pesan[] = $namaBahan === '' ? __('Nama bahan wajib diisi.') : __('Bahan :bahan tidak ada di daftar bahan baku.', ['bahan' => $namaBahan]);
             } elseif (! $b->aktif) {
-                $pesan[] = "Bahan {$b->nama} sedang nonaktif.";
+                $pesan[] = __('Bahan :nama sedang nonaktif.', ['nama' => $b->nama]);
             }
 
             if (! is_numeric($jumlah) || $jumlah <= 0 || $jumlah > PermintaanRequest::MAKS_QTY) {
-                $pesan[] = 'Jumlah harus angka lebih dari 0, mis. 5 atau 2,5.';
+                $pesan[] = __('Jumlah harus angka lebih dari 0, mis. 5 atau 2,5.');
             }
 
             if (mb_strlen((string) $alasan) > PermintaanRequest::MAKS_ALASAN) {
-                $pesan[] = 'Alasan maksimal '.PermintaanRequest::MAKS_ALASAN.' karakter.';
+                $pesan[] = __('Alasan maksimal :max karakter.', ['max' => PermintaanRequest::MAKS_ALASAN]);
             }
 
             $hasil[] = ['baris' => $no, 'status' => $pesan === [] ? self::STATUS_SIAP : self::STATUS_SALAH, 'data' => $data, 'pesan' => $pesan, 'catatan' => []];
@@ -214,7 +214,7 @@ class ImporPermintaanService extends ImporExcel
             return [
                 'disimpan' => $siap->count(),
                 'dilewati' => $hasil->count() - $siap->count(),
-                'catatan'  => ['permintaan '.$permintaan->nomor.' menunggu persetujuan Admin Utama'],
+                'catatan'  => [__('permintaan :nomor menunggu persetujuan Admin Utama', ['nomor' => $permintaan->nomor])],
             ];
         });
     }
@@ -222,13 +222,13 @@ class ImporPermintaanService extends ImporExcel
     public function ringkasan(array $data): array
     {
         return [
-            $data['bahan'] !== '' ? $data['bahan'] : '(tanpa nama bahan)',
-            $data['jumlah'] !== null && $data['jumlah'] > 0 ? 'Diminta '.Angka::tampil($data['jumlah']).' '.$data['satuan'] : '',
+            $data['bahan'] !== '' ? $data['bahan'] : __('(tanpa nama bahan)'),
+            $data['jumlah'] !== null && $data['jumlah'] > 0 ? __('Diminta :jumlah', ['jumlah' => Angka::tampil($data['jumlah']).' '.$data['satuan']]) : '',
         ];
     }
 
     private function lokasiDipakai(): Cabang
     {
-        return $this->lokasi ?? throw new LogicException('Cabang peminta belum dipilih.');
+        return $this->lokasi ?? throw new LogicException(__('Cabang peminta belum dipilih.'));
     }
 }

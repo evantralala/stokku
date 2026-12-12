@@ -10,6 +10,8 @@ use App\Http\Middleware\PaksaHttps;
 use App\Http\Middleware\PertahankanIsianPopup;
 use App\Http\Middleware\RapikanKueri;
 use App\Http\Middleware\TanpaCacheBrowser;
+use App\Http\Middleware\TerapkanBahasa;
+use App\Support\Bahasa;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -35,7 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Hosting di belakang proxy SSL: hanya penanda https (X-Forwarded-Proto) yang dipercaya.
         $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO);
-        $middleware->prepend(PaksaHttps::class);
+        $middleware->prepend([TerapkanBahasa::class, PaksaHttps::class]);
+        $middleware->encryptCookies(except: [Bahasa::COOKIE]);
 
         $middleware->web(prepend: [RapikanKueri::class]);
         $middleware->web(append: [TanpaCacheBrowser::class, PertahankanIsianPopup::class, BacaNotifikasiHalaman::class, NaikkanVersiData::class]);

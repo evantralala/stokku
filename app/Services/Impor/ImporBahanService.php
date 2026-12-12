@@ -126,13 +126,13 @@ class ImporBahanService extends ImporMaster
         }
 
         if (! is_numeric($isiBeli) || $isiBeli <= 0 || $isiBeli > BahanBakuRequest::MAKS_ISI) {
-            $pesan[] = 'Isi per satuan beli harus angka lebih dari 0.';
+            $pesan[] = __('Isi per satuan beli harus angka lebih dari 0.');
         } elseif ($sama && (float) $isiBeli !== 1.0) {
-            $pesan[] = 'Satuan beli sama dengan satuan dasar, jadi isinya harus 1.';
+            $pesan[] = __('Satuan beli sama dengan satuan dasar, jadi isinya harus 1.');
         }
 
         if (! is_numeric($toleransi) || $toleransi < 0 || $toleransi > 100) {
-            $pesan[] = 'Toleransi harus angka 0 sampai 100.';
+            $pesan[] = __('Toleransi harus angka 0 sampai 100.');
         }
 
         return [
@@ -161,8 +161,8 @@ class ImporBahanService extends ImporMaster
     protected function catatanSetelahSimpan(): array
     {
         return array_values(array_filter([
-            $this->kategori->jumlahBaru() ? $this->kategori->jumlahBaru().' kategori baru' : null,
-            $this->satuan->jumlahBaru() ? $this->satuan->jumlahBaru().' satuan baru' : null,
+            $this->kategori->jumlahBaru() ? __(':n kategori baru', ['n' => $this->kategori->jumlahBaru()]) : null,
+            $this->satuan->jumlahBaru() ? __(':n satuan baru', ['n' => $this->satuan->jumlahBaru()]) : null,
         ]));
     }
 

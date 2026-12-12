@@ -45,23 +45,25 @@
     @if ($ruteCari)
         <form class="cari-global" role="search" method="GET" action="{{ route($ruteCari) }}">
             <x-ikon nama="cari" class="cari-global-ikon" width="18" height="18" />
-            <label class="tersembunyi" for="cari-global">Cari Bahan</label>
+            <label class="tersembunyi" for="cari-global">{{ __('Cari Bahan') }}</label>
             <input class="cari-global-isian" id="cari-global" type="search" name="cari"
-                   placeholder="Cari bahan" autocomplete="off" enterkeyhint="search" data-cari-global>
+                   placeholder="{{ __('Cari bahan') }}" autocomplete="off" enterkeyhint="search" data-cari-global>
             <kbd class="cari-global-pintas" aria-hidden="true">/</kbd>
         </form>
     @endif
 
     @if ($bantuan)
         <a class="tombol-bantuan" href="{{ route('bantuan', ['topik' => $bantuan['kunci']]) }}#bantuan-{{ $bantuan['kunci'] }}"
-           data-popup data-popup-judul="{{ $bantuan['judul'] }}" aria-label="Bantuan: {{ $bantuan['judul'] }}">
+           data-popup data-popup-judul="{{ __($bantuan['judul']) }}" aria-label="{{ __('Bantuan: :judul', ['judul' => __($bantuan['judul'])]) }}">
             <x-ikon nama="bantuan" width="20" height="20" />
         </a>
     @endif
 
+    <x-pilih-bahasa />
+
     @auth
         <a class="tombol-lonceng" id="tombol-lonceng" data-segar href="{{ route('notifikasi') }}"
-           aria-label="Notifikasi{{ $belumDibaca ? ', '.$belumDibaca.' belum dibaca' : '' }}">
+           aria-label="{{ $belumDibaca ? __('Notifikasi, :n belum dibaca', ['n' => $belumDibaca]) : __('Notifikasi') }}">
             <x-ikon nama="lonceng" width="20" height="20" />
             @if ($belumDibaca > 0)
                 <span class="lonceng-angka" aria-hidden="true">{{ $belumDibaca > 99 ? '99+' : $belumDibaca }}</span>
@@ -70,7 +72,7 @@
     @endauth
 
     @if ($pengguna)
-        <a class="kartu-pengguna" href="{{ route('akun') }}" aria-label="Akun: {{ $pengguna->nama }}, {{ $konteks }}">
+        <a class="kartu-pengguna" href="{{ route('akun') }}" aria-label="{{ __('Akun: :nama, :konteks', ['nama' => $pengguna->nama, 'konteks' => $konteks]) }}">
             <x-ava :pengguna="$pengguna" />
             <span class="kartu-pengguna-teks">
                 <span class="kartu-pengguna-nama">{{ $pengguna->nama }}</span>

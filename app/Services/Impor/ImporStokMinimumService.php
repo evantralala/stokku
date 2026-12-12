@@ -119,7 +119,7 @@ class ImporStokMinimumService extends ImporExcel
             if ($sasaran->isEmpty()) {
                 $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI,
                     'data' => ['cabang_id' => null, 'bahan_baku_id' => null, 'lokasi' => $teksLokasi, 'bahan' => Str::squish((string) $isi['bahan']), 'satuan' => null, 'minimum' => null],
-                    'pesan' => [LokasiImpor::sasaran($semua)->isEmpty() ? 'Belum ada lokasi aktif.' : 'Semua lokasinya sudah diisi di baris lain.'], 'catatan' => []];
+                    'pesan' => [LokasiImpor::sasaran($semua)->isEmpty() ? __('Belum ada lokasi aktif.') : __('Semua lokasinya sudah diisi di baris lain.')], 'catatan' => []];
 
                 continue;
             }
@@ -138,28 +138,28 @@ class ImporStokMinimumService extends ImporExcel
         $b = $bahan[mb_strtolower($namaBahan)] ?? null;
         $nilai = blank($isi['minimum']) ? 0 : Angka::baca($isi['minimum']);
         $pesan = [];
-        $catatan = $dariSemua ? ["Dari {$teksLokasi}."] : [];
+        $catatan = $dariSemua ? [__('Dari :lokasi.', ['lokasi' => $teksLokasi])] : [];
 
         if (! $l) {
-            $pesan[] = $teksLokasi === '' ? 'Lokasi wajib diisi.' : "Lokasi {$teksLokasi} tidak dikenal.";
+            $pesan[] = $teksLokasi === '' ? __('Lokasi wajib diisi.') : __('Lokasi :lokasi tidak dikenal.', ['lokasi' => $teksLokasi]);
         } elseif (! $l->aktif) {
-            $pesan[] = "{$l->nama} sedang nonaktif.";
+            $pesan[] = __(':nama sedang nonaktif.', ['nama' => $l->nama]);
         }
 
         if (! $b) {
-            $pesan[] = $namaBahan === '' ? 'Nama bahan wajib diisi.' : "Bahan {$namaBahan} tidak ada di daftar bahan baku.";
+            $pesan[] = $namaBahan === '' ? __('Nama bahan wajib diisi.') : __('Bahan :bahan tidak ada di daftar bahan baku.', ['bahan' => $namaBahan]);
         } elseif (! $b->aktif) {
-            $pesan[] = "{$b->nama} sedang nonaktif.";
+            $pesan[] = __(':nama sedang nonaktif.', ['nama' => $b->nama]);
         }
 
         if (! is_numeric($nilai) || $nilai < 0 || $nilai > StokMinimumRequest::MAKS_NILAI) {
-            $pesan[] = 'Minimum diisi angka 0 atau lebih, mis. 2,5.';
+            $pesan[] = __('Minimum diisi angka 0 atau lebih, mis. 2,5.');
         }
 
         $kunci = $l && $b ? $l->id.'|'.$b->id : null;
 
         if ($kunci && isset($sudah[$kunci])) {
-            $pesan[] = "{$b->nama} di {$l->nama} sudah ada di baris {$sudah[$kunci]}.";
+            $pesan[] = __(':bahan di :lokasi sudah ada di baris :baris.', ['bahan' => $b->nama, 'lokasi' => $l->nama, 'baris' => $sudah[$kunci]]);
         }
 
         if ($kunci) {
@@ -183,14 +183,14 @@ class ImporStokMinimumService extends ImporExcel
 
             if ($lama === null && $baru <= 0) {
                 $status = self::STATUS_DILEWATI;
-                $pesan[] = 'Tanpa batas minimum, tidak ada yang diubah.';
+                $pesan[] = __('Tanpa batas minimum, tidak ada yang diubah.');
             } elseif ($lama !== null && (float) $lama->minimum === $baru) {
                 $status = self::STATUS_DILEWATI;
-                $pesan[] = 'Sama dengan yang tersimpan.';
+                $pesan[] = __('Sama dengan yang tersimpan.');
             } elseif ($lama !== null && $baru <= 0) {
-                $catatan[] = 'Batas minimum dihapus.';
+                $catatan[] = __('Batas minimum dihapus.');
             } elseif ($lama !== null) {
-                $catatan[] = 'Sebelumnya '.Angka::tampil($b->keSatuanBeli($lama->minimum)).' '.$b->satuanBeli->nama.'.';
+                $catatan[] = __('Sebelumnya :jumlah.', ['jumlah' => Angka::tampil($b->keSatuanBeli($lama->minimum)).' '.$b->satuanBeli->nama]);
             }
         }
 
@@ -223,10 +223,10 @@ class ImporStokMinimumService extends ImporExcel
     public function ringkasan(array $data): array
     {
         return [
-            $data['bahan'] !== '' ? $data['bahan'] : '(tanpa nama bahan)',
+            $data['bahan'] !== '' ? $data['bahan'] : __('(tanpa nama bahan)'),
             collect([
                 $data['lokasi'],
-                $data['minimum'] !== null ? ($data['minimum'] > 0 ? 'Minimum '.Angka::tampil($data['minimum']).' '.$data['satuan'] : 'Tanpa minimum') : null,
+                $data['minimum'] !== null ? ($data['minimum'] > 0 ? __('Minimum :jumlah', ['jumlah' => Angka::tampil($data['minimum']).' '.$data['satuan']]) : __('Tanpa minimum')) : null,
             ])->filter()->implode(' · '),
         ];
     }

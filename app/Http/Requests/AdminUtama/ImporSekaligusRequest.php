@@ -17,8 +17,8 @@ class ImporSekaligusRequest extends ImporDataRequest
     public function messages(): array
     {
         return [
-            'file.mimes' => 'File harus Excel (.xlsx) berisi lembar Lokasi, Bahan, Menu, Resep, Stok Minimum, atau Stok.',
-            'file.max'   => 'File maksimal 20 MB.',
+            'file.mimes' => __('File harus Excel (.xlsx) berisi lembar Lokasi, Bahan, Menu, Resep, Stok Minimum, atau Stok.'),
+            'file.max'   => __('File maksimal 20 MB.'),
         ] + parent::messages();
     }
 }

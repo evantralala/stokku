@@ -27,10 +27,10 @@ class ImporDataRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'file.required' => 'Pilih file dulu.',
-            'file.file'     => 'File gagal diunggah. Coba lagi.',
-            'file.mimes'    => 'File harus Excel (.xlsx) atau CSV.',
-            'file.max'      => 'File maksimal 5 MB.',
+            'file.required' => __('Pilih file dulu.'),
+            'file.file'     => __('File gagal diunggah. Coba lagi.'),
+            'file.mimes'    => __('File harus Excel (.xlsx) atau CSV.'),
+            'file.max'      => __('File maksimal 5 MB.'),
         ];
     }
 }

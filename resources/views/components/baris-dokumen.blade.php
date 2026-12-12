@@ -7,7 +7,7 @@
 @props(['href', 'nomor', 'sel' => [], 'label', 'kelas', 'jumlah' => null, 'popup' => null, 'sorot' => null, 'pilih' => null])
 
 <tr>
-    <td class="kartu-judul" data-label="Nomor">
+    <td class="kartu-judul" data-label="{{ __('Nomor') }}">
         <a class="tautan-baris nama-barang nomor-dokumen" href="{{ $href }}"@if ($popup) data-popup="{{ $popup }}"@endif>{{ $nomor }}</a>
         @if ($sorot)
             <span class="barang-ket teks-kurang">{{ $sorot }}</span>

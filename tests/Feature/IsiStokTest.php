@@ -179,7 +179,7 @@ class IsiStokTest extends TestCase
 
         $notifikasi = Notifikasi::where('user_id', $this->adminUtama->id)->sole();
         $this->assertSame('Stok ditambah langsung: Gudang Pusat', $notifikasi->judul);
-        $this->assertStringStartsWith('2 bahan · ', $notifikasi->keterangan);
+        $this->assertStringStartsWith('2 bahan, ', $notifikasi->keterangan);
     }
 
     public function test_admin_utama_mengisi_lokasi_pilihan_dan_centang_kosong_ditolak(): void

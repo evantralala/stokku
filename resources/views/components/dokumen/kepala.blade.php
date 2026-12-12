@@ -13,7 +13,7 @@
         <span class="kepala-dokumen-ikon" aria-hidden="true"><x-ikon :nama="$ikon" width="22" height="22" /></span>
         <div class="kepala-dokumen-teks">
             <div class="kepala-dokumen-nomor nomor-dokumen">{{ $nomor }}</div>
-            <div class="kepala-dokumen-ket">{{ $jenis }}@if ($ket) · {{ $ket }}@endif</div>
+            <div class="kepala-dokumen-ket">{{ __($jenis) }}@if ($ket), {{ $ket }}@endif</div>
         </div>
         @isset($status)
             <div class="kepala-dokumen-status">{{ $status }}</div>
@@ -24,7 +24,7 @@
         <dl class="kepala-dokumen-info">
             @foreach ($info as $label => $nilai)
                 <div>
-                    <dt>{{ $label }}</dt>
+                    <dt>{{ __($label) }}</dt>
                     <dd>{{ $nilai }}</dd>
                 </div>
             @endforeach

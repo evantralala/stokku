@@ -36,7 +36,7 @@ trait KelolaBarangKeluar
     {
         $lokasi = $this->lokasi($request);
 
-        return $this->unduhPerPeriode($request, 'Barang rusak '.$lokasi->nama, $this->rute.'.unduh', route($this->rute),
+        return $this->unduhPerPeriode($request, __('Barang rusak :lokasi', ['lokasi' => $lokasi->nama]), $this->rute.'.unduh', route($this->rute),
             fn (Periode $periode) => $ekspor->barangRusak($lokasi, $periode));
     }
 
@@ -76,7 +76,7 @@ trait KelolaBarangKeluar
 
         return redirect()
             ->route($this->rute.'.lihat', $dokumen)
-            ->with('sukses', "{$dokumen->nomor} tersimpan. Stok berkurang setelah disetujui Admin Utama.");
+            ->with('sukses', __(':nomor tersimpan. Stok berkurang setelah disetujui Admin Utama.', ['nomor' => $dokumen->nomor]));
     }
 
     /** PDF berita acara barang rusak. */
@@ -106,7 +106,7 @@ trait KelolaBarangKeluar
 
         if (! $barangKeluar->bisaDiubah()) {
             return redirect()->route($this->rute.'.lihat', $barangKeluar)
-                ->with('galat', 'Dokumen ini sudah diputuskan Admin Utama, jadi tidak bisa diubah.');
+                ->with('galat', __('Dokumen ini sudah diputuskan Admin Utama, jadi tidak bisa diubah.'));
         }
 
         $baris = $barangKeluar->detail()
@@ -134,7 +134,7 @@ trait KelolaBarangKeluar
 
         return redirect()
             ->route($this->rute.'.lihat', $barangKeluar)
-            ->with('sukses', "Perubahan {$barangKeluar->nomor} tersimpan. Stok berkurang setelah disetujui Admin Utama.");
+            ->with('sukses', __('Perubahan :nomor tersimpan. Stok berkurang setelah disetujui Admin Utama.', ['nomor' => $barangKeluar->nomor]));
     }
 
     public function batalkan(Request $request, BarangKeluarService $layanan, BarangKeluar $barangKeluar): RedirectResponse
@@ -147,7 +147,7 @@ trait KelolaBarangKeluar
             return redirect()->route($this->rute.'.lihat', $barangKeluar)->with('galat', $e->getMessage());
         }
 
-        return redirect()->route($this->rute)->with('sukses', "{$barangKeluar->nomor} dibatalkan. Stok tidak berubah.");
+        return redirect()->route($this->rute)->with('sukses', __(':nomor dibatalkan. Stok tidak berubah.', ['nomor' => $barangKeluar->nomor]));
     }
 
     private function form(Request $request, ?BarangKeluar $dokumen, array $baris): View
@@ -161,8 +161,7 @@ trait KelolaBarangKeluar
             ->orderBy('nama')
             ->get(['id', 'nama', 'nama_lain', 'satuan_beli_id', 'isi_per_satuan_beli']);
 
-        $infoStok = fn (BahanBaku $b) => 'Stok tercatat '
-            .Angka::tampil($b->keSatuanBeli($stok->saldo($lokasi->id, $b->id))).' '.$b->satuanBeli->nama;
+        $infoStok = fn (BahanBaku $b) => __('Stok tercatat :jumlah', ['jumlah' => Angka::tampil($b->keSatuanBeli($stok->saldo($lokasi->id, $b->id))).' '.$b->satuanBeli->nama]);
 
         $idTercantum = collect(old('baris', $baris))->pluck('bahan_baku_id')->filter()->map(fn ($id) => (int) $id);
         $infoBahan = $bahan->whereIn('id', $idTercantum)->mapWithKeys(fn (BahanBaku $b) => [

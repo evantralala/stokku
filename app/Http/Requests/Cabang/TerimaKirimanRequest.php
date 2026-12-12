@@ -75,16 +75,16 @@ class TerimaKirimanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'kesesuaian.in'             => 'Pilih Sesuai semua atau Ada yang beda.',
-            'terima.required'           => 'Tidak ada barang yang bisa dicatat.',
-            'terima.*.kondisi.required' => 'Pilih kondisi barang.',
-            'terima.*.kondisi.in'       => 'Pilih kondisi dari daftar.',
-            'terima.*.qty.required'     => 'Hitung dan isi jumlah yang diterima. Isi 0 bila tidak ada yang layak pakai.',
-            'terima.*.qty.numeric'      => 'Jumlah harus berupa angka, mis. 2 atau 2,5.',
-            'terima.*.qty.min'          => 'Jumlah tidak boleh kurang dari 0.',
-            'terima.*.qty.max'          => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'terima.*.catatan.required_if' => 'Jelaskan apa yang rusak atau tidak ada, mis. 2 bungkus sobek.',
-            'terima.*.catatan.max'      => 'Catatan maksimal :max karakter.',
+            'kesesuaian.in'             => __('Pilih Sesuai semua atau Ada yang beda.'),
+            'terima.required'           => __('Tidak ada barang yang bisa dicatat.'),
+            'terima.*.kondisi.required' => __('Pilih kondisi barang.'),
+            'terima.*.kondisi.in'       => __('Pilih kondisi dari daftar.'),
+            'terima.*.qty.required'     => __('Hitung dan isi jumlah yang diterima. Isi 0 bila tidak ada yang layak pakai.'),
+            'terima.*.qty.numeric'      => __('Jumlah harus berupa angka, mis. 2 atau 2,5.'),
+            'terima.*.qty.min'          => __('Jumlah tidak boleh kurang dari 0.'),
+            'terima.*.qty.max'          => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'terima.*.catatan.required_if' => __('Jelaskan apa yang rusak atau tidak ada, mis. 2 bungkus sobek.'),
+            'terima.*.catatan.max'      => __('Catatan maksimal :max karakter.'),
         ];
     }
 }

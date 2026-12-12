@@ -1,6 +1,6 @@
 {{-- Kotak centang "pilih semua" di kepala tabel untuk x-pilih.bilah. Prop: form (id bilah), label. --}}
-@props(['form', 'label' => 'semua'])
+@props(['form', 'label' => null])
 
 <label class="pilih-isi">
-    <input type="checkbox" data-pilih-semua="{{ $form }}" aria-label="Pilih {{ $label }}">
+    <input type="checkbox" data-pilih-semua="{{ $form }}" aria-label="{{ __('Pilih :label', ['label' => $label ?? __('semua')]) }}">
 </label>

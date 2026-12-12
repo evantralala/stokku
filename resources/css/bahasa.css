@@ -1,0 +1,56 @@
+@layer components {
+    .pilih-bahasa {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.06);
+        box-shadow: inset 0 0 0 1px var(--color-garis-3);
+    }
+    .pilih-bahasa a {
+        min-width: 27px;
+        height: 26px;
+        padding: 0 6px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: var(--color-hai);
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .pilih-bahasa a:hover {
+        color: var(--color-putih);
+    }
+    .pilih-bahasa a[aria-current='true'] {
+        background: var(--color-beni);
+        color: var(--color-putih);
+    }
+    .pilih-bahasa a:focus-visible {
+        outline: 2px solid var(--color-biru);
+        outline-offset: 1px;
+    }
+    .bahasa-melayang {
+        position: absolute;
+        top: calc(14px + env(safe-area-inset-top));
+        right: 14px;
+        z-index: 10;
+        background: rgb(11 18 34 / 0.7);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+    @media (min-width: 640px) {
+        .pilih-bahasa a {
+            min-width: 30px;
+            height: 28px;
+            padding: 0 7px;
+        }
+        .bahasa-melayang {
+            top: 20px;
+            right: 24px;
+        }
+    }
+}

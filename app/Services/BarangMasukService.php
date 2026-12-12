@@ -8,6 +8,7 @@ use App\Models\Cabang;
 use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -120,8 +121,8 @@ class BarangMasukService
     private function beritahuAdminUtama(BarangMasuk $dokumen, string $lokasi, bool $perbaikan): void
     {
         $this->notifikasi->keAdminUtama(
-            ($perbaikan ? 'Barang masuk diperbaiki: ' : 'Barang masuk baru: ').$lokasi,
-            $dokumen->detail()->count().' barang · '.$dokumen->nomor,
+            Kalimat::buat($perbaikan ? 'Barang masuk diperbaiki: :lokasi' : 'Barang masuk baru: :lokasi', ['lokasi' => $lokasi]),
+            Kalimat::buat(':n barang, :nomor', ['n' => $dokumen->detail()->count(), 'nomor' => $dokumen->nomor]),
             route('admin-utama.persetujuan.barang-masuk', $dokumen, false)
         );
     }
@@ -129,7 +130,7 @@ class BarangMasukService
     private function pastikanBisaDiubah(BarangMasuk $dokumen): void
     {
         if (! $dokumen->bisaDiubah()) {
-            throw new DomainException('Barang masuk ini sudah diputuskan Admin Utama, jadi tidak bisa diubah atau dibatalkan.');
+            throw new DomainException(__('Barang masuk ini sudah diputuskan Admin Utama, jadi tidak bisa diubah atau dibatalkan.'));
         }
     }
 }

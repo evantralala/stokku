@@ -15,7 +15,7 @@
 
 <span {{ $attributes->class(['foto', 'foto-'.$ukuran, 'foto-kosong foto-warna-'.$warna => ! $src]) }}>
     @if ($src)
-        <img src="{{ $src }}" alt="{{ $ukuran === 'besar' ? 'Foto '.$nama : '' }}" loading="lazy" decoding="async">
+        <img src="{{ $src }}" alt="{{ $ukuran === 'besar' ? __('Foto :nama', ['nama' => $nama]) : '' }}" loading="lazy" decoding="async">
     @else
         <span class="foto-awal" aria-hidden="true">{{ $awal }}</span>
     @endif

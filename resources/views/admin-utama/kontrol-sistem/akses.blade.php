@@ -6,9 +6,9 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route('admin-utama.pengaturan') }}">Pengaturan</a>
+    <a class="link" href="{{ route('admin-utama.pengaturan') }}">{{ __('Pengaturan') }}</a>
 @endsection
-@section('judul', 'Hak Akses '.$labelPeran)
+@section('judul', __('Hak Akses :peran', ['peran' => __($labelPeran)]))
 
 @section('content')
     <form class="panel" method="POST" action="{{ route('admin-utama.kontrol-sistem.akses.simpan', $peran) }}" novalidate data-popup-isi>
@@ -40,27 +40,27 @@
         <table class="tabel-akses">
             <thead>
                 <tr>
-                    <th scope="col">Menu</th>
+                    <th scope="col">{{ __('Menu') }}</th>
                     @foreach ($labelAksi as $label)
-                        <th scope="col" class="tg">{{ $label }}</th>
+                        <th scope="col" class="tg">{{ __($label) }}</th>
                     @endforeach
                 </tr>
             </thead>
             <tbody>
                 @foreach ($menuSendiri as $kunci => $m)
                     <tr>
-                        <th scope="row">{{ $m['label'] }}</th>
+                        <th scope="row">{{ __($m['label']) }}</th>
                         @foreach ($m['aksi'] as $aksi => $a)
                             <td class="tg">
                                 @if (! $a['ada'])
-                                    <span class="satuan" aria-label="Tidak ada">—</span>
+                                    <span class="satuan" aria-label="{{ __('Tidak ada') }}">—</span>
                                 @elseif ($a['kunci'])
-                                    <span class="akses-kunci" title="Mata rantai stok, tidak bisa dimatikan">
+                                    <span class="akses-kunci" title="{{ __('Mata rantai stok, tidak bisa dimatikan') }}">
                                         <x-ikon nama="kunci" width="14" height="14" />
-                                        <span class="tersembunyi">{{ $labelAksi[$aksi] }} {{ $m['label'] }}: </span>Dikunci
+                                        <span class="tersembunyi">{{ $labelAksi[$aksi] }} {{ $m['label'] }}: </span>{{ __('Dikunci') }}
                                     </span>
                                 @else
-                                    {{ $centang($kunci, $aksi, $a, $labelAksi[$aksi].' '.$m['label']) }}
+                                    {{ $centang($kunci, $aksi, $a, __($labelAksi[$aksi]).' '.__($m['label'])) }}
                                 @endif
                             </td>
                         @endforeach
@@ -69,32 +69,31 @@
             </tbody>
         </table>
 
-        <p class="akses-catatan">Catat ikut mati bila Lihat dimatikan. Perubahan berlaku pada klik berikutnya pengguna.</p>
+        <p class="akses-catatan">{{ __('Catat ikut mati bila Lihat dimatikan. Perubahan berlaku pada klik berikutnya pengguna.') }}</p>
 
         @if ($menuUtama !== [])
             <table class="tabel-akses tabel-akses-utama">
                 <thead>
                     <tr>
                         <th scope="col">{{ \App\Support\DaftarKontrol::GRUP_UTAMA }}</th>
-                        <th scope="col" class="tg">Izinkan</th>
+                        <th scope="col" class="tg">{{ __('Izinkan') }}</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($menuUtama as $kunci => $m)
                         <tr>
-                            <th scope="row">{{ $m['label'] }}</th>
-                            <td class="tg">{{ $centang($kunci, \App\Support\DaftarKontrol::AKSI_LIHAT, $m['aksi'][\App\Support\DaftarKontrol::AKSI_LIHAT], 'Izinkan '.$m['label']) }}</td>
+                            <th scope="row">{{ __($m['label']) }}</th>
+                            <td class="tg">{{ $centang($kunci, \App\Support\DaftarKontrol::AKSI_LIHAT, $m['aksi'][\App\Support\DaftarKontrol::AKSI_LIHAT], __('Izinkan :modul', ['modul' => __($m['label'])])) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
 
             <p class="akses-catatan">
-                Menu yang diizinkan muncul di menu {{ $labelPeran }} dan bisa dipakai penuh seperti Admin Utama.
-                Pengaturan tetap khusus Admin Utama. Di menu Pengguna, akun Admin Utama tidak bisa diubah dan peran Admin Utama tidak bisa diberikan.
+                {{ __('Menu yang diizinkan muncul di menu :peran dan bisa dipakai penuh seperti Admin Utama. Pengaturan tetap khusus Admin Utama. Di menu Pengguna, akun Admin Utama tidak bisa diubah dan peran Admin Utama tidak bisa diberikan.', ['peran' => __($labelPeran)]) }}
             </p>
         @endif
 
-        <x-form.simpan :batal="route('admin-utama.pengaturan')" label="Simpan Hak Akses" />
+        <x-form.simpan :batal="route('admin-utama.pengaturan')" :label="__('Simpan Hak Akses')" />
     </form>
 @endsection

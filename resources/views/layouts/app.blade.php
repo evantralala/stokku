@@ -6,7 +6,7 @@
     Laptop (>= 1024px): sidebar lebar yang bisa diciutkan; pilihan diingat browser per pengguna (data-kunci-sidebar).
 --}}
 <!DOCTYPE html>
-<html lang="id" data-kunci-sidebar="stokku:sidebar-ciut:{{ auth()->id() }}">
+<html lang="{{ app()->getLocale() }}" data-kunci-sidebar="stokku:sidebar-ciut:{{ auth()->id() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -27,6 +27,7 @@
         <meta name="popup-buka" content="{{ session('popup_buka') }}">
     @endif
     <title>@yield('judul') — {{ \App\Support\Identitas::aplikasi() }}</title>
+    @include('layouts._bahasa-js')
 
     <script>
         try {
@@ -45,7 +46,7 @@
 </head>
 <body>
 
-<a class="lompat" href="#isi">Langsung ke isi halaman</a>
+<a class="lompat" href="#isi">{{ __('Langsung ke isi halaman') }}</a>
 
 <div class="app">
 
@@ -61,10 +62,10 @@
             @if (\App\Services\PushService::aktif())
                 <div class="ajak-push" data-push-ajak hidden>
                     <x-ikon nama="lonceng" />
-                    <span class="ajak-push-teks">Terima notifikasi di perangkat ini?</span>
+                    <span class="ajak-push-teks">{{ __('Terima notifikasi di perangkat ini?') }}</span>
                     <div class="ajak-push-aksi">
-                        <button type="button" class="btn btn-sm" data-push-nanti>Nanti</button>
-                        <button type="button" class="btn btn-sm btn-merah" data-push-aktifkan>Aktifkan</button>
+                        <button type="button" class="btn btn-sm" data-push-nanti>{{ __('Nanti') }}</button>
+                        <button type="button" class="btn btn-sm btn-merah" data-push-aktifkan>{{ __('Aktifkan') }}</button>
                     </div>
                 </div>
             @endif

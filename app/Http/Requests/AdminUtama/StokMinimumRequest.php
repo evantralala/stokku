@@ -41,11 +41,11 @@ class StokMinimumRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'lokasi_id.exists'  => 'Lokasi tidak ditemukan atau sudah tidak aktif. Pilih lokasi lagi.',
-            'minimum.required'  => 'Belum ada bahan baku yang bisa diisi.',
-            'minimum.*.numeric' => 'Isi dengan angka, mis. 2 atau 2,5.',
-            'minimum.*.min'     => 'Stok minimum tidak boleh kurang dari 0.',
-            'minimum.*.max'     => 'Angka terlalu besar. Periksa lagi isian ini.',
+            'lokasi_id.exists'  => __('Lokasi tidak ditemukan atau sudah tidak aktif. Pilih lokasi lagi.'),
+            'minimum.required'  => __('Belum ada bahan baku yang bisa diisi.'),
+            'minimum.*.numeric' => __('Isi dengan angka, mis. 2 atau 2,5.'),
+            'minimum.*.min'     => __('Stok minimum tidak boleh kurang dari 0.'),
+            'minimum.*.max'     => __('Angka terlalu besar. Periksa lagi isian ini.'),
         ];
     }
 }

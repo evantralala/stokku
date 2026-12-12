@@ -5,7 +5,7 @@
 @props(['jenis', 'objek' => null, 'label' => 'Riwayat'])
 
 <a {{ $attributes->class(['btn tombol-ikon-hp']) }} href="{{ route('admin-utama.riwayat', array_filter(['jenis' => $jenis, 'objek' => $objek])) }}"
-   data-popup="panjang" aria-label="Riwayat perubahan">
+   data-popup="panjang" aria-label="{{ __('Riwayat perubahan') }}">
     <x-ikon nama="riwayat" />
-    <span>{{ \App\Support\Teks::judul($label) }}</span>
+    <span>{{ \App\Support\Teks::judul(__($label)) }}</span>
 </a>

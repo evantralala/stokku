@@ -16,12 +16,12 @@
 <section {{ $attributes->class(['panel', 'grafik-kartu']) }} id="grafik-pergerakan">
     <div class="panel-head">
         <div>
-            <h2>Pergerakan Stok</h2>
-            <div class="sub">Transaksi masuk dan keluar{{ $lokasi ? ' di '.$lokasi->nama : ' semua lokasi' }} · {{ $layanan::keterangan($periode) }}</div>
+            <h2>{{ __('Pergerakan Stok') }}</h2>
+            <div class="sub">{{ $lokasi ? __('Transaksi masuk dan keluar di :lokasi, :periode', ['lokasi' => $lokasi->nama, 'periode' => $layanan::keterangan($periode)]) : __('Transaksi masuk dan keluar semua lokasi, :periode', ['periode' => $layanan::keterangan($periode)]) }}</div>
         </div>
         <div class="kanan grafik-legenda" aria-hidden="true">
-            <span><i class="legenda-masuk"></i>Masuk</span>
-            <span><i class="legenda-keluar"></i>Keluar</span>
+            <span><i class="legenda-masuk"></i>{{ __('Masuk') }}</span>
+            <span><i class="legenda-keluar"></i>{{ __('Keluar') }}</span>
         </div>
     </div>
 
@@ -31,7 +31,7 @@
 
     <div class="grafik-badan">
         <x-grafik.batang :data="$data" :seri="['masuk' => ['Masuk', 'batang-masuk'], 'keluar' => ['Keluar', 'batang-keluar']]"
-                         :ringkas="'Transaksi '.$layanan::keterangan($periode).': '.$totalMasuk.' masuk, '.$totalKeluar.' keluar'"
-                         judul-tabel="Transaksi stok masuk dan keluar" :keterangan="$layanan::keterangan($periode)" />
+                         :ringkas="__('Transaksi :periode: :masuk masuk, :keluar keluar', ['periode' => $layanan::keterangan($periode), 'masuk' => $totalMasuk, 'keluar' => $totalKeluar])"
+                         :judul-tabel="__('Transaksi stok masuk dan keluar')" :keterangan="$layanan::keterangan($periode)" />
     </div>
 </section>

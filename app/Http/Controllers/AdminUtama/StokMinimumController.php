@@ -10,6 +10,7 @@ use App\Models\Cabang;
 use App\Models\Kategori;
 use App\Models\LogPerubahan;
 use App\Services\LogPerubahanService;
+use App\Support\Kalimat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,11 +61,11 @@ class StokMinimumController extends Controller
     {
         $lokasi = Cabang::findOrFail($request->integer('lokasi_id'));
         $jumlah = BahanBakuMinimum::simpanUntukLokasi($lokasi->id, $request->validated('minimum'));
-        $log->catat($request->user(), LogPerubahan::KATEGORI_DATA, 'stok-minimum.simpan', "Stok minimum {$lokasi->nama} disimpan: {$jumlah} bahan", [], $lokasi);
+        $log->catat($request->user(), LogPerubahan::KATEGORI_DATA, 'stok-minimum.simpan', Kalimat::buat('Stok minimum :lokasi disimpan: :n bahan', ['lokasi' => $lokasi->nama, 'n' => $jumlah]), [], $lokasi);
 
         return redirect()
             ->route('admin-utama.stok-minimum', ['lokasi' => $lokasi->id] + $request->only('cari', 'kategori'))
-            ->with('sukses', "Stok minimum {$jumlah} bahan di {$lokasi->nama} berhasil disimpan.");
+            ->with('sukses', __('Stok minimum :n bahan di :lokasi berhasil disimpan.', ['n' => $jumlah, 'lokasi' => $lokasi->nama]));
     }
 
     public function salin(Request $request, LogPerubahanService $log): RedirectResponse
@@ -75,19 +76,19 @@ class StokMinimumController extends Controller
             'ke_lokasi_id'   => ['required', 'integer', $lokasiAktif],
             'dari_lokasi_id' => ['required', 'integer', 'different:ke_lokasi_id', $lokasiAktif],
         ], [
-            'dari_lokasi_id.required'  => 'Pilih lokasi yang ingin disalin.',
-            'dari_lokasi_id.different' => 'Pilih lokasi lain sebagai sumber salinan.',
-            '*.exists'                 => 'Lokasi tidak ditemukan atau sudah tidak aktif.',
+            'dari_lokasi_id.required'  => __('Pilih lokasi yang ingin disalin.'),
+            'dari_lokasi_id.different' => __('Pilih lokasi lain sebagai sumber salinan.'),
+            '*.exists'                 => __('Lokasi tidak ditemukan atau sudah tidak aktif.'),
         ]);
 
         $dari = Cabang::findOrFail($data['dari_lokasi_id']);
         $ke = Cabang::findOrFail($data['ke_lokasi_id']);
         $jumlah = BahanBakuMinimum::salin($dari->id, $ke->id);
-        $log->catat($request->user(), LogPerubahan::KATEGORI_DATA, 'stok-minimum.salin', "Stok minimum {$ke->nama} disalin dari {$dari->nama}: {$jumlah} bahan", [], $ke);
+        $log->catat($request->user(), LogPerubahan::KATEGORI_DATA, 'stok-minimum.salin', Kalimat::buat('Stok minimum :nama disalin dari :nama2: :n bahan', ['nama' => $ke->nama, 'nama2' => $dari->nama, 'n' => $jumlah]), [], $ke);
 
         return redirect()
             ->route('admin-utama.stok-minimum', ['lokasi' => $ke->id])
-            ->with('sukses', "Stok minimum {$ke->nama} diganti dengan milik {$dari->nama} ({$jumlah} bahan).");
+            ->with('sukses', __('Stok minimum :nama diganti dengan milik :nama2 (:n bahan).', ['nama' => $ke->nama, 'nama2' => $dari->nama, 'n' => $jumlah]));
     }
 
     /** Bahan aktif sesuai filter, urut kategori lalu nama. */

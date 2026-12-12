@@ -6,8 +6,8 @@
 @php
     $kelas = \App\Services\Impor\ImporExcel::class;
     $tampilStatus = [
-        $kelas::STATUS_SALAH    => ['Salah Isi', 'b-tolak'],
-        $kelas::STATUS_CEK      => ['Perlu Dicek', 'b-awas'],
+        $kelas::STATUS_SALAH    => [__('Salah Isi'), 'b-tolak'],
+        $kelas::STATUS_CEK      => [__('Perlu Dicek'), 'b-awas'],
         $kelas::STATUS_SIAP     => ['Siap', 'b-setuju'],
         $kelas::STATUS_DILEWATI => [$layanan->labelDilewati(), 'b-jalan'],
     ];
@@ -20,7 +20,7 @@
 @foreach ($kelompokBaris as $bagian => $daftarBaris)
     @if ($bagian === 1 && $daftarBaris->isNotEmpty())
         <details class="impor-lipat">
-            <summary>Tampilkan {{ $daftarBaris->count() }} baris {{ mb_strtolower($layanan->labelDilewati()) }}</summary>
+            <summary>{{ __('Tampilkan') }} {{ $daftarBaris->count() }} {{ __('baris') }} {{ mb_strtolower($layanan->labelDilewati()) }}</summary>
     @endif
     @foreach ($daftarBaris as $r)
     @php
@@ -32,20 +32,20 @@
         <div class="antrean-isi">
             <div class="antrean-atas">
                 <span class="badge {{ $dibetulkanBaris ? 'b-aman' : $tampilStatus[$r['status']][1] }}">{{ $dibetulkanBaris ? 'Dibetulkan' : $tampilStatus[$r['status']][0] }}</span>
-                <span class="satuan num">Baris {{ $r['baris'] }}</span>
+                <span class="satuan num">{{ __('Baris') }} {{ $r['baris'] }}</span>
             </div>
-            <div class="antrean-judul">{{ $judulBaris !== '' ? $judulBaris : '(tanpa nama)' }}</div>
+            <div class="antrean-judul">{{ $judulBaris !== '' ? $judulBaris : __('(tanpa nama)') }}</div>
             @if ($ket !== '')
                 <div class="antrean-ket">{{ $ket }}</div>
             @endif
             @foreach (collect($r['tebakan'])->whereNull('jawab') as $t)
-                <div class="impor-tanya">{{ $t['label'] }} <q>{{ $t['asli'] }}</q>: maksudnya {{ $t['saran'] }}? Jawab di Perlu Dicek.</div>
+                <div class="impor-tanya">{{ __($t['label']) }} <q>{{ $t['asli'] }}</q>: {{ __('maksudnya :saran? Jawab di Perlu Dicek.', ['saran' => $t['saran']]) }}</div>
             @endforeach
             @foreach ($r['status'] === $kelas::STATUS_CEK && collect($r['tebakan'])->whereNull('jawab')->isNotEmpty() ? [] : $r['pesan'] as $p)
                 <div @class(['pesan-galat' => $r['status'] === $kelas::STATUS_SALAH, 'satuan' => $r['status'] !== $kelas::STATUS_SALAH])>{{ $p }}</div>
             @endforeach
             @if ($r['betul'] !== [])
-                <div class="impor-betul">Dibetulkan: {{ implode(' · ', $r['betul']) }}</div>
+                <div class="impor-betul">{{ __('Dibetulkan:') }} {{ implode(', ', $r['betul']) }}</div>
             @endif
             @foreach ($r['catatan'] as $c)
                 <div class="antrean-batas">{{ $c }}</div>

@@ -19,6 +19,7 @@
  *
  * Skrip yang perlu dipasang pada isi popup mendengarkan event "popup:dimuat" (detail.akar).
  */
+import { t } from './bahasa';
 import { mintaKonfirmasi } from './konfirmasi';
 
 const LAMA_DRAF = 24 * 60 * 60 * 1000;
@@ -109,7 +110,7 @@ async function buka(alamat, { pemicu = null, ulang = false } = {}) {
 
     aktif = null;
     dialog.dataset.ukuran = tautan?.dataset.popup === 'panjang' ? 'panjang' : 'pendek';
-    judul.textContent = judulTautan ?? 'Memuat…';
+    judul.textContent = judulTautan ?? t('Memuat…');
     badan.replaceChildren(teksMemuat());
 
     dialog.classList.remove('menutup');
@@ -199,9 +200,9 @@ function tandaiForm(alamat) {
 async function mintaTutup() {
     if (aktif && adaPerubahan()) {
         const buang = await mintaKonfirmasi({
-            judul: 'Buang isian?',
-            pesan: 'Isian yang belum disimpan akan hilang.',
-            tombol: 'Ya, buang',
+            judul: t('Buang isian?'),
+            pesan: t('Isian yang belum disimpan akan hilang.'),
+            tombol: t('Ya, buang'),
         });
 
         if (!buang) {
@@ -285,7 +286,7 @@ function teksMemuat() {
     const el = document.createElement('p');
     el.className = 'popup-memuat';
     el.setAttribute('role', 'status');
-    el.textContent = 'Memuat…';
+    el.textContent = t('Memuat…');
 
     return el;
 }
@@ -296,11 +297,11 @@ function tampilkanCatatanDraf() {
     catatan.setAttribute('role', 'status');
 
     const teks = document.createElement('span');
-    teks.textContent = 'Isian yang belum disimpan dipulihkan.';
+    teks.textContent = t('Isian yang belum disimpan dipulihkan.');
 
     const tombol = document.createElement('button');
     tombol.type = 'button';
-    tombol.textContent = 'Mulai dari Awal';
+    tombol.textContent = t('Mulai dari Awal');
     tombol.addEventListener('click', () => {
         const { alamat, kunci, pemicu } = aktif ?? {};
 

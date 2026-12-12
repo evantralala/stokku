@@ -6,7 +6,7 @@
 <{{ $p['tautan'] ? 'a' : 'div' }} class="antrean peringatan {{ $kelasLampu }}" @if ($p['tautan']) href="{{ $p['tautan'] }}" @endif>
     <div class="antrean-isi">
         <div class="antrean-judul">{{ $p['judul'] }}</div>
-        <div class="antrean-ket"><span class="teks-tingkat">{{ $labelTingkat }}</span> · {{ $p['lokasi'] }} · {{ $p['keterangan'] }}</div>
+        <div class="antrean-ket"><span class="teks-tingkat">{{ $labelTingkat }}</span>, {{ $p['lokasi'] }}, {{ $p['keterangan'] }}</div>
     </div>
     @if ($p['tautan'])
         <x-ikon nama="panah-kanan" class="antrean-panah" />

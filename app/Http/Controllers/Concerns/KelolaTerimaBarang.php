@@ -8,6 +8,7 @@ use App\Models\Kiriman;
 use App\Models\KirimanDetail;
 use App\Services\EksporDaftarService;
 use App\Services\KirimanService;
+use App\Support\Bahasa;
 use App\Support\Periode;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +30,7 @@ trait KelolaTerimaBarang
     {
         $lokasi = $this->lokasi($request);
 
-        return $this->unduhPerPeriode($request, 'Kiriman ke '.$lokasi->nama, $this->rute.'.unduh', route($this->rute),
+        return $this->unduhPerPeriode($request, __('Kiriman ke :lokasi', ['lokasi' => $lokasi->nama]), $this->rute.'.unduh', route($this->rute),
             fn (Periode $periode) => $ekspor->kiriman($lokasi, $periode, masuk: true));
     }
 
@@ -65,8 +66,8 @@ trait KelolaTerimaBarang
             'kiriman'        => $kiriman,
             'detail'         => $detail,
             'rute'           => $this->rute,
-            'pilihanKondisi' => KirimanDetail::LABEL_KONDISI,
-            'pilihanSesuai'  => TerimaKirimanRequest::LABEL_KESESUAIAN,
+            'pilihanKondisi' => Bahasa::daftar(KirimanDetail::LABEL_KONDISI),
+            'pilihanSesuai'  => Bahasa::daftar(TerimaKirimanRequest::LABEL_KESESUAIAN),
             'maksCatatan'    => TerimaKirimanRequest::MAKS_CATATAN,
         ]);
     }
@@ -85,8 +86,8 @@ trait KelolaTerimaBarang
         }
 
         $pesan = $sesuai
-            ? "Kiriman {$kiriman->nomor} diterima sesuai. Stok {$lokasi->nama} sudah bertambah."
-            : "Kiriman {$kiriman->nomor} diterima. Ada selisih dengan jumlah kiriman; Admin Utama akan diberi tahu.";
+            ? __('Kiriman :nomor diterima sesuai. Stok :lokasi sudah bertambah.', ['nomor' => $kiriman->nomor, 'lokasi' => $lokasi->nama])
+            : __('Kiriman :nomor diterima. Ada selisih dengan jumlah kiriman; Admin Utama akan diberi tahu.', ['nomor' => $kiriman->nomor]);
 
         return redirect()->route($this->rute.'.lihat', $kiriman)->with('sukses', $pesan);
     }
@@ -104,19 +105,19 @@ trait KelolaTerimaBarang
             ->get();
 
         if ($daftar->isEmpty()) {
-            return $kembali->with('galat', 'Centang minimal satu kiriman yang belum diterima.');
+            return $kembali->with('galat', __('Centang minimal satu kiriman yang belum diterima.'));
         }
 
         $hasil = $layanan->terimaSesuaiBanyak($daftar, $request->user());
 
         if ($hasil['diterima'] === []) {
-            return $kembali->with('galat', 'Tidak ada kiriman yang diterima. '.collect($hasil['gagal'])->map(fn ($p, $n) => "{$n}: {$p}")->implode(' '));
+            return $kembali->with('galat', __('Tidak ada kiriman yang diterima. :alasan', ['alasan' => collect($hasil['gagal'])->map(fn ($p, $n) => "{$n}: {$p}")->implode(' ')]));
         }
 
-        $pesan = count($hasil['diterima']).' kiriman diterima sesuai ('.implode(', ', $hasil['diterima']).'). Stok '.$lokasi->nama.' sudah bertambah.';
+        $pesan = __(':n kiriman diterima sesuai (:nomor). Stok :lokasi sudah bertambah.', ['n' => count($hasil['diterima']), 'nomor' => implode(', ', $hasil['diterima']), 'lokasi' => $lokasi->nama]);
 
         if ($hasil['gagal'] !== []) {
-            $pesan .= ' Gagal: '.collect($hasil['gagal'])->map(fn ($p, $n) => "{$n} ({$p})")->implode(', ').'.';
+            $pesan .= ' '.__('Gagal: :daftar.', ['daftar' => collect($hasil['gagal'])->map(fn ($p, $n) => "{$n} ({$p})")->implode(', ')]);
         }
 
         return $kembali->with('sukses', $pesan);

@@ -29,7 +29,7 @@ class CekRole
         }
 
         if (! in_array($user->role, $role, true)) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            abort(403, __('Anda tidak memiliki akses ke halaman ini.'));
         }
 
         return $next($request);

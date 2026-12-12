@@ -4,7 +4,7 @@
     $selisih = (float) $d->qty_fisik - (float) $d->qty_sistem;
 @endphp
 <tr @class(['baris-lewat' => $d->lewatToleransi()])>
-    <td class="kartu-judul" data-label="Bahan">
+    <td class="kartu-judul" data-label="{{ __('Bahan') }}">
         <div class="dengan-foto">
             <x-foto :src="$b->urlFoto()" :nama="$b->nama" />
             <div class="dengan-foto-teks">
@@ -15,18 +15,18 @@
             </div>
         </div>
     </td>
-    <td class="ka num" data-label="Sistem">{{ $keBeli($b, $d->qty_sistem) }}</td>
-    <td class="ka num" data-label="Fisik">{{ $keBeli($b, $d->qty_fisik) }}</td>
+    <td class="ka num" data-label="{{ __('Sistem') }}">{{ $keBeli($b, $d->qty_sistem) }}</td>
+    <td class="ka num" data-label="{{ __('Fisik') }}">{{ $keBeli($b, $d->qty_fisik) }}</td>
     <td class="ka num kartu-utama {{ $selisih < 0 ? 'teks-kurang' : ($selisih > 0 ? 'teks-masuk' : '') }}" data-label="">
         {{ $selisih > 0 ? '+' : '' }}{{ $selisih == 0 ? '0' : $keBeli($b, $selisih) }}
     </td>
     <td data-label="">
         @if ($selisih == 0)
-            <span class="badge b-cocok">Sesuai</span>
+            <span class="badge b-cocok">{{ __('Sesuai') }}</span>
         @elseif ($d->lewatToleransi())
-            <span class="badge b-selisih">Lewat {{ \App\Support\Angka::tampil($b->toleransi_persen, 1) }}%</span>
+            <span class="badge b-selisih">{{ __('Lewat :persen%', ['persen' => \App\Support\Angka::tampil($b->toleransi_persen, 1)]) }}</span>
         @else
-            <span class="badge b-aman">Wajar · {{ \App\Support\Angka::tampil($d->persenSelisih(), 1) }}%</span>
+            <span class="badge b-aman">{{ __('Wajar, :persen%', ['persen' => \App\Support\Angka::tampil($d->persenSelisih(), 1)]) }}</span>
         @endif
     </td>
 </tr>

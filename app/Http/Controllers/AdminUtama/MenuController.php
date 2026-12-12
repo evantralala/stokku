@@ -51,7 +51,7 @@ class MenuController extends DataMasterController
 
             return Menu::create($data + $this->nilaiBawaanBaru());
         });
-        $awal = $arsip ? "Menu {$menu->nama} ditambahkan kembali. Riwayat lamanya tersambung lagi." : "Menu {$menu->nama} berhasil ditambahkan.";
+        $awal = $arsip ? __('Menu :nama ditambahkan kembali. Riwayat lamanya tersambung lagi.', ['nama' => $menu->nama]) : __('Menu :nama berhasil ditambahkan.', ['nama' => $menu->nama]);
 
         if ($request->boolean('tambah_lagi')) {
             return self::tambahLagi($request, 'admin-utama.menu', $awal);
@@ -59,7 +59,7 @@ class MenuController extends DataMasterController
 
         return redirect()
             ->route('admin-utama.menu.resep.ubah', $menu)
-            ->with('sukses', $awal.($arsip ? ' Periksa resepnya.' : ' Sekarang isi resepnya.'));
+            ->with('sukses', $awal.' '.($arsip ? __('Periksa resepnya.') : __('Sekarang isi resepnya.')));
     }
 
     public function edit(Menu $menu): View
@@ -76,7 +76,7 @@ class MenuController extends DataMasterController
 
         return redirect()
             ->route($this->rute)
-            ->with('sukses', "Perubahan menu {$menu->nama} berhasil disimpan.");
+            ->with('sukses', __('Perubahan menu :nama berhasil disimpan.', ['nama' => $menu->nama]));
     }
 
     public function ubahAktif(Request $request, Menu $menu): RedirectResponse

@@ -28,9 +28,9 @@ class BantuanService
             }
 
             $hasil[$kunci] = [
-                'judul'   => $topik['judul'],
+                'judul'   => __($topik['judul']),
                 'ikon'    => $topik['ikon'],
-                'ringkas' => $topik['ringkas'],
+                'ringkas' => __($topik['ringkas']),
                 'rute'    => $topik['rute'] ?? null,
                 'langkah' => $this->butir($user, $topik['langkah'] ?? []),
                 'tips'    => $this->butir($user, $topik['tips'] ?? []),
@@ -90,7 +90,7 @@ class BantuanService
 
         foreach ($daftar as $b) {
             if (is_string($b)) {
-                $hasil[] = $b;
+                $hasil[] = __($b);
 
                 continue;
             }
@@ -103,7 +103,7 @@ class BantuanService
                 continue;
             }
 
-            $hasil[] = $b['teks'];
+            $hasil[] = __($b['teks']);
         }
 
         return $hasil;

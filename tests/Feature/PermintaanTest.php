@@ -137,7 +137,7 @@ class PermintaanTest extends TestCase
             ->get(route('cabang.permintaan.buat', ['usulan' => 1]))
             ->assertOk()
             ->assertSee('value="Nori"', false)
-            ->assertSee('Stok sekarang 0,4 kg · minimum 1 kg')
+            ->assertSee('Stok sekarang 0,4 kg, minimum 1 kg')
             ->assertDontSee('value="Mie ramen"', false);
     }
 

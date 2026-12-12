@@ -47,15 +47,15 @@ class PengaturanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nilai.*.date_format' => 'Isi jam dengan format 24 jam, mis. 06:00.',
-            'nilai.*.integer'     => 'Isi dengan bilangan bulat tanpa koma.',
+            'nilai.*.date_format' => __('Isi jam dengan format 24 jam, mis. 06:00.'),
+            'nilai.*.integer'     => __('Isi dengan bilangan bulat tanpa koma.'),
         ];
     }
 
     public function attributes(): array
     {
         return $this->daftarPengaturan()
-            ->mapWithKeys(fn (Pengaturan $p, string $kunci) => ["nilai.{$kunci}" => $p->label ?? $kunci])
+            ->mapWithKeys(fn (Pengaturan $p, string $kunci) => ["nilai.{$kunci}" => __($p->label ?? $kunci)])
             ->all();
     }
 }

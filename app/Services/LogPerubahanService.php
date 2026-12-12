@@ -4,13 +4,15 @@ namespace App\Services;
 
 use App\Models\LogPerubahan;
 use App\Models\User;
+use App\Support\Bahasa;
+use App\Support\Kalimat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /** Menulis dan membaca log perubahan (siapa mengubah apa, kapan). */
 class LogPerubahanService
 {
-    private const MAKS_RINGKASAN = 255;
+    public const MAKS_RINGKASAN = 255;
 
     /**
      * @param  list<array{label: string, lama: ?string, baru: ?string}>  $rincian
@@ -19,7 +21,7 @@ class LogPerubahanService
         ?User $oleh,
         string $kategori,
         string $aksi,
-        string $ringkasan,
+        string|Kalimat $ringkasan,
         array $rincian = [],
         ?Model $objek = null,
     ): LogPerubahan {
@@ -27,7 +29,8 @@ class LogPerubahanService
             'user_id'    => $oleh?->id,
             'kategori'   => $kategori,
             'aksi'       => $aksi,
-            'ringkasan'  => Str::limit($ringkasan, self::MAKS_RINGKASAN - 3),
+            'ringkasan'  => Str::limit(Kalimat::teksDari($ringkasan, Bahasa::SUMBER), self::MAKS_RINGKASAN - 3),
+            'terjemahan' => $ringkasan instanceof Kalimat ? $ringkasan->simpan() : null,
             'rincian'    => $rincian === [] ? null : $rincian,
             'objek_tipe' => $objek ? class_basename($objek) : null,
             'objek_id'   => $objek?->getKey(),

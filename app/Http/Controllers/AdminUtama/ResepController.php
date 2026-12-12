@@ -123,12 +123,12 @@ class ResepController extends Controller
         }
 
         $kapan = $tanggal === now()->toDateString()
-            ? 'mulai hari ini'
-            : 'mulai '.Carbon::parse($tanggal)->translatedFormat('j F Y');
+            ? __('mulai hari ini')
+            : __('mulai :tanggal', ['tanggal' => Carbon::parse($tanggal)->translatedFormat('j F Y')]);
 
         return redirect()
             ->route('admin-utama.menu.resep', $menu)
-            ->with('sukses', "Resep {$menu->nama} berhasil disimpan dan berlaku {$kapan}.");
+            ->with('sukses', __('Resep :nama berhasil disimpan dan berlaku :kapan.', ['nama' => $menu->nama, 'kapan' => $kapan]));
     }
 
     public function destroy(Request $request, Menu $menu, string $tanggal): RedirectResponse
@@ -141,7 +141,7 @@ class ResepController extends Controller
 
         return redirect()
             ->route('admin-utama.menu.resep', $menu)
-            ->with('sukses', 'Resep terjadwal '.Carbon::parse($tanggal)->translatedFormat('j F Y').' berhasil dihapus.');
+            ->with('sukses', __('Resep terjadwal :tanggal berhasil dihapus.', ['tanggal' => Carbon::parse($tanggal)->translatedFormat('j F Y')]));
     }
 
     /** Menu lain yang punya resep berlaku hari ini, untuk disalin ke form. */

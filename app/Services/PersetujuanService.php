@@ -12,6 +12,7 @@ use App\Models\Permintaan;
 use App\Models\PermintaanDetail;
 use App\Models\Persetujuan;
 use App\Models\User;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -49,7 +50,7 @@ class PersetujuanService
             $permintaan = Permintaan::whereKey($permintaan->id)->lockForUpdate()->firstOrFail();
 
             if ($permintaan->status !== Permintaan::STATUS_MENUNGGU) {
-                throw new DomainException('Permintaan ini sudah selesai atau dibatalkan.');
+                throw new DomainException(__('Permintaan ini sudah selesai atau dibatalkan.'));
             }
 
             if ($permintaan->lewatBatas()) {
@@ -92,7 +93,7 @@ class PersetujuanService
         if ($hasil === null) {
             $this->tolakOtomatis();
 
-            throw new DomainException('Batas waktu persetujuan sudah lewat, jadi barang yang belum diputuskan otomatis ditolak.');
+            throw new DomainException(__('Batas waktu persetujuan sudah lewat, jadi barang yang belum diputuskan otomatis ditolak.'));
         }
 
         return $hasil;
@@ -129,7 +130,7 @@ class PersetujuanService
             $dokumen = $kelas::whereKey($dokumenId)->lockForUpdate()->firstOrFail();
 
             if ($dokumen->status !== $kelas::STATUS_MENUNGGU) {
-                throw new DomainException('Dokumen ini sudah diputuskan atau sedang diperbaiki pencatat.');
+                throw new DomainException(__('Dokumen ini sudah diputuskan atau sedang diperbaiki pencatat.'));
             }
 
             [$status, $keputusan] = match ($aksi) {
@@ -152,7 +153,7 @@ class PersetujuanService
             $lokasi = $dokumen->cabang;
             $this->notifikasi->keLokasi(
                 $lokasi,
-                $jenis.' '.$dokumen->nomor.': '.mb_strtolower(Persetujuan::LABEL_KEPUTUSAN[$keputusan]),
+                Kalimat::buat(':jenis :nomor: :keputusan', ['jenis' => Kalimat::buat($jenis), 'nomor' => $dokumen->nomor, 'keputusan' => Kalimat::buat(mb_strtolower(Persetujuan::LABEL_KEPUTUSAN[$keputusan]))]),
                 $catatan,
                 route(NotifikasiService::awalanRute($lokasi).'.'.($kelas === BarangMasuk::class ? 'barang-masuk' : 'barang-keluar').'.lihat', $dokumen, false)
             );
@@ -172,7 +173,7 @@ class PersetujuanService
             $opname = Opname::whereKey($opname->id)->lockForUpdate()->firstOrFail();
 
             if ($opname->status !== Opname::STATUS_DIKIRIM) {
-                throw new DomainException('Opname ini sudah diputuskan atau sedang dihitung ulang.');
+                throw new DomainException(__('Opname ini sudah diputuskan atau sedang dihitung ulang.'));
             }
 
             [$status, $keputusan, $bukaKunci] = match ($aksi) {
@@ -196,8 +197,8 @@ class PersetujuanService
             $lokasi = $opname->cabang;
             $this->notifikasi->keLokasi(
                 $lokasi,
-                'Opname '.$opname->nomor.': '.mb_strtolower(Persetujuan::LABEL_KEPUTUSAN[$keputusan]),
-                $catatan ?? ($bukaKunci ? 'Stok lokasi tidak lagi dikunci.' : null),
+                Kalimat::buat('Opname :nomor: :keputusan', ['nomor' => $opname->nomor, 'keputusan' => Kalimat::buat(mb_strtolower(Persetujuan::LABEL_KEPUTUSAN[$keputusan]))]),
+                $catatan ?? ($bukaKunci ? Kalimat::buat('Stok lokasi tidak lagi dikunci.') : null),
                 route(NotifikasiService::awalanRute($lokasi).'.opname.lihat', $opname, false)
             );
 
@@ -263,8 +264,8 @@ class PersetujuanService
 
                     $this->notifikasi->keLokasi(
                         $permintaan->cabang_id,
-                        'Permintaan '.$permintaan->nomor.' ditolak otomatis',
-                        $detail->count().' barang tidak diputuskan Admin Utama sampai batas waktu. Ajukan lagi bila masih perlu.',
+                        Kalimat::buat('Permintaan :nomor ditolak otomatis', ['nomor' => $permintaan->nomor]),
+                        Kalimat::buat(':n barang tidak diputuskan Admin Utama sampai batas waktu. Ajukan lagi bila masih perlu.', ['n' => $detail->count()]),
                         route('cabang.permintaan.lihat', $permintaan, false)
                     );
 
@@ -291,15 +292,15 @@ class PersetujuanService
 
         $this->notifikasi->keLokasi(
             $permintaan->cabang_id,
-            'Permintaan '.$permintaan->nomor.' diputuskan',
-            "{$disetujui} barang disetujui, {$ditolak} ditolak.",
+            Kalimat::buat('Permintaan :nomor diputuskan', ['nomor' => $permintaan->nomor]),
+            Kalimat::buat(':setuju barang disetujui, :tolak ditolak.', ['setuju' => $disetujui, 'tolak' => $ditolak]),
             route('cabang.permintaan.lihat', $permintaan, false)
         );
 
         if ($disetujui > 0) {
             $this->notifikasi->kePusat(
-                'Siap dikirim ke '.$permintaan->cabang->nama,
-                "{$disetujui} barang disetujui Admin Utama · {$permintaan->nomor}",
+                Kalimat::buat('Siap dikirim ke :lokasi', ['lokasi' => $permintaan->cabang->nama]),
+                Kalimat::gabung([Kalimat::buat(':n barang disetujui Admin Utama', ['n' => $disetujui]), $permintaan->nomor]),
                 route('pusat.kiriman.buat', $permintaan, false)
             );
         }

@@ -97,6 +97,6 @@ class Kiriman extends Model
 
     public function tampilanStatus(): array
     {
-        return self::TAMPILAN_STATUS[$this->status] ?? [$this->status, 'b-draf'];
+        return \App\Support\Bahasa::daftar([self::TAMPILAN_STATUS[$this->status] ?? [$this->status, 'b-draf']])[0];
     }
 }

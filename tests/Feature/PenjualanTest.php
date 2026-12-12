@@ -267,7 +267,7 @@ class PenjualanTest extends TestCase
 
         $notif = \App\Models\Notifikasi::where('user_id', $this->admin->id)->latest('id')->first();
         $this->assertStringContainsString('diubah Admin Utama', $notif->judul);
-        $this->assertStringContainsString('Shoyu Ramen 10 → 4', $notif->keterangan);
+        $this->assertStringContainsString('Shoyu Ramen 10 jadi 4', $notif->keterangan);
 
         $this->actingAs($utama)->get(route('admin-utama.penjualan.lihat', $penjualan))
             ->assertOk()->assertSee('Terakhir diubah')->assertSee('Riwayat Perubahan')->assertSee('Bos Utama');

@@ -3,6 +3,7 @@
  * Daftar bahan dibaca dari <script type="application/json" id="..."> sesuai data-sumber.
  * Setelah dipilih, memicu event "bahan-dipilih" dengan detail {id, nama, satuan}.
  */
+import { t } from './bahasa';
 import { bahanPersis, cariBahan } from './cocok-bahan';
 
 const MAKS_HASIL = 30;
@@ -77,7 +78,7 @@ function siapkan(wadah) {
         if (hasil.length === 0) {
             const kosong = document.createElement('li');
             kosong.className = 'pilih-kosong';
-            kosong.textContent = 'Tidak ada bahan yang cocok.';
+            kosong.textContent = t('Tidak ada bahan yang cocok.');
             daftar.append(kosong);
         }
 

@@ -7,30 +7,38 @@ use App\Observers\CatatPerubahanData;
 use App\Services\FotoService;
 use App\Services\KontrolSistemService;
 use App\Support\DaftarRiwayat;
+use App\Support\Penerjemah;
 use App\View\Composers\LayoutComposer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\DatabaseRefreshed;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
+use App\Support\Bahasa;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Translation\Translator;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->extend('translator', function (Translator $lama) {
+            $baru = new Penerjemah($lama->getLoader(), $lama->getLocale());
+            $baru->setFallback($lama->getFallback());
+
+            return $baru;
+        });
         // Satu objek per request, supaya hitungan untuk layout tidak diulang.
         $this->app->scoped(LayoutComposer::class);
     }
 
     public function boot(): void
     {
-        Carbon::setLocale(config('app.locale'));
+        Bahasa::terapkan(Bahasa::bawaan());
 
         if (config('stokku.paksa_https')) {
             URL::forceScheme('https');

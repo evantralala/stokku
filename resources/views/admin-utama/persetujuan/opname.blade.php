@@ -13,17 +13,17 @@
 @endphp
 
 @section('crumb')
-    <a class="link" href="{{ route('admin-utama.persetujuan') }}">Persetujuan</a>
+    <a class="link" href="{{ route('admin-utama.persetujuan') }}">{{ __('Persetujuan') }}</a>
 @endsection
-@section('judul', 'Opname '.$opname->cabang->nama)
-@section('sub', $opname->nomor.' · '.$opname->tanggal->translatedFormat('j M Y'))
+@section('judul', __('Opname :lokasi', ['lokasi' => $opname->cabang->nama]))
+@section('sub', $opname->nomor.', '.$opname->tanggal->translatedFormat('j M Y'))
 
 @section('content')
-    <x-dokumen.kepala ikon="ceklis" nada="netral" jenis="Stock Opname" :nomor="$opname->nomor" :ket="$opname->created_at ? 'dibuat '.$opname->created_at->translatedFormat('d/m/Y, H.i') : null" :info="[
+    <x-dokumen.kepala ikon="ceklis" nada="netral" jenis="Stock Opname" :nomor="$opname->nomor" :ket="$opname->created_at ? __('dibuat :waktu', ['waktu' => $opname->created_at->translatedFormat('d/m/Y, H.i')]) : null" :info="[
         'Lokasi'  => $opname->cabang->nama,
         'Tanggal' => $opname->tanggal->translatedFormat('j M Y'),
         'Petugas' => $opname->petugas->nama,
-        'Bahan'   => $detail->count().' bahan dihitung',
+        'Bahan'   => __(':n bahan dihitung', ['n' => $detail->count()]),
     ]">
         <x-slot:status>
             <span class="badge {{ $kelas }}">{{ $label }}</span>
@@ -33,9 +33,9 @@
     <x-dokumen.tata>
         <section class="panel">
             <div class="ringkasan-opname">
-                <div><span class="angka">{{ $ringkasan['sesuai'] }}</span> sesuai</div>
-                <div><span class="angka">{{ $ringkasan['dalam'] }}</span> selisih wajar</div>
-                <div class="{{ $ringkasan['luar'] > 0 ? 'teks-kurang' : '' }}"><span class="angka">{{ $ringkasan['luar'] }}</span> lewat toleransi</div>
+                <div><span class="angka">{{ $ringkasan['sesuai'] }}</span> {{ __('sesuai') }}</div>
+                <div><span class="angka">{{ $ringkasan['dalam'] }}</span> {{ __('selisih wajar') }}</div>
+                <div class="{{ $ringkasan['luar'] > 0 ? 'teks-kurang' : '' }}"><span class="angka">{{ $ringkasan['luar'] }}</span> {{ __('lewat toleransi') }}</div>
             </div>
 
             @if ($berselisih->isNotEmpty())
@@ -43,11 +43,11 @@
                     <table class="tabel-kartu tabel-ringkas tabel-barang">
                         <thead>
                             <tr>
-                                <th>Bahan</th>
-                                <th class="ka">Sistem</th>
-                                <th class="ka">Fisik</th>
-                                <th class="ka">Selisih</th>
-                                <th>Toleransi</th>
+                                <th>{{ __('Bahan') }}</th>
+                                <th class="ka">{{ __('Sistem') }}</th>
+                                <th class="ka">{{ __('Fisik') }}</th>
+                                <th class="ka">{{ __('Selisih') }}</th>
+                                <th>{{ __('Toleransi') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -61,16 +61,16 @@
 
             @if ($cocok->isNotEmpty())
                 <details class="opname-cocok">
-                    <summary>{{ $cocok->count() }} bahan sesuai</summary>
+                    <summary>{{ __(':n bahan sesuai', ['n' => $cocok->count()]) }}</summary>
                     <div class="tabel-bungkus">
                         <table class="tabel-kartu tabel-ringkas tabel-barang">
                             <thead>
                                 <tr>
-                                    <th>Bahan</th>
-                                    <th class="ka">Sistem</th>
-                                    <th class="ka">Fisik</th>
-                                    <th class="ka">Selisih</th>
-                                    <th>Toleransi</th>
+                                    <th>{{ __('Bahan') }}</th>
+                                    <th class="ka">{{ __('Sistem') }}</th>
+                                    <th class="ka">{{ __('Fisik') }}</th>
+                                    <th class="ka">{{ __('Selisih') }}</th>
+                                    <th>{{ __('Toleransi') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -84,40 +84,40 @@
             @endif
         </section>
 
-        <x-dokumen.dampak>Setelah disetujui Admin Utama, stok disamakan dengan hasil hitung fisik; selisihnya tercatat di kartu stok sebagai koreksi stock opname.</x-dokumen.dampak>
+        <x-dokumen.dampak>{{ __('Setelah disetujui Admin Utama, stok disamakan dengan hasil hitung fisik; selisihnya tercatat di kartu stok sebagai koreksi stock opname.') }}</x-dokumen.dampak>
 
         <x-slot:samping>
             @if ($opname->status === \App\Models\Opname::STATUS_DIKIRIM)
                 <section class="panel kotak-tindakan">
-                    <div class="panel-head"><h2>Keputusan</h2></div>
+                    <div class="panel-head"><h2>{{ __('Keputusan') }}</h2></div>
                     <form class="kotak-tindakan-isi" method="POST" action="{{ route('admin-utama.persetujuan.opname.putuskan', $opname) }}"
-                          data-konfirmasi="Stok sistem {{ $opname->cabang->nama }} akan disamakan dengan hasil hitung fisik, dan kunci stok dibuka."
-                          data-konfirmasi-judul="Setujui Hasil Opname?"
-                          data-konfirmasi-tombol="Ya, Setujui">
+                          data-konfirmasi="{{ __('Stok sistem :lokasi akan disamakan dengan hasil hitung fisik, dan kunci stok dibuka.', ['lokasi' => $opname->cabang->nama]) }}"
+                          data-konfirmasi-judul="{{ __('Setujui Hasil Opname?') }}"
+                          data-konfirmasi-tombol="{{ __('Ya, Setujui') }}">
                         @csrf
                         <input type="hidden" name="aksi" value="{{ $aksi::AKSI_SETUJUI }}">
-                        <p>Selisihnya bisa diterima?</p>
+                        <p>{{ __('Selisihnya bisa diterima?') }}</p>
                         <button type="submit" class="btn btn-merah">
                             <x-ikon nama="ceklis" />
-                            Setujui
+                            {{ __('Setujui') }}
                         </button>
                     </form>
 
                     <details class="lipat-tolak"{{ $errors->any() ? ' open' : '' }}>
-                        <summary>Hitung Ulang atau Tolak</summary>
+                        <summary>{{ __('Hitung Ulang atau Tolak') }}</summary>
                         <form method="POST" action="{{ route('admin-utama.persetujuan.opname.putuskan', $opname) }}" novalidate
-                              data-konfirmasi="Stok sistem tidak dikoreksi. Petugas akan melihat catatan Anda."
-                              data-konfirmasi-judul="Kirim Keputusan?"
-                              data-konfirmasi-tombol="Ya, Kirim">
+                              data-konfirmasi="{{ __('Stok sistem tidak dikoreksi. Petugas akan melihat catatan Anda.') }}"
+                              data-konfirmasi-judul="{{ __('Kirim Keputusan?') }}"
+                              data-konfirmasi-tombol="{{ __('Ya, Kirim') }}">
                             @csrf
                             <div class="form-grid">
-                                <x-form.pilihan name="aksi" label="Tindakan" :pilihan="$pilihanTolak" :value="$aksi::AKSI_REVISI" wajib />
-                                <x-form.teks name="catatan" label="Alasan" wajib lebar :maxlength="$maksCatatan" autocomplete="off"
-                                             placeholder="Mis. hitung ulang nori dan mie, selisihnya terlalu besar" />
+                                <x-form.pilihan name="aksi" :label="__('Tindakan')" :pilihan="$pilihanTolak" :value="$aksi::AKSI_REVISI" wajib />
+                                <x-form.teks name="catatan" :label="__('Alasan')" wajib lebar :maxlength="$maksCatatan" autocomplete="off"
+                                             :placeholder="__('Mis. hitung ulang nori dan mie, selisihnya terlalu besar')" />
                             </div>
                             <div class="simpan-bar">
                                 <div class="simpan-aksi">
-                                    <button type="submit" class="btn btn-bahaya">Kirim Keputusan</button>
+                                    <button type="submit" class="btn btn-bahaya">{{ __('Kirim Keputusan') }}</button>
                                 </div>
                             </div>
                         </form>
@@ -127,7 +127,7 @@
 
             @if ($opname->persetujuan->isNotEmpty())
                 <section class="panel kotak-tindakan">
-                    <div class="panel-head"><h2>Keputusan Sebelumnya</h2></div>
+                    <div class="panel-head"><h2>{{ __('Keputusan Sebelumnya') }}</h2></div>
                     <x-riwayat-keputusan :riwayat="$opname->persetujuan" />
                 </section>
             @endif

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\KontrolSistem;
 use App\Models\LogPerubahan;
 use App\Models\User;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -141,7 +142,7 @@ class IdentitasUsahaService
         );
         Cache::forget(self::KUNCI_CACHE);
 
-        $this->log->catat($oleh, LogPerubahan::KATEGORI_PENGATURAN, 'identitas.ubah', 'Identitas usaha diubah', $rincian);
+        $this->log->catat($oleh, LogPerubahan::KATEGORI_PENGATURAN, 'identitas.ubah', Kalimat::buat('Identitas usaha diubah'), $rincian);
 
         return count($rincian);
     }
@@ -159,14 +160,14 @@ class IdentitasUsahaService
     private function olahLogo(UploadedFile $file): void
     {
         if (! function_exists('imagecreatefromstring') || ! function_exists('imagepng')) {
-            throw new DomainException('Server belum bisa mengolah gambar (ekstensi GD PHP mati). Hubungi pengelola sistem.');
+            throw new DomainException(__('Server belum bisa mengolah gambar (ekstensi GD PHP mati). Hubungi pengelola sistem.'));
         }
 
         $isi = @file_get_contents($file->getRealPath());
         $asli = $isi === false ? false : @imagecreatefromstring($isi);
 
         if (! $asli instanceof \GdImage) {
-            throw new DomainException('Gambar logo tidak bisa dibaca. Pakai file PNG, JPG, atau WebP.');
+            throw new DomainException(__('Gambar logo tidak bisa dibaca. Pakai file PNG, JPG, atau WebP.'));
         }
 
         imagepalettetotruecolor($asli);

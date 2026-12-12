@@ -9,6 +9,8 @@
  * tombol Kosongkan hanya muncul bila ada bahan dicentang yang stoknya tidak 0.
  * Pilihan disimpan di memori, jadi tetap tercentang setelah baris diganti pembaruan otomatis (segar.js).
  */
+import { t } from './bahasa';
+
 const terpilih = new Set();
 
 export function pasangPilihIsiStok() {
@@ -108,7 +110,7 @@ function sinkron() {
     const dipilih = semuaKotak.filter((k) => k.checked);
     const jumlah = dipilih.length;
 
-    bilah.querySelector('[data-isi-stok-teks]').textContent = jumlah > 0 ? `${jumlah} bahan dipilih` : bilah.dataset.teksKosong;
+    bilah.querySelector('[data-isi-stok-teks]').textContent = jumlah > 0 ? t(':n bahan dipilih', { n: jumlah }) : bilah.dataset.teksKosong;
     bilah.querySelector('[data-isi-stok-batal]').hidden = jumlah === 0;
     bilah.classList.toggle('ada-pilihan', jumlah > 0);
 
@@ -121,7 +123,7 @@ function sinkron() {
         const label = bilah.dataset.label;
 
         arahkan(isi, ids);
-        bilah.querySelector('[data-isi-stok-label]').textContent = jumlah > 0 ? `${label} Terpilih (${ids.length})` : `${label} Semua (${ids.length})`;
+        bilah.querySelector('[data-isi-stok-label]').textContent = jumlah > 0 ? t(':aksi Terpilih (:n)', { aksi: label, n: ids.length }) : t(':aksi Semua (:n)', { aksi: label, n: ids.length });
     }
 
     const kosong = bilah.querySelector('[data-kosong-tombol]');
@@ -131,7 +133,7 @@ function sinkron() {
 
         arahkan(kosong, ids);
         kosong.hidden = ids.length === 0;
-        bilah.querySelector('[data-kosong-label]').textContent = `Kosongkan (${ids.length})`;
+        bilah.querySelector('[data-kosong-label]').textContent = t('Kosongkan (:n)', { n: ids.length });
     }
 }
 

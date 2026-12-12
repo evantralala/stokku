@@ -2,5 +2,5 @@
 @props(['aktif'])
 
 <span {{ $attributes->class(['badge', 'b-aktif' => $aktif, 'b-pasif' => ! $aktif]) }}>
-    {{ $aktif ? 'Aktif' : 'Tidak Aktif' }}
+    {{ $aktif ? __('Aktif') : __('Tidak Aktif') }}
 </span>

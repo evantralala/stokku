@@ -97,11 +97,11 @@ class ImporMenuService extends ImporMaster
 
     protected function catatanSetelahSimpan(): array
     {
-        return $this->kategori->jumlahBaru() ? [$this->kategori->jumlahBaru().' kategori menu baru'] : [];
+        return $this->kategori->jumlahBaru() ? [__(':n kategori menu baru', ['n' => $this->kategori->jumlahBaru()])] : [];
     }
 
     public function ringkasan(array $data): array
     {
-        return [$data['nama'], $data['kategori_menu'].' · resep belum diisi'];
+        return [$data['nama'], __(':kategori, resep belum diisi', ['kategori' => $data['kategori_menu']])];
     }
 }

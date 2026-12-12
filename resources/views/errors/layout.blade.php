@@ -3,7 +3,7 @@
     Section: kode, judul, pesan.
 --}}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,6 +18,7 @@
 </head>
 <body>
 <main class="galat-halaman">
+  <x-pilih-bahasa melayang />
   <div class="galat-kilau" aria-hidden="true"></div>
   <div class="galat-isi">
     <img class="galat-logo {{ \App\Support\Identitas::kelasLogo() }}" src="{{ \App\Support\Identitas::logo() }}" alt="{{ \App\Support\Identitas::aplikasi() }}" width="56" height="73">
@@ -25,7 +26,7 @@
     <h1>@yield('judul')</h1>
     <p class="galat-pesan">@yield('pesan')</p>
     <a class="tombol-masuk galat-tombol" href="{{ url('/') }}">
-      Kembali ke beranda
+      {{ __('Kembali ke beranda') }}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
     </a>
   </div>

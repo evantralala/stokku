@@ -107,7 +107,7 @@ class ImporStokUniversalTest extends TestCase
 
         $pratinjau = $this->pratinjau($file);
         $this->assertSame(['Beras Jepang' => 'siap', 'Nori' => 'dilewati'], $this->statusBahan($pratinjau));
-        $pratinjau->assertSee('8 → 6,5 kg (-1,5)');
+        $pratinjau->assertSee('8 jadi 6,5 kg (-1,5)');
 
         $this->simpan($pratinjau)->assertSessionHas('sukses');
         $this->assertSame(6500.0, $this->saldo($this->beras));
@@ -131,7 +131,7 @@ class ImporStokUniversalTest extends TestCase
 
         $pratinjau = $this->pratinjau($file);
         $this->assertSame('siap', $this->statusBahan($pratinjau)['Beras Jepang']);
-        $pratinjau->assertSee('7 → 6 kg (-1)')->assertSee('Stok sempat diubah di sistem setelah file diunduh (8 → 7 kg).');
+        $pratinjau->assertSee('7 jadi 6 kg (-1)')->assertSee('Stok sempat diubah di sistem setelah file diunduh (8 jadi 7 kg).');
 
         $this->simpan($pratinjau)->assertSessionHas('sukses');
         $this->assertSame(6000.0, $this->saldo($this->beras));
@@ -220,7 +220,7 @@ class ImporStokUniversalTest extends TestCase
         $this->assertSame(['siap' => 2], $pratinjau->viewData('baris')->countBy('status')->all());
 
         $judulAneh = UploadedFile::fake()->createWithContent('b.csv', "Laporan gudang\n\nKelompok,Barang Saya,Sisa Hitung\nBahan Pokok,Beras Jepang,9\nBahan Pokok,Nori,600\n");
-        $pratinjau = $this->pratinjau($judulAneh)->assertSee('8 → 9 kg');
+        $pratinjau = $this->pratinjau($judulAneh)->assertSee('8 jadi 9 kg');
         $this->assertSame([4, 5], $pratinjau->viewData('baris')->pluck('baris')->sort()->values()->all());
 
         $tanpaJudul = UploadedFile::fake()->createWithContent('c.csv', "Bahan Pokok,Beras Jepang,9\nBahan Pokok,Nori,600\n");

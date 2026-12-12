@@ -50,16 +50,16 @@ class PermintaanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'baris.required'                 => 'Tambahkan minimal satu bahan yang diminta.',
-            'baris.*.bahan_baku_id.required' => 'Pilih bahan dari daftar.',
-            'baris.*.bahan_baku_id.integer'  => 'Pilih bahan dari daftar.',
-            'baris.*.bahan_baku_id.distinct' => 'Bahan ini sudah ada di baris lain. Gabungkan jumlahnya di satu baris.',
-            'baris.*.bahan_baku_id.exists'   => 'Bahan ini sudah tidak aktif atau tidak ditemukan. Pilih bahan lain.',
-            'baris.*.qty.required'           => 'Isi jumlah yang diminta.',
-            'baris.*.qty.numeric'            => 'Jumlah harus berupa angka, mis. 5 atau 2,5.',
-            'baris.*.qty.gt'                 => 'Jumlah harus lebih dari 0.',
-            'baris.*.qty.max'                => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'baris.*.alasan.max'             => 'Alasan maksimal :max karakter.',
+            'baris.required'                 => __('Tambahkan minimal satu bahan yang diminta.'),
+            'baris.*.bahan_baku_id.required' => __('Pilih bahan dari daftar.'),
+            'baris.*.bahan_baku_id.integer'  => __('Pilih bahan dari daftar.'),
+            'baris.*.bahan_baku_id.distinct' => __('Bahan ini sudah ada di baris lain. Gabungkan jumlahnya di satu baris.'),
+            'baris.*.bahan_baku_id.exists'   => __('Bahan ini sudah tidak aktif atau tidak ditemukan. Pilih bahan lain.'),
+            'baris.*.qty.required'           => __('Isi jumlah yang diminta.'),
+            'baris.*.qty.numeric'            => __('Jumlah harus berupa angka, mis. 5 atau 2,5.'),
+            'baris.*.qty.gt'                 => __('Jumlah harus lebih dari 0.'),
+            'baris.*.qty.max'                => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'baris.*.alasan.max'             => __('Alasan maksimal :max karakter.'),
         ];
     }
 }

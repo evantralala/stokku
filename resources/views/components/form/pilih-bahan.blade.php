@@ -24,11 +24,11 @@
             'autocapitalize'    => 'none',
             'spellcheck'        => 'false',
             'enterkeyhint'      => 'next',
-            'placeholder'       => 'Ketik nama bahan',
+            'placeholder'       => __('Ketik nama bahan'),
             'value'             => $teks,
             'data-pilih-teks'   => true,
         ]) }}>
         <input type="hidden" name="{{ $name }}" value="{{ old($isian->kunci, $value) }}" data-pilih-nilai>
-        <ul class="pilih-daftar" id="{{ $idDaftar }}" role="listbox" aria-label="Pilihan {{ \Illuminate\Support\Str::lower($label) }}" hidden></ul>
+        <ul class="pilih-daftar" id="{{ $idDaftar }}" role="listbox" aria-label="{{ __('Pilihan :label', ['label' => \Illuminate\Support\Str::lower($label)]) }}" hidden></ul>
     </div>
 </x-form.field>

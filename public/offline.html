@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0a1020">
-    <title>Tidak ada koneksi</title>
+    <title data-id="Tidak ada koneksi">No connection</title>
     <style>
         :root { color-scheme: dark; }
         * { box-sizing: border-box; }
@@ -40,9 +40,15 @@
 <body>
     <main>
         <svg class="ikon" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#dd2a23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/><path d="M3 3l18 18"/></svg>
-        <h1>Tidak ada koneksi internet</h1>
-        <p>Data stok selalu diambil langsung dari server. Sambungkan HP ke internet, lalu coba lagi.</p>
-        <button type="button" onclick="location.reload()">Coba lagi</button>
+        <h1 data-id="Tidak ada koneksi internet">No internet connection</h1>
+        <p data-id="Data stok selalu diambil langsung dari server. Sambungkan HP ke internet, lalu coba lagi.">Stock data is always loaded straight from the server. Connect your phone to the internet, then try again.</p>
+        <button type="button" onclick="location.reload()" data-id="Coba lagi">Try again</button>
     </main>
+    <script>
+        if (/(?:^|;\s*)bahasa=id(?:;|$)/.test(document.cookie)) {
+            document.documentElement.lang = 'id';
+            document.querySelectorAll('[data-id]').forEach((el) => { el.textContent = el.dataset.id; });
+        }
+    </script>
 </body>
 </html>

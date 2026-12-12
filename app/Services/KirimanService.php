@@ -12,6 +12,7 @@ use App\Models\PermintaanDetail;
 use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,7 @@ class KirimanService
             ])->filter(fn (float $qty) => $qty > 0);
 
             if ($jumlah->isEmpty()) {
-                throw new DomainException("Stok {$pusat->nama} kosong untuk semua barang permintaan ini. Isi stok dulu lewat Barang Masuk.");
+                throw new DomainException(__('Stok :nama kosong untuk semua barang permintaan ini. Isi stok dulu lewat Barang Masuk.', ['nama' => $pusat->nama]));
             }
 
             return $jumlah->all();
@@ -95,11 +96,11 @@ class KirimanService
             $permintaan = Permintaan::whereKey($permintaan->id)->lockForUpdate()->firstOrFail();
 
             if ($permintaan->status !== Permintaan::STATUS_MENUNGGU || ! $permintaan->detail()->masihUtang()->exists()) {
-                throw new DomainException("Permintaan {$permintaan->nomor} sudah tidak punya sisa untuk dikirim.");
+                throw new DomainException(__('Permintaan :nomor sudah tidak punya sisa untuk dikirim.', ['nomor' => $permintaan->nomor]));
             }
 
             if ($permintaan->detail()->where('status', PermintaanDetail::STATUS_MENUNGGU)->exists()) {
-                throw new DomainException("Permintaan {$permintaan->nomor} masih punya barang yang menunggu persetujuan. Putuskan dulu di Persetujuan.");
+                throw new DomainException(__('Permintaan :nomor masih punya barang yang menunggu persetujuan. Putuskan dulu di Persetujuan.', ['nomor' => $permintaan->nomor]));
             }
 
             $permintaan->update([
@@ -170,7 +171,7 @@ class KirimanService
             $permintaan = Permintaan::whereKey($permintaan->id)->lockForUpdate()->firstOrFail();
 
             if ($permintaan->status !== Permintaan::STATUS_MENUNGGU) {
-                throw new DomainException('Permintaan ini sudah selesai atau dibatalkan.');
+                throw new DomainException(__('Permintaan ini sudah selesai atau dibatalkan.'));
             }
 
             $detail = $permintaan->detail()->masihUtang()->lockForUpdate()->get()->keyBy('id');
@@ -184,14 +185,14 @@ class KirimanService
                 }
 
                 if ($qty > $d->utang_kiriman + 0.0005) {
-                    throw new DomainException('Jumlah kiriman melebihi sisa yang disetujui Admin Utama.');
+                    throw new DomainException(__('Jumlah kiriman melebihi sisa yang disetujui Admin Utama.'));
                 }
 
                 $baris[] = [$d, round($qty, 3)];
             }
 
             if ($baris === []) {
-                throw new DomainException('Isi jumlah kiriman minimal untuk satu barang.');
+                throw new DomainException(__('Isi jumlah kiriman minimal untuk satu barang.'));
             }
 
             $sekarang = now();
@@ -248,11 +249,11 @@ class KirimanService
     public function kirimLangsung(Cabang $dari, Cabang $ke, User $pengirim, array $jumlah, ?string $catatan = null): Kiriman
     {
         if ($dari->id === $ke->id) {
-            throw new DomainException('Lokasi tujuan tidak boleh sama dengan lokasi pengirim.');
+            throw new DomainException(__('Lokasi tujuan tidak boleh sama dengan lokasi pengirim.'));
         }
 
         if (! Cabang::query()->whereKey($ke->id)->value('aktif')) {
-            throw new DomainException("{$ke->nama} sedang nonaktif.");
+            throw new DomainException(__(':nama sedang nonaktif.', ['nama' => $ke->nama]));
         }
 
         $kiriman = DB::transaction(function () use ($dari, $ke, $pengirim, $jumlah, $catatan) {
@@ -264,7 +265,7 @@ class KirimanService
                 $b = $bahan->get((int) $bahanId);
 
                 if (! $b) {
-                    throw new DomainException('Ada bahan yang sudah tidak aktif. Muat ulang form lalu pilih lagi.');
+                    throw new DomainException(__('Ada bahan yang sudah tidak aktif. Muat ulang form lalu pilih lagi.'));
                 }
 
                 if ((float) $qtyBeli > 0) {
@@ -273,7 +274,7 @@ class KirimanService
             }
 
             if ($baris === []) {
-                throw new DomainException('Isi jumlah kiriman minimal untuk satu barang.');
+                throw new DomainException(__('Isi jumlah kiriman minimal untuk satu barang.'));
             }
 
             $sekarang = now();
@@ -311,8 +312,8 @@ class KirimanService
         });
 
         $this->notifikasi->keAdminUtama(
-            'Kiriman dari '.$dari->nama.' ke '.$ke->nama,
-            $kiriman->detail()->count().' barang · '.$kiriman->nomor.' · '.$pengirim->nama,
+            Kalimat::buat('Kiriman dari :dari ke :ke', ['dari' => $dari->nama, 'ke' => $ke->nama]),
+            Kalimat::gabung([Kalimat::buat(':n barang', ['n' => $kiriman->detail()->count()]), $kiriman->nomor, $pengirim->nama]),
             self::ruteInfoAdminUtama($kiriman)
         );
 
@@ -348,8 +349,8 @@ class KirimanService
     {
         $this->notifikasi->keLokasi(
             $kiriman->ke_cabang_id,
-            'Kiriman '.$kiriman->nomor.' dalam perjalanan',
-            $jumlahBarang.' barang dari '.$dari->nama.'. Hitung barang saat tiba.',
+            Kalimat::buat('Kiriman :nomor dalam perjalanan', ['nomor' => $kiriman->nomor]),
+            Kalimat::buat(':n barang dari :lokasi. Hitung barang saat tiba.', ['n' => $jumlahBarang, 'lokasi' => $dari->nama]),
             self::ruteTerima($kiriman)
         );
     }
@@ -384,13 +385,13 @@ class KirimanService
             $kiriman = Kiriman::whereKey($kiriman->id)->lockForUpdate()->firstOrFail();
 
             if (! $kiriman->menungguDiterima()) {
-                throw new DomainException('Kiriman ini sudah diterima sebelumnya.');
+                throw new DomainException(__('Kiriman ini sudah diterima sebelumnya.'));
             }
 
             $detail = $kiriman->detail()->with('bahanBaku:id,nama,isi_per_satuan_beli,toleransi_persen')->lockForUpdate()->get();
 
             if ($detail->pluck('id')->diff(array_keys($baris))->isNotEmpty()) {
-                throw new DomainException('Isi jumlah diterima untuk semua barang dalam kiriman.');
+                throw new DomainException(__('Isi jumlah diterima untuk semua barang dalam kiriman.'));
             }
 
             $sekarang = now();
@@ -406,7 +407,7 @@ class KirimanService
                 };
 
                 if ($qty > (float) $d->qty_kirim + 0.0005) {
-                    throw new DomainException("Jumlah diterima {$d->bahanBaku->nama} tidak boleh lebih dari yang dikirim. Bila barang yang datang memang lebih, terima sesuai surat jalan lalu kabari Admin Utama.");
+                    throw new DomainException(__('Jumlah diterima :bahan tidak boleh lebih dari yang dikirim. Bila barang yang datang memang lebih, terima sesuai surat jalan lalu kabari Admin Utama.', ['bahan' => $d->bahanBaku->nama]));
                 }
 
                 $d->update([
@@ -421,7 +422,7 @@ class KirimanService
                     $sesuai = false;
 
                     if (blank($isian['catatan'] ?? null)) {
-                        throw new DomainException("Tulis penjelasan untuk {$d->bahanBaku->nama}: jumlah diterima berbeda dari yang dikirim.");
+                        throw new DomainException(__('Tulis penjelasan untuk :bahan: jumlah diterima berbeda dari yang dikirim.', ['bahan' => $d->bahanBaku->nama]));
                     }
                 }
 
@@ -451,15 +452,15 @@ class KirimanService
 
             $this->notifikasi->keLokasi(
                 $kiriman->dari_cabang_id,
-                ($sesuai ? 'Kiriman diterima sesuai: ' : 'Kiriman diterima dengan selisih: ').$kiriman->nomor,
-                $tujuan.' selesai menghitung barang.',
+                Kalimat::buat($sesuai ? 'Kiriman diterima sesuai: :nomor' : 'Kiriman diterima dengan selisih: :nomor', ['nomor' => $kiriman->nomor]),
+                Kalimat::buat(':lokasi selesai menghitung barang.', ['lokasi' => $tujuan]),
                 self::ruteLihatPengirim($kiriman)
             );
 
             if (! $sesuai) {
                 $this->notifikasi->keAdminUtama(
-                    'Selisih kiriman di '.$tujuan,
-                    'Jumlah diterima '.$kiriman->nomor.' berbeda dari yang dikirim, melebihi toleransi bahan.',
+                    Kalimat::buat('Selisih kiriman di :lokasi', ['lokasi' => $tujuan]),
+                    Kalimat::buat('Jumlah diterima :nomor berbeda dari yang dikirim, melebihi toleransi bahan.', ['nomor' => $kiriman->nomor]),
                     route('admin-utama.stok', ['lokasi' => $kiriman->ke_cabang_id], false)
                 );
             }

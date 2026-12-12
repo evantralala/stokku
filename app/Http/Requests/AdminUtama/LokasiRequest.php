@@ -50,7 +50,7 @@ class LokasiRequest extends DataMasterRequest
         $lokasi = $this->dataYangDiubah();
 
         if ($lokasi && $lokasi->jenis !== $nilai && $lokasi->sudahDipakai()) {
-            $gagal('Jenis lokasi tidak bisa diubah karena lokasi ini sudah dipakai.');
+            $gagal(__('Jenis lokasi tidak bisa diubah karena lokasi ini sudah dipakai.'));
         }
     }
 
@@ -70,26 +70,26 @@ class LokasiRequest extends DataMasterRequest
         $pusatLain = Cabang::pusatAktifSelain($lokasi?->id);
 
         if ($pusatLain) {
-            $gagal("Sudah ada Gudang Pusat aktif ({$pusatLain->nama}). Hanya boleh ada satu Gudang Pusat aktif.");
+            $gagal(__('Sudah ada Gudang Pusat aktif (:nama). Hanya boleh ada satu Gudang Pusat aktif.', ['nama' => $pusatLain->nama]));
         }
     }
 
     public function messages(): array
     {
         return [
-            'kode.regex' => 'Kode hanya boleh berisi huruf, angka, dan tanda hubung (-). Contoh: JTI atau CBG-02.',
-            'kode.unique' => 'Kode ini sudah dipakai lokasi lain. Gunakan kode lain.',
-            'nama.unique' => 'Nama lokasi ini sudah terdaftar. Gunakan nama lain.',
+            'kode.regex' => __('Kode hanya boleh berisi huruf, angka, dan tanda hubung (-). Contoh: JTI atau CBG-02.'),
+            'kode.unique' => __('Kode ini sudah dipakai lokasi lain. Gunakan kode lain.'),
+            'nama.unique' => __('Nama lokasi ini sudah terdaftar. Gunakan nama lain.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'kode' => 'kode lokasi',
-            'nama' => 'nama lokasi',
-            'jenis' => 'jenis lokasi',
-            'alamat' => 'alamat',
+            'kode' => __('kode lokasi'),
+            'nama' => __('nama lokasi'),
+            'jenis' => __('jenis lokasi'),
+            'alamat' => __('alamat'),
         ];
     }
 }

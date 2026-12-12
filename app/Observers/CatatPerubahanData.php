@@ -6,6 +6,7 @@ use App\Models\LogPerubahan;
 use App\Services\LogPerubahanService;
 use App\Support\Angka;
 use App\Support\DaftarRiwayat;
+use App\Support\Kalimat;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -78,12 +79,13 @@ class CatatPerubahanData
         }
 
         $jenis = DaftarRiwayat::NAMA_DATA[$model::class] ?? class_basename($model);
+        $kunci = ':aksi: '.$jenis.' :nama';
 
         $this->log->catat(
             Auth::user(),
             LogPerubahan::KATEGORI_DATA,
             'data.'.$aksi,
-            "{$judul}: {$jenis} ".($model->nama ?? '#'.$model->getKey()),
+            Kalimat::buat($kunci, ['aksi' => Kalimat::buat($judul), 'nama' => $model->nama ?? '#'.$model->getKey()]),
             $rincian,
             $model,
         );

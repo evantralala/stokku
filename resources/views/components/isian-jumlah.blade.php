@@ -18,7 +18,7 @@
 
 <x-form.field :isian="$isian" :label="$label" :wajib="$wajib" :bantu="$bantu" @class(['label-tersembunyi' => $labelTersembunyi])>
     <div @class(['isian-jumlah', 'ringkas' => $ringkas]) data-isian-jumlah data-langkah="{{ $langkah }}" data-min="{{ $min }}"{!! $maks !== null ? ' data-maks="'.e($maks).'"' : '' !!}>
-        <button type="button" class="isian-jumlah-tombol" data-kurang aria-label="Kurangi {{ $label }}" aria-controls="{{ $isian->id }}" hidden>−</button>
+        <button type="button" class="isian-jumlah-tombol" data-kurang aria-label="{{ __('Kurangi :label', ['label' => $label]) }}" aria-controls="{{ $isian->id }}" hidden>−</button>
         <span class="isian-jumlah-kotak">
             <input {{ $attributes->class(['isian-jumlah-isian', 'num', 'galat' => $isian->adaGalat()])->merge($isian->atribut($wajib) + [
                 'type'         => 'text',
@@ -31,9 +31,9 @@
                 <span class="isian-jumlah-satuan" aria-hidden="true">{{ $satuan }}</span>
             @endif
             @if ($bebas)
-                <button type="button" class="isian-jumlah-ganti" data-ganti-keyboard aria-label="Ganti keyboard angka atau huruf" hidden>abc</button>
+                <button type="button" class="isian-jumlah-ganti" data-ganti-keyboard aria-label="{{ __('Ganti keyboard angka atau huruf') }}" hidden>{{ __('abc') }}</button>
             @endif
         </span>
-        <button type="button" class="isian-jumlah-tombol" data-tambah aria-label="Tambah {{ $label }}" aria-controls="{{ $isian->id }}" hidden>+</button>
+        <button type="button" class="isian-jumlah-tombol" data-tambah aria-label="{{ __('Tambah :label', ['label' => $label]) }}" aria-controls="{{ $isian->id }}" hidden>+</button>
     </div>
 </x-form.field>

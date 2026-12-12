@@ -72,7 +72,7 @@ class Persetujuan extends Model
 
     public function labelKeputusan(): string
     {
-        return self::LABEL_KEPUTUSAN[$this->keputusan] ?? $this->keputusan;
+        return __(self::LABEL_KEPUTUSAN[$this->keputusan] ?? $this->keputusan);
     }
 
     public function scopeUntuk(Builder $query, string $tipe, int $dokumenId): void

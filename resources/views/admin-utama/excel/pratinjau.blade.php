@@ -15,8 +15,8 @@
 @php
     $kelas = \App\Services\Impor\ImporExcel::class;
     $tampilStatus = [
-        $kelas::STATUS_SALAH    => ['Salah Isi', 'b-tolak'],
-        $kelas::STATUS_CEK      => ['Perlu Dicek', 'b-awas'],
+        $kelas::STATUS_SALAH    => [__('Salah Isi'), 'b-tolak'],
+        $kelas::STATUS_CEK      => [__('Perlu Dicek'), 'b-awas'],
         $kelas::STATUS_SIAP     => ['Siap', 'b-setuju'],
         $kelas::STATUS_DILEWATI => [$layanan->labelDilewati(), 'b-jalan'],
     ];
@@ -31,9 +31,9 @@
 @endphp
 
 @section('crumb')
-    <a class="link" href="{{ $url['kembali'] }}">{{ $layanan->judul() }}</a>
+    <a class="link" href="{{ $url['kembali'] }}">{{ __($layanan->judul()) }}</a>
 @endsection
-@section('judul', \App\Support\Teks::judul('Cek '.$layanan->judul()))
+@section('judul', \App\Support\Teks::judul(__('Cek :data', ['data' => __($layanan->judul())])))
 @section('sub', $namaFile ?? '')
 
 @section('content')
@@ -51,15 +51,15 @@
         </div>
 
         @if ($siap === 0 && $hitung[$kelas::STATUS_SALAH] === 0 && $hitung[$kelas::STATUS_CEK] === 0)
-            <p class="kontrol-isi impor-kosong">Tidak ada data yang berubah, jadi tidak ada yang disimpan.</p>
+            <p class="kontrol-isi impor-kosong">{{ __('Tidak ada data yang berubah, jadi tidak ada yang disimpan.') }}</p>
         @endif
 
         @if ($labelMode ?? null)
-            <p class="kontrol-isi impor-mode-terpilih"><span class="badge b-jalan">{{ $labelMode[0] }}</span></p>
+            <p class="kontrol-isi impor-mode-terpilih"><span class="badge b-jalan">{{ __($labelMode[0]) }}</span></p>
         @endif
 
         @if ($contohDilewati ?? false)
-            <p class="kontrol-isi satuan">Baris 2 masih sama dengan baris contoh templat, jadi dilewati. Bila itu memang data Anda, pindahkan ke baris 3 lalu unggah ulang.</p>
+            <p class="kontrol-isi satuan">{{ __('Baris 2 masih sama dengan baris contoh templat, jadi dilewati. Bila itu memang data Anda, pindahkan ke baris 3 lalu unggah ulang.') }}</p>
         @endif
 
         @foreach ($catatanPratinjau ?? [] as $teks)
@@ -72,7 +72,7 @@
             <div class="impor-perkiraan">
                 @foreach ($perkiraan as $p)
                     <div class="perkiraan-wadah">
-                        @include('stok._perkiraan', ['perkiraan' => $p['perkiraan'], 'judul' => 'Perkiraan Stok '.$p['lokasi']->nama])
+                        @include('stok._perkiraan', ['perkiraan' => $p['perkiraan'], 'judul' => __('Perkiraan Stok :lokasi', ['lokasi' => $p['lokasi']->nama])])
                     </div>
                 @endforeach
             </div>
@@ -86,10 +86,10 @@
 
         <div class="simpan-bar lekat">
             <div class="simpan-aksi">
-                <a class="btn" href="{{ $url['kembali'] }}">Batal</a>
+                <a class="btn" href="{{ $url['kembali'] }}">{{ __('Batal') }}</a>
                 <button type="submit" class="btn btn-merah" @disabled($siap === 0 && $hitung[$kelas::STATUS_CEK] === 0) data-tombol-simpan>
                     <x-ikon nama="ceklis" />
-                    Simpan <span data-jumlah-simpan>{{ $siap }}</span> data
+                    {!! __('Simpan :n data', ['n' => '<span data-jumlah-simpan>'.e($siap).'</span>']) !!}
                 </button>
             </div>
         </div>

@@ -113,7 +113,7 @@ class AntiCurangTest extends TestCase
 
         $log = LogPerubahan::where('aksi', 'penjualan.ubah')->sole();
         $this->assertSame($this->adminCabang->id, $log->user_id);
-        $this->assertStringContainsString('Shoyu Ramen 10 → 4 porsi', $log->ringkasan);
+        $this->assertStringContainsString('Shoyu Ramen 10 jadi 4 porsi', $log->ringkasan);
         $this->assertSame(4600.0, $this->saldo($this->cabang));
     }
 

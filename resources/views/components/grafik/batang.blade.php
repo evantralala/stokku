@@ -6,7 +6,7 @@
           lebar (lebar gambar; 960 untuk grafik selebar halaman supaya tidak terlalu tinggi di laptop).
     Angka yang sama tersedia sebagai tabel tersembunyi untuk pembaca layar.
 --}}
-@props(['data', 'seri', 'ringkas', 'judulTabel' => 'Rincian grafik', 'keterangan' => null, 'lebar' => 640])
+@props(['data', 'seri', 'ringkas', 'judulTabel' => null, 'keterangan' => null, 'lebar' => 640])
 
 @php
     $tertinggi = max(1, ...array_map(fn ($b) => max(array_map(fn ($k) => $b[$k], array_keys($seri))), $data));
@@ -50,7 +50,7 @@
         @foreach (array_keys($seri) as $j => $k)
             @continue($b[$k] <= 0)
             <rect class="{{ $seri[$k][1] }}" x="{{ round($mulai + $j * ($batang + $jarak), 1) }}" y="{{ $y($b[$k]) }}" width="{{ round($batang, 1) }}"
-                  height="{{ round($tinggi - $bawah - $y($b[$k]), 1) }}" rx="{{ $batang > 10 ? 4 : 2 }}"><title>{{ $b['judul'] }}: {{ \App\Support\Angka::tampil($b[$k]) }} {{ mb_strtolower($seri[$k][0]) }}</title></rect>
+                  height="{{ round($tinggi - $bawah - $y($b[$k]), 1) }}" rx="{{ $batang > 10 ? 4 : 2 }}"><title>{{ $b['judul'] }}: {{ \App\Support\Angka::tampil($b[$k]) }} {{ mb_strtolower(__($seri[$k][0])) }}</title></rect>
         @endforeach
         <text @class(['grafik-sumbu', 'grafik-sumbu-turun' => $b['turun']]) x="{{ round($tengah, 1) }}" y="{{ $tinggi - $bawah + 26 }}" text-anchor="middle">{{ $b['label'] }}</text>
     @endforeach
@@ -61,8 +61,8 @@
 
 <div class="tersembunyi">
     <table>
-        <caption>{{ $judulTabel }}</caption>
-        <thead><tr><th>Waktu</th>@foreach ($seri as [$label])<th>{{ $label }}</th>@endforeach</tr></thead>
+        <caption>{{ $judulTabel ?? __('Rincian grafik') }}</caption>
+        <thead><tr><th>{{ __('Waktu') }}</th>@foreach ($seri as [$label])<th>{{ __($label) }}</th>@endforeach</tr></thead>
         <tbody>
             @foreach ($data as $b)
                 <tr><td>{{ $b['judul'] }}</td>@foreach (array_keys($seri) as $k)<td>{{ $b[$k] }}</td>@endforeach</tr>

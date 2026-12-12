@@ -22,7 +22,7 @@ class ModulRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nyala.*' => 'Status modul tidak valid. Muat ulang halaman lalu coba lagi.',
+            'nyala.*' => __('Status modul tidak valid. Muat ulang halaman lalu coba lagi.'),
         ];
     }
 }

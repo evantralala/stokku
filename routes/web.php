@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\AdminUtama\BahanBakuController;
 use App\Http\Controllers\LiburController;
 use App\Http\Controllers\AdminUtama\PeriodeBukuController;
@@ -53,9 +54,14 @@ use App\Http\Controllers\Pusat\KirimanController as PusatKirimanController;
 use App\Http\Controllers\Pusat\OpnameController as PusatOpnameController;
 use App\Http\Controllers\Pusat\StokController as PusatStokController;
 use App\Http\Controllers\Pusat\TerimaBarangController as PusatTerimaBarangController;
+use App\Support\Bahasa;
 use App\Support\DaftarKontrol;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/bahasa/{kode}', BahasaController::class)
+    ->whereIn('kode', array_keys(Bahasa::DAFTAR))
+    ->name('bahasa');
 
 Route::get('/', function () {
     return Auth::check()
@@ -76,7 +82,7 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/lupa-password', function () {
         return redirect()->route('login')
-            ->withErrors(['login' => 'Untuk mengganti password, silakan hubungi Admin Utama.']);
+            ->withErrors(['login' => __('Untuk mengganti password, silakan hubungi Admin Utama.')]);
     })->name('password.request');
 });
 

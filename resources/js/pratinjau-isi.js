@@ -3,6 +3,8 @@
  * Wadah: [data-pratinjau-isi], berisi [data-satuan-dasar] atau [data-satuan-dasar-tetap],
  * [data-satuan-beli], [data-isi], dan [data-pratinjau-teks].
  */
+import { t } from './bahasa';
+
 export function pasangPratinjauIsi(akar = document) {
     akar.querySelectorAll('[data-pratinjau-isi]').forEach((wadah) => {
         const dasar = wadah.querySelector('select[data-satuan-dasar]');
@@ -22,7 +24,7 @@ export function pasangPratinjauIsi(akar = document) {
             const namaBeli = namaTerpilih(beli);
             const angka = isi.value.trim();
 
-            teks.textContent = namaDasar && namaBeli && angka ? `Artinya: 1 ${namaBeli} = ${angka} ${namaDasar}` : '';
+            teks.textContent = namaDasar && namaBeli && angka ? t('Artinya: 1 :beli = :angka :dasar', { beli: namaBeli, angka, dasar: namaDasar }) : '';
         };
 
         [dasar, beli, isi].forEach((el) => {

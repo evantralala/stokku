@@ -2,5 +2,5 @@
 @props(['form', 'name', 'value', 'label'])
 
 <label class="pilih-isi">
-    <input type="checkbox" form="{{ $form }}" name="{{ $name }}" value="{{ $value }}" data-pilih-baris aria-label="Pilih {{ $label }}">
+    <input type="checkbox" form="{{ $form }}" name="{{ $name }}" value="{{ $value }}" data-pilih-baris aria-label="{{ __('Pilih :label', ['label' => $label]) }}">
 </label>

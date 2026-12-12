@@ -10,6 +10,7 @@ use App\Models\TambahStok;
 use App\Models\User;
 use App\Support\Angka;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -36,7 +37,7 @@ class TambahStokService
     ): TambahStok
     {
         if (! $bahan->aktif) {
-            throw new DomainException("Bahan {$bahan->nama} sedang nonaktif.");
+            throw new DomainException(__('Bahan :bahan sedang nonaktif.', ['bahan' => $bahan->nama]));
         }
 
         $dokumen = DB::transaction(function () use ($oleh, $lokasi, $bahan, $jumlahBeli, $keterangan) {
@@ -60,15 +61,15 @@ class TambahStokService
             $this->stok->sahkan(TambahStok::DOKUMEN_TIPE, $dokumen->id);
 
             $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'stok.tambah',
-                "Tambah stok {$bahan->nama} di {$lokasi->nama}: ".$this->teksJumlah($bahan, $jumlah)." ({$dokumen->nomor}).", [], $dokumen);
+                Kalimat::buat('Tambah stok :bahan di :lokasi: :jumlah (:nomor).', ['bahan' => $bahan->nama, 'lokasi' => $lokasi->nama, 'jumlah' => $this->teksJumlah($bahan, $jumlah), 'nomor' => $dokumen->nomor]), [], $dokumen);
 
             return $dokumen;
         });
 
         if ($beriTahu && ! $oleh->isAdminUtama()) {
             $this->notifikasi->keAdminUtama(
-                'Stok ditambah langsung: '.$lokasi->nama,
-                "{$bahan->nama} +".$this->teksJumlah($bahan, (float) $dokumen->jumlah)." · {$dokumen->nomor} · {$oleh->nama}",
+                Kalimat::buat('Stok ditambah langsung: :lokasi', ['lokasi' => $lokasi->nama]),
+                Kalimat::gabung([$bahan->nama.' +'.$this->teksJumlah($bahan, (float) $dokumen->jumlah), $dokumen->nomor, $oleh->nama]),
                 route('admin-utama.stok.riwayat', ['bahanBaku' => $bahan->id, 'lokasi' => $lokasi->id], false)
             );
         }

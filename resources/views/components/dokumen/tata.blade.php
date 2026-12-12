@@ -10,7 +10,7 @@
     </div>
 
     @if (isset($samping) && trim($samping) !== '')
-        <aside class="tata-dokumen-samping" aria-label="Keterangan dokumen">
+        <aside class="tata-dokumen-samping" aria-label="{{ __('Keterangan dokumen') }}">
             {{ $samping }}
         </aside>
     @endif

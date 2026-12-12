@@ -6,6 +6,7 @@ use App\Models\KontrolSistem;
 use App\Models\LogPerubahan;
 use App\Models\User;
 use App\Support\DaftarKontrol;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -58,7 +59,7 @@ class KontrolSistemService
     /** @throws DomainException */
     public function aturModul(string $modul, bool $nyala, User $oleh): void
     {
-        $definisi = DaftarKontrol::MODUL[$modul] ?? throw new DomainException('Modul tidak dikenal. Muat ulang halaman lalu coba lagi.');
+        $definisi = DaftarKontrol::MODUL[$modul] ?? throw new DomainException(__('Modul tidak dikenal. Muat ulang halaman lalu coba lagi.'));
 
         DB::transaction(function () use ($modul, $nyala, $oleh, $definisi) {
             if ($this->modulNyala($modul) === $nyala) {
@@ -87,7 +88,7 @@ class KontrolSistemService
                 $oleh,
                 LogPerubahan::KATEGORI_SISTEM,
                 $nyala ? 'modul.nyala' : 'modul.mati',
-                'Modul '.$definisi['label'].($nyala ? ' dinyalakan' : ' dimatikan'),
+                Kalimat::buat($nyala ? 'Modul :modul dinyalakan' : 'Modul :modul dimatikan', ['modul' => Kalimat::buat($definisi['label'])]),
             );
         });
     }
@@ -210,7 +211,7 @@ class KontrolSistemService
      */
     public function aturAkses(string $role, array $isian, User $oleh): int
     {
-        $menuPeran = DaftarKontrol::menuPeran($role) ?: throw new DomainException('Peran tidak dikenal. Muat ulang halaman lalu coba lagi.');
+        $menuPeran = DaftarKontrol::menuPeran($role) ?: throw new DomainException(__('Peran tidak dikenal. Muat ulang halaman lalu coba lagi.'));
 
         return DB::transaction(function () use ($role, $isian, $oleh, $menuPeran) {
             $baru = [];
@@ -272,7 +273,7 @@ class KontrolSistemService
                     $oleh,
                     LogPerubahan::KATEGORI_SISTEM,
                     'akses.ubah',
-                    'Hak akses '.User::LABEL_ROLE[$role].' diubah',
+                    Kalimat::buat('Hak akses :peran diubah', ['peran' => Kalimat::buat(User::LABEL_ROLE[$role])]),
                     $rincian,
                 );
             }

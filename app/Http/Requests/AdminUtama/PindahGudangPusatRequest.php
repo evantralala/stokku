@@ -38,20 +38,20 @@ class PindahGudangPusatRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'kode.regex'                => 'Kode hanya boleh berisi huruf, angka, dan tanda hubung (-). Contoh: GP2.',
-            'kode.unique'               => 'Kode ini sudah dipakai lokasi lain. Gunakan kode lain.',
-            'nama.unique'               => 'Nama lokasi ini sudah terdaftar. Gunakan nama lain.',
-            'password.current_password' => 'Password salah.',
+            'kode.regex'                => __('Kode hanya boleh berisi huruf, angka, dan tanda hubung (-). Contoh: GP2.'),
+            'kode.unique'               => __('Kode ini sudah dipakai lokasi lain. Gunakan kode lain.'),
+            'nama.unique'               => __('Nama lokasi ini sudah terdaftar. Gunakan nama lain.'),
+            'password.current_password' => __('Password salah.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'nama'              => 'nama gudang baru',
-            'kode'              => 'kode gudang baru',
-            'alamat'            => 'alamat',
-            'password'          => 'password',
+            'nama'              => __('nama gudang baru'),
+            'kode'              => __('kode gudang baru'),
+            'alamat'            => __('alamat'),
+            'password'          => __('password'),
         ];
     }
 }

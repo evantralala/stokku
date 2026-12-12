@@ -1,9 +1,9 @@
 {{-- Daftar notifikasi pengguna. Variabel dari NotifikasiController@index: $daftar, $belumDibaca. --}}
 @extends('layouts.app')
 
-@section('judul', 'Notifikasi')
+@section('judul', __('Notifikasi'))
 @section('segar', 'ya')
-@section('sub', $belumDibaca > 0 ? $belumDibaca.' belum dibaca' : 'Semua sudah dibaca')
+@section('sub', $belumDibaca > 0 ? __(':n belum dibaca', ['n' => $belumDibaca]) : __('Semua sudah dibaca'))
 
 @section('aksi')
     @if ($belumDibaca > 0)
@@ -12,7 +12,7 @@
             @method('PATCH')
             <button type="submit" class="btn">
                 <x-ikon nama="ceklis" />
-                Tandai Semua Dibaca
+                {{ __('Tandai Semua Dibaca') }}
             </button>
         </form>
     @endif
@@ -25,18 +25,18 @@
                 <span class="notif-titik" aria-hidden="true"></span>
                 <span class="notif-isi">
                     <span class="notif-judul">
-                        @unless ($n->sudahDibaca())<span class="tersembunyi">Belum dibaca: </span>@endunless
-                        {{ $n->judul }}
+                        @unless ($n->sudahDibaca())<span class="tersembunyi">{{ __('Belum dibaca:') }} </span>@endunless
+                        {{ $n->judulTampil() }}
                     </span>
-                    @if ($n->keterangan)
-                        <span class="notif-ket">{{ $n->keterangan }}</span>
+                    @if ($n->keteranganTampil())
+                        <span class="notif-ket">{{ $n->keteranganTampil() }}</span>
                     @endif
                     <span class="notif-waktu">{{ $n->created_at->diffForHumans() }}</span>
                 </span>
                 <x-ikon nama="panah-kanan" class="antrean-panah" />
             </a>
         @empty
-            <x-kosong gambar="lonceng">Belum ada notifikasi.</x-kosong>
+            <x-kosong gambar="lonceng">{{ __('Belum ada notifikasi.') }}</x-kosong>
         @endforelse
 
         <x-master.halaman :daftar="$daftar" />

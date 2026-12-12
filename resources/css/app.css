@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './tema.css';
 @import './dasar.css';
+@import './bahasa.css';
 @import './kerangka.css';
 @import './komponen.css';
 @import './foto.css';

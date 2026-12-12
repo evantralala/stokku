@@ -10,13 +10,13 @@
     <td colspan="{{ $kolom }}" class="kosong">
         @if ($adaData)
             <x-kosong gambar="cari">
-                Tidak ketemu.
-                <a class="link" href="{{ route($rute) }}">Hapus filter</a>
+                {{ __('Tidak ketemu.') }}
+                <a class="link" href="{{ route($rute) }}">{{ __('Hapus filter') }}</a>
             </x-kosong>
         @else
             <x-kosong gambar="kotak">
-                Belum ada {{ $label }}.
-                <a class="link" href="{{ route($rute.'.tambah') }}" data-popup="{{ $popup }}">+ {{ \App\Support\Teks::judul('Tambah '.$label) }}</a>
+                {{ __('Belum ada :label.', ['label' => __($label)]) }}
+                <a class="link" href="{{ route($rute.'.tambah') }}" data-popup="{{ $popup }}">+ {{ \App\Support\Teks::judul(__('Tambah :label', ['label' => __($label)])) }}</a>
             </x-kosong>
         @endif
     </td>

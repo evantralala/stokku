@@ -126,17 +126,17 @@ class BahanBakuController extends DataMasterController
             ->where('bahan_baku_id', $item->id)->where('saldo', '!=', 0)->pluck('cabang.nama');
 
         if ($stok->isNotEmpty()) {
-            return "Stok {$item->nama} masih ada di {$stok->implode(', ')}. Kosongkan stoknya dulu (Stok → ikon sampah), lalu hapus lagi.";
+            return __('Stok :nama masih ada di :lokasi. Kosongkan stoknya dulu di halaman Stok, lalu hapus lagi.', ['nama' => $item->nama, 'lokasi' => $stok->implode(', ')]);
         }
 
         if (StokMutasi::query()->menunggu()->where('bahan_baku_id', $item->id)->exists()) {
-            return "{$item->nama} masih ada di dokumen yang menunggu persetujuan. Selesaikan dokumennya dulu.";
+            return __(':nama masih ada di dokumen yang menunggu persetujuan. Selesaikan dokumennya dulu.', ['nama' => $item->nama]);
         }
 
         $menu = Menu::query()->aktif()->get()->filter(fn (Menu $m) => $m->resepBerlaku()->contains('bahan_baku_id', $item->id))->pluck('nama');
 
         if ($menu->isNotEmpty()) {
-            return "{$item->nama} masih dipakai di resep {$menu->implode(', ')}. Ubah resepnya dulu.";
+            return __(':nama masih dipakai di resep :menu. Ubah resepnya dulu.', ['nama' => $item->nama, 'menu' => $menu->implode(', ')]);
         }
 
         return null;

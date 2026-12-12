@@ -5,7 +5,7 @@
     @foreach ($riwayat->sortByDesc('pada') as $p)
         <li>
             <strong>{{ $p->labelKeputusan() }}</strong>
-            <span class="satuan">· {{ $p->oleh?->nama ?? 'Sistem' }} · {{ $p->pada->translatedFormat('j M Y, H.i') }}</span>
+            <span class="satuan">{{ $p->oleh?->nama ?? __('Sistem') }}, {{ $p->pada->translatedFormat('j M Y, H.i') }}</span>
             @if ($p->catatan)
                 <div>{{ $p->catatan }}</div>
             @endif

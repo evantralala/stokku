@@ -93,7 +93,7 @@ class ImporSekaligusController extends Controller
         $tujuan = redirect()->route($request->user()->ruteDashboard());
 
         if (! $sesi || ! hash_equals($sesi['kunci'], (string) $request->input('kunci'))) {
-            return $tujuan->with('galat', 'Pratinjau sudah tidak berlaku. Unggah ulang filenya.');
+            return $tujuan->with('galat', __('Pratinjau sudah tidak berlaku. Unggah ulang filenya.'));
         }
 
         $keputusan = array_filter((array) $request->input('tebakan', []), fn ($v, $k) => is_string($k) && is_string($v), ARRAY_FILTER_USE_BOTH);
@@ -108,7 +108,7 @@ class ImporSekaligusController extends Controller
         $galat = collect($hasil)->filter(fn (array $h) => $h['galat'] !== null)->map(fn (array $h) => $h['label'].': '.$h['galat']);
 
         if ($galat->isNotEmpty()) {
-            return $tujuan->with('galat', $this->layanan->pesanSimpan($hasil).' Tidak tersimpan: '.$galat->implode(' '));
+            return $tujuan->with('galat', $this->layanan->pesanSimpan($hasil).' '.__('Tidak tersimpan: :daftar', ['daftar' => $galat->implode(' ')]));
         }
 
         return $tujuan->with('sukses', $this->layanan->pesanSimpan($hasil));

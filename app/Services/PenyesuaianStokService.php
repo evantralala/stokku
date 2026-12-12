@@ -10,6 +10,7 @@ use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\Angka;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -44,7 +45,7 @@ class PenyesuaianStokService
         bool $beriTahu = true,
     ): PenyesuaianStok {
         if (! $bahan->aktif) {
-            throw new DomainException("Bahan {$bahan->nama} sedang nonaktif.");
+            throw new DomainException(__('Bahan :bahan sedang nonaktif.', ['bahan' => $bahan->nama]));
         }
 
         $bahan->loadMissing('satuanBeli:id,nama');
@@ -54,14 +55,14 @@ class PenyesuaianStokService
             $lama = $this->stok->saldoTerkunci($lokasi->id, $bahan->id);
 
             if (abs($lama - $stokLamaDasar) > self::TOLERANSI) {
-                throw new DomainException("Stok {$bahan->nama} baru saja berubah menjadi {$this->teksJumlah($bahan, $lama)}. Buka lagi Ubah stok lalu isi ulang.");
+                throw new DomainException(__('Stok :bahan baru saja berubah menjadi :jumlah. Buka lagi Ubah stok lalu isi ulang.', ['bahan' => $bahan->nama, 'jumlah' => $this->teksJumlah($bahan, $lama)]));
             }
 
             $baru = $bahan->keSatuanDasar($stokBaruBeli);
             $selisih = round($baru - $lama, 3);
 
             if (abs($selisih) <= self::TOLERANSI) {
-                throw new DomainException("Stok {$bahan->nama} sudah {$this->teksJumlah($bahan, $lama)}. Tidak ada yang diubah.");
+                throw new DomainException(__('Stok :bahan sudah :jumlah. Tidak ada yang diubah.', ['bahan' => $bahan->nama, 'jumlah' => $this->teksJumlah($bahan, $lama)]));
             }
 
             $dokumen = PenyesuaianStok::create([
@@ -83,7 +84,7 @@ class PenyesuaianStokService
             $this->stok->sahkan(PenyesuaianStok::DOKUMEN_TIPE, $dokumen->id);
 
             $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'stok.ubah',
-                "Ubah stok {$bahan->nama} di {$lokasi->nama}: {$this->teksJumlah($bahan, $lama)} menjadi {$this->teksJumlah($bahan, $baru)} ({$dokumen->nomor}).",
+                Kalimat::buat('Ubah stok :bahan di :lokasi: :lama menjadi :baru (:nomor).', ['bahan' => $bahan->nama, 'lokasi' => $lokasi->nama, 'lama' => $this->teksJumlah($bahan, $lama), 'baru' => $this->teksJumlah($bahan, $baru), 'nomor' => $dokumen->nomor]),
                 [], $dokumen);
 
             return $dokumen;
@@ -91,8 +92,12 @@ class PenyesuaianStokService
 
         if ($beriTahu && ! $oleh->isAdminUtama()) {
             $this->notifikasi->keAdminUtama(
-                'Stok diubah langsung: '.$lokasi->nama,
-                "{$bahan->nama} {$this->teksJumlah($bahan, (float) $dokumen->stok_lama)} → {$this->teksJumlah($bahan, (float) $dokumen->stok_baru)} · {$dokumen->nomor} · {$oleh->nama}",
+                Kalimat::buat('Stok diubah langsung: :lokasi', ['lokasi' => $lokasi->nama]),
+                Kalimat::gabung([
+                    Kalimat::buat(':bahan :lama jadi :baru', ['bahan' => $bahan->nama, 'lama' => $this->teksJumlah($bahan, (float) $dokumen->stok_lama), 'baru' => $this->teksJumlah($bahan, (float) $dokumen->stok_baru)]),
+                    $dokumen->nomor,
+                    $oleh->nama,
+                ]),
                 route('admin-utama.stok.riwayat', ['bahanBaku' => $bahan->id, 'lokasi' => $lokasi->id], false)
             );
         }
@@ -114,7 +119,7 @@ class PenyesuaianStokService
             $lokasi = Cabang::whereKey($lokasi->id)->lockForUpdate()->firstOrFail();
 
             if ($lokasi->opname_aktif) {
-                throw new DomainException("{$lokasi->nama} sedang stock opname. Selesaikan opname dulu.");
+                throw new DomainException(__(':lokasi sedang stock opname. Selesaikan opname dulu.', ['lokasi' => $lokasi->nama]));
             }
 
             $bahan = BahanBaku::query()->with('satuanBeli:id,nama')->whereKey(collect($bahanId)->all())->orderBy('nama')->get();
@@ -149,11 +154,11 @@ class PenyesuaianStokService
             }
 
             if ($dikosongkan === []) {
-                throw new DomainException('Stok bahan yang dipilih sudah 0. Tidak ada yang dikosongkan.');
+                throw new DomainException(__('Stok bahan yang dipilih sudah 0. Tidak ada yang dikosongkan.'));
             }
 
             $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'stok.kosongkan',
-                'Kosongkan stok '.count($dikosongkan).' bahan di '.$lokasi->nama.': '.$alasan.'.', $dikosongkan);
+                Kalimat::buat('Kosongkan stok :n bahan di :lokasi: :alasan.', ['n' => count($dikosongkan), 'lokasi' => $lokasi->nama, 'alasan' => $alasan]), $dikosongkan);
 
             return count($dikosongkan);
         });

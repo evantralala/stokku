@@ -36,12 +36,12 @@ class TutupPeriodeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nama.required'             => 'Isi nama periode, mis. Oktober 2026.',
-            'nama.max'                  => 'Nama periode maksimal :max karakter.',
-            'konfirmasi.required'       => 'Ketik '.PeriodeBukuService::KATA_KONFIRMASI.' untuk memastikan.',
-            'konfirmasi.in'             => 'Ketik '.PeriodeBukuService::KATA_KONFIRMASI.' persis.',
-            'password.required'         => 'Masukkan password Anda.',
-            'password.current_password' => 'Password salah.',
+            'nama.required'             => __('Isi nama periode, mis. Oktober 2026.'),
+            'nama.max'                  => __('Nama periode maksimal :max karakter.'),
+            'konfirmasi.required'       => __('Ketik :kata untuk memastikan.', ['kata' => PeriodeBukuService::KATA_KONFIRMASI]),
+            'konfirmasi.in'             => __('Ketik :kata persis.', ['kata' => PeriodeBukuService::KATA_KONFIRMASI]),
+            'password.required'         => __('Masukkan password Anda.'),
+            'password.current_password' => __('Password salah.'),
         ];
     }
 }

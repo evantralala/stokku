@@ -48,19 +48,19 @@ class KirimBarangRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'ke_cabang_id.required'          => 'Pilih tujuan kiriman.',
-            'ke_cabang_id.integer'           => 'Pilih tujuan kiriman.',
-            'ke_cabang_id.exists'            => 'Tujuan tidak aktif atau sama dengan cabang ini. Pilih tujuan lain.',
-            'baris.required'                 => 'Tambahkan minimal satu bahan yang dikirim.',
-            'baris.*.bahan_baku_id.required' => 'Pilih bahan dari daftar.',
-            'baris.*.bahan_baku_id.integer'  => 'Pilih bahan dari daftar.',
-            'baris.*.bahan_baku_id.distinct' => 'Bahan ini sudah ada di baris lain. Gabungkan jumlahnya di satu baris.',
-            'baris.*.bahan_baku_id.exists'   => 'Bahan ini sudah tidak aktif atau tidak ditemukan. Pilih bahan lain.',
-            'baris.*.qty.required'           => 'Isi jumlah yang dikirim.',
-            'baris.*.qty.numeric'            => 'Jumlah harus berupa angka, mis. 5 atau 2,5.',
-            'baris.*.qty.gt'                 => 'Jumlah harus lebih dari 0.',
-            'baris.*.qty.max'                => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'catatan.max'                    => 'Catatan maksimal :max karakter.',
+            'ke_cabang_id.required'          => __('Pilih tujuan kiriman.'),
+            'ke_cabang_id.integer'           => __('Pilih tujuan kiriman.'),
+            'ke_cabang_id.exists'            => __('Tujuan tidak aktif atau sama dengan cabang ini. Pilih tujuan lain.'),
+            'baris.required'                 => __('Tambahkan minimal satu bahan yang dikirim.'),
+            'baris.*.bahan_baku_id.required' => __('Pilih bahan dari daftar.'),
+            'baris.*.bahan_baku_id.integer'  => __('Pilih bahan dari daftar.'),
+            'baris.*.bahan_baku_id.distinct' => __('Bahan ini sudah ada di baris lain. Gabungkan jumlahnya di satu baris.'),
+            'baris.*.bahan_baku_id.exists'   => __('Bahan ini sudah tidak aktif atau tidak ditemukan. Pilih bahan lain.'),
+            'baris.*.qty.required'           => __('Isi jumlah yang dikirim.'),
+            'baris.*.qty.numeric'            => __('Jumlah harus berupa angka, mis. 5 atau 2,5.'),
+            'baris.*.qty.gt'                 => __('Jumlah harus lebih dari 0.'),
+            'baris.*.qty.max'                => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'catatan.max'                    => __('Catatan maksimal :max karakter.'),
         ];
     }
 

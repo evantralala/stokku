@@ -43,7 +43,7 @@ class KirimanController extends PusatController
     {
         $lokasi = $this->lokasi($request);
 
-        return $this->unduhPerPeriode($request, 'Kiriman dari '.$lokasi->nama, static::RUTE.'.unduh', route(static::RUTE),
+        return $this->unduhPerPeriode($request, __('Kiriman dari :lokasi', ['lokasi' => $lokasi->nama]), static::RUTE.'.unduh', route(static::RUTE),
             fn (Periode $periode) => $ekspor->kiriman($lokasi, $periode, masuk: false));
     }
 
@@ -105,7 +105,7 @@ class KirimanController extends PusatController
             ->get();
 
         if ($permintaan->status !== Permintaan::STATUS_MENUNGGU || $detail->isEmpty()) {
-            return redirect()->route(static::RUTE)->with('galat', 'Tidak ada barang dari permintaan ini yang perlu dikirim.');
+            return redirect()->route(static::RUTE)->with('galat', __('Tidak ada barang dari permintaan ini yang perlu dikirim.'));
         }
 
         $baris = $detail->map(function (PermintaanDetail $d) use ($lokasi) {
@@ -154,8 +154,8 @@ class KirimanController extends PusatController
 
         return redirect()
             ->route(static::RUTE.'.lihat', $kiriman)
-            ->with('sukses', "Kiriman {$kiriman->nomor} tercatat. Stok gudang sudah dikurangi."
-                .($sisa > 0 ? " {$sisa} barang belum terkirim penuh karena stok kurang; sisanya tetap di Siap Dikirim." : ''));
+            ->with('sukses', __('Kiriman :nomor tercatat. Stok gudang sudah dikurangi.', ['nomor' => $kiriman->nomor])
+                .($sisa > 0 ? ' '.__(':sisa barang belum terkirim penuh karena stok kurang; sisanya tetap di Siap Dikirim.', ['sisa' => $sisa]) : ''));
     }
 
     public function show(Request $request, Kiriman $kiriman): View
@@ -187,22 +187,22 @@ class KirimanController extends PusatController
             ->values();
 
         if ($daftar->isEmpty()) {
-            return $kembali->with('galat', 'Centang minimal satu permintaan yang masih perlu dikirim.');
+            return $kembali->with('galat', __('Centang minimal satu permintaan yang masih perlu dikirim.'));
         }
 
         $hasil = $this->layanan->kirimBanyak($daftar, $lokasi, $request->user());
         $gagal = collect($hasil['gagal'])->map(fn (string $p, string $n) => "{$n}: {$p}")->implode(' ');
 
         if ($hasil['kiriman'] === []) {
-            return $kembali->with('galat', 'Tidak ada yang terkirim. '.$gagal);
+            return $kembali->with('galat', __('Tidak ada yang terkirim. :alasan', ['alasan' => $gagal]));
         }
 
         $nomor = collect($hasil['kiriman'])->pluck('nomor')->implode(', ');
         $sebagian = Permintaan::query()->whereKey($daftar->modelKeys())->whereHas('detail', fn ($q) => $q->masihUtang())->count();
-        $pesan = count($hasil['kiriman'])." kiriman tercatat ({$nomor}). Stok gudang sudah dikurangi; cetak surat jalan dari Riwayat."
-            .($sebagian > 0 ? " {$sebagian} permintaan baru terkirim sebagian karena stok kurang; sisanya tetap di Siap Dikirim." : '');
+        $pesan = __(':n kiriman tercatat (:nomor). Stok gudang sudah dikurangi; cetak surat jalan dari Riwayat.', ['n' => count($hasil['kiriman']), 'nomor' => $nomor])
+            .($sebagian > 0 ? ' '.__(':sebagian permintaan baru terkirim sebagian karena stok kurang; sisanya tetap di Siap Dikirim.', ['sebagian' => $sebagian]) : '');
 
-        return $kembali->with('sukses', $gagal !== '' ? $pesan.' Belum terkirim: '.$gagal : $pesan);
+        return $kembali->with('sukses', $gagal !== '' ? $pesan.' '.__('Belum terkirim: :daftar', ['daftar' => $gagal]) : $pesan);
     }
 
     /** Permintaan yang masih punya barang disetujui belum terkirim, terlama dulu. */

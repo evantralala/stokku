@@ -5,21 +5,21 @@
 --}}
 @php $ringkas ??= false; $pilih ??= null; @endphp
 @if ($pilih)
-    <x-pilih.semua-hp :form="$pilih" label="Pilih Semua Wajar" />
+    <x-pilih.semua-hp :form="$pilih" :label="__('Pilih Semua Wajar')" />
 @endif
 <div class="tabel-bungkus">
     <table class="tabel-kartu tabel-dokumen tabel-antrean">
         <thead>
             <tr>
-                <th>Dokumen</th>
+                <th>{{ __('Dokumen') }}</th>
                 @unless ($ringkas)
-                    <th>Lokasi</th>
-                    <th>Putuskan Sebelum</th>
+                    <th>{{ __('Lokasi') }}</th>
+                    <th>{{ __('Putuskan Sebelum') }}</th>
                 @endunless
-                <th>Cek</th>
-                <th><span class="tersembunyi">Aksi</span></th>
+                <th>{{ __('Cek') }}</th>
+                <th><span class="tersembunyi">{{ __('Aksi') }}</span></th>
                 @if ($pilih)
-                    <th class="ka kolom-pilih"><x-pilih.semua :form="$pilih" label="semua dokumen wajar" /></th>
+                    <th class="ka kolom-pilih"><x-pilih.semua :form="$pilih" :label="__('semua dokumen wajar')" /></th>
                 @endif
             </tr>
         </thead>

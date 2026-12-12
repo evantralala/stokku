@@ -1,4 +1,6 @@
 /** Isian foto: pratinjau foto yang baru dipilih sebelum disimpan; centang "Hapus foto" meredupkan pratinjau. */
+import { t } from './bahasa';
+
 export function pasangIsianFoto(akar = document) {
     akar.querySelectorAll('[data-isian-foto]').forEach((kotak) => {
         if (kotak.dataset.terpasang) {
@@ -32,7 +34,7 @@ export function pasangIsianFoto(akar = document) {
             pratinjau.replaceChildren(gambar);
 
             if (teks) {
-                teks.textContent = 'Ganti Foto';
+                teks.textContent = t('Ganti Foto');
             }
             if (hapus) {
                 hapus.checked = false;

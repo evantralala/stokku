@@ -22,7 +22,7 @@ class AktifAkunRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'aktif.*' => 'Status akun tidak valid. Muat ulang halaman lalu coba lagi.',
+            'aktif.*' => __('Status akun tidak valid. Muat ulang halaman lalu coba lagi.'),
         ];
     }
 }

@@ -5,10 +5,10 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route('cabang.permintaan') }}">Permintaan</a>
+    <a class="link" href="{{ route('cabang.permintaan') }}">{{ __('Permintaan') }}</a>
 @endsection
-@section('judul', 'Buat Permintaan')
-@section('sub', 'Ke Gudang Pusat')
+@section('judul', __('Buat Permintaan'))
+@section('sub', __('Ke Gudang Pusat'))
 
 @section('content')
     @php $daftarBaris = old('baris', $baris); @endphp
@@ -22,14 +22,14 @@
             <div class="kilat kilat-info" role="status">
                 <x-ikon nama="peringatan" />
                 <p>
-                    {{ $jumlahUsulan }} bahan di bawah stok minimum.
-                    <a class="link" href="{{ route('cabang.permintaan.buat', ['usulan' => 1]) }}" data-popup="panjang">Isi otomatis</a>
+                    {{ __(':n bahan di bawah stok minimum.', ['n' => $jumlahUsulan]) }}
+                    <a class="link" href="{{ route('cabang.permintaan.buat', ['usulan' => 1]) }}" data-popup="panjang">{{ __('Isi otomatis') }}</a>
                 </p>
             </div>
         @endif
 
         <fieldset class="kelompok-isian" data-baris-dinamis data-baris-berikutnya="{{ count($daftarBaris) ? max(array_keys($daftarBaris)) + 1 : 0 }}">
-            <legend>Bahan yang Diminta</legend>
+            <legend>{{ __('Bahan yang Diminta') }}</legend>
 
             @error('baris')
                 <p class="pesan-galat baris-galat" role="alert">{{ $message }}</p>
@@ -50,11 +50,11 @@
             <div class="baris-tambah">
                 <button type="button" class="btn" data-tambah-baris>
                     <x-ikon nama="plus" />
-                    Tambah Bahan
+                    {{ __('Tambah Bahan') }}
                 </button>
             </div>
         </fieldset>
 
-        <x-form.simpan :batal="route('cabang.permintaan')" label="Kirim Permintaan" />
+        <x-form.simpan :batal="route('cabang.permintaan')" :label="__('Kirim Permintaan')" />
     </form>
 @endsection

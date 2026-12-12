@@ -116,7 +116,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (37, '2026_11_16_000001_tambah_sisa_ditutup_permintaan', 1),
 (38, '2026_11_18_000001_buat_tabel_langganan_push', 1),
 (39, '2026_11_20_000001_ganti_email_pengguna_jadi_username', 1),
-(40, '2026_11_24_000001_buat_tabel_penjualan_libur', 1);
+(40, '2026_11_24_000001_buat_tabel_penjualan_libur', 1),
+(41, '2026_12_12_000001_tambah_terjemahan_notifikasi_dan_log', 1);
 
 -- --------------------------------------------------------
 -- Tabel `cache`
@@ -396,7 +397,7 @@ alter table `persetujuan` add index `persetujuan_dokumen_tipe_dokumen_id_index`(
 -- Tabel `notifikasi`
 -- --------------------------------------------------------
 
-create table `notifikasi` (`id` bigint unsigned not null auto_increment primary key, `user_id` bigint unsigned not null, `judul` varchar(100) not null, `keterangan` varchar(255) null, `tautan` varchar(255) null, `dibaca_pada` timestamp null, `created_at` timestamp null, `updated_at` timestamp null, `deleted_at` timestamp null) ENGINE=InnoDB default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+create table `notifikasi` (`id` bigint unsigned not null auto_increment primary key, `user_id` bigint unsigned not null, `judul` varchar(100) not null, `keterangan` varchar(255) null, `tautan` varchar(255) null, `terjemahan` text null, `dibaca_pada` timestamp null, `created_at` timestamp null, `updated_at` timestamp null, `deleted_at` timestamp null) ENGINE=InnoDB default character set utf8mb4 collate 'utf8mb4_unicode_ci';
 alter table `notifikasi` add constraint `notifikasi_user_id_foreign` foreign key (`user_id`) references `users` (`id`) on delete cascade;
 alter table `notifikasi` add index `notifikasi_user_id_dibaca_pada_index`(`user_id`, `dibaca_pada`);
 
@@ -419,7 +420,7 @@ alter table `kontrol_sistem` add unique `kontrol_sistem_kunci_unique`(`kunci`);
 -- Tabel `log_perubahan`
 -- --------------------------------------------------------
 
-create table `log_perubahan` (`id` bigint unsigned not null auto_increment primary key, `user_id` bigint unsigned null, `kategori` varchar(30) not null, `aksi` varchar(60) not null, `ringkasan` varchar(255) not null, `rincian` json null, `objek_tipe` varchar(60) null, `objek_id` bigint unsigned null, `ip` varchar(45) null, `created_at` timestamp not null default CURRENT_TIMESTAMP) ENGINE=InnoDB default character set utf8mb4 collate 'utf8mb4_unicode_ci';
+create table `log_perubahan` (`id` bigint unsigned not null auto_increment primary key, `user_id` bigint unsigned null, `kategori` varchar(30) not null, `aksi` varchar(60) not null, `ringkasan` varchar(255) not null, `terjemahan` text null, `rincian` json null, `objek_tipe` varchar(60) null, `objek_id` bigint unsigned null, `ip` varchar(45) null, `created_at` timestamp not null default CURRENT_TIMESTAMP) ENGINE=InnoDB default character set utf8mb4 collate 'utf8mb4_unicode_ci';
 alter table `log_perubahan` add constraint `log_perubahan_user_id_foreign` foreign key (`user_id`) references `users` (`id`);
 alter table `log_perubahan` add index `log_perubahan_kategori_created_at_index`(`kategori`, `created_at`);
 alter table `log_perubahan` add index `log_perubahan_created_at_index`(`created_at`);

@@ -26,6 +26,6 @@ class IdentitasUsahaController extends Controller
             return $kembali->withInput()->withErrors(['logo' => $e->getMessage()]);
         }
 
-        return $kembali->with('sukses', $berubah > 0 ? 'Identitas usaha disimpan.' : 'Tidak ada yang berubah.');
+        return $kembali->with('sukses', $berubah > 0 ? __('Identitas usaha disimpan.') : __('Tidak ada yang berubah.'));
     }
 }

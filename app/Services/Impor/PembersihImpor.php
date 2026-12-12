@@ -104,7 +104,7 @@ final class PembersihImpor
         }
 
         $tampil = Angka::tampil($angka);
-        $catat = is_string($nilai) && $tampil !== $teks && Angka::isian($angka) !== $teks ? "{$teks} dibaca {$tampil}" : null;
+        $catat = is_string($nilai) && $tampil !== $teks && Angka::isian($angka) !== $teks ? __(':teks dibaca :tampil', ['teks' => $teks, 'tampil' => $tampil]) : null;
 
         return [$angka, $catat, null];
     }
@@ -118,7 +118,7 @@ final class PembersihImpor
         }
 
         $tampil = Carbon::parse($tanggal)->format('d/m/Y');
-        $catat = is_string($nilai) && ! in_array($teks, [$tampil, $tanggal], true) && ! is_numeric($teks) ? "{$teks} dibaca {$tampil}" : null;
+        $catat = is_string($nilai) && ! in_array($teks, [$tampil, $tanggal], true) && ! is_numeric($teks) ? __(':teks dibaca :tampil', ['teks' => $teks, 'tampil' => $tampil]) : null;
 
         return [$tanggal, $catat, null];
     }
@@ -178,7 +178,7 @@ final class PembersihImpor
         ];
 
         return match ($jawab) {
-            self::TERIMA => [$saran, "{$asli} → {$saran}", $tebakan],
+            self::TERIMA => [$saran, __(':lama jadi :baru', ['lama' => $asli, 'baru' => $saran]), $tebakan],
             self::TOLAK  => [...array_slice($this->catat($asli, $sendiri), 0, 2), $tebakan],
             default      => [$sendiri, null, $tebakan],
         };
@@ -186,6 +186,6 @@ final class PembersihImpor
 
     private function catat(string $asli, string $hasil): array
     {
-        return [$hasil, $hasil !== $asli ? "{$asli} → {$hasil}" : null, null];
+        return [$hasil, $hasil !== $asli ? __(':lama jadi :baru', ['lama' => $asli, 'baru' => $hasil]) : null, null];
     }
 }

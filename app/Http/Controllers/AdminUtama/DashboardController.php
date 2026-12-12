@@ -11,6 +11,7 @@ use App\Services\AntreanPersetujuanService;
 use App\Services\KontrolSistemService;
 use App\Services\PantauanStokService;
 use App\Services\PeringatanDiniService;
+use App\Support\Bahasa;
 use App\Support\DaftarKontrol;
 use Illuminate\View\View;
 
@@ -66,8 +67,8 @@ class DashboardController extends Controller
             'jumlahWajar'   => $antrean->where('cek.wajar', true)->count(),
             'jumlahMendesak' => $antrean->filter(fn (array $a) => AntreanPersetujuanService::mendesak($a))->count(),
             'maksAntrean'   => self::MAKS_ANTREAN,
-            'pilihanJenis'  => AntreanPersetujuanService::JENIS,
-            'pilihanTingkat' => PeringatanDiniService::TAMPILAN_TINGKAT,
+            'pilihanJenis'  => Bahasa::daftar(AntreanPersetujuanService::JENIS),
+            'pilihanTingkat' => Bahasa::daftar(PeringatanDiniService::TAMPILAN_TINGKAT),
             'maksPeringatan' => self::MAKS_PERINGATAN,
         ]);
     }

@@ -97,7 +97,7 @@ trait AlurImporExcel
         $tujuan = redirect($kembali);
 
         if (! $sesi || ! hash_equals($sesi['kunci'], (string) $request->input('kunci'))) {
-            return $tujuan->with('galat', 'Pratinjau sudah tidak berlaku. Unggah ulang filenya.');
+            return $tujuan->with('galat', __('Pratinjau sudah tidak berlaku. Unggah ulang filenya.'));
         }
 
         $layanan->pakaiMode($sesi['mode'] ?? null);
@@ -110,7 +110,7 @@ trait AlurImporExcel
         }
 
         if ($hasil['disimpan'] === 0) {
-            return $tujuan->with('galat', 'Tidak ada baris yang bisa disimpan. Cek lagi isi filenya.');
+            return $tujuan->with('galat', __('Tidak ada baris yang bisa disimpan. Cek lagi isi filenya.'));
         }
 
         return $tujuan->with('sukses', $layanan->pesanSimpan($hasil));

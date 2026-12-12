@@ -24,7 +24,7 @@ class ImporPenjualanRequest extends ImporDataRequest
     public function messages(): array
     {
         return parent::messages() + [
-            'tanggal.date_format' => 'Pilih tanggal dari pilihan.',
+            'tanggal.date_format' => __('Pilih tanggal dari pilihan.'),
         ];
     }
 }

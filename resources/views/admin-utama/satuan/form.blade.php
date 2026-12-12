@@ -2,9 +2,9 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route($rute) }}">Satuan</a>
+    <a class="link" href="{{ route($rute) }}">{{ __('Satuan') }}</a>
 @endsection
-@section('judul', $item ? 'Ubah Satuan' : 'Tambah Satuan')
+@section('judul', $item ? __('Ubah Satuan') : __('Tambah Satuan'))
 @section('sub', $item?->nama ?? '')
 
 @section('content')
@@ -17,20 +17,20 @@
             @endif
 
             <div class="form-grid">
-                <x-form.teks name="nama" label="Nama Satuan" :value="$item?->nama" wajib
+                <x-form.teks name="nama" :label="__('Nama Satuan')" :value="$item?->nama" wajib
                              :maxlength="$maksNama" autocomplete="off" autocapitalize="none"
-                             :bantu="$item ? 'Langsung berubah di semua bahan yang memakainya.' : 'Mis. gram, kg, pcs.'"
-                             placeholder="gram" />
+                             :bantu="$item ? __('Langsung berubah di semua bahan yang memakainya.') : __('Mis. gram, kg, pcs.')"
+                             :placeholder="__('gram')" />
             </div>
 
             <x-form.simpan :batal="route($rute)"
-                           :label="$item ? 'Simpan Perubahan' : 'Simpan Satuan'"
+                           :label="$item ? __('Simpan Perubahan') : __('Simpan Satuan')"
                            :tambah-lagi="! $item" />
         </form>
 
         @if ($item)
-            <x-master.kelola :rute="$rute" :item="$item" label="satuan" :bisa-dihapus="$bisaDihapus"
-                             dampak="tidak muncul di pilihan satuan saat menambah bahan baku" />
+            <x-master.kelola :rute="$rute" :item="$item" :label="__('satuan')" :bisa-dihapus="$bisaDihapus"
+                             :dampak="__('tidak muncul di pilihan satuan saat menambah bahan baku')" />
         @endif
     </div>
 @endsection

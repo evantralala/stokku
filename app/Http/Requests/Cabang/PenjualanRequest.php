@@ -48,7 +48,7 @@ class PenjualanRequest extends FormRequest
                 'after_or_equal:'.now()->subDays(PenjualanHarian::BATAS_MUNDUR_HARI)->toDateString(),
                 function (string $atribut, mixed $nilai, Closure $gagal) {
                     if (is_string($nilai) && app(PeriodeBukuService::class)->penjualanTertutup($this->user()?->cabang_id, $nilai)) {
-                        $gagal(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP);
+                        $gagal(__(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP));
                     }
                 },
             ],
@@ -60,12 +60,12 @@ class PenjualanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'tanggal.before_or_equal' => 'Tanggal penjualan tidak boleh setelah hari ini.',
-            'tanggal.after_or_equal'  => 'Penjualan hanya bisa dicatat paling lama '.PenjualanHarian::BATAS_MUNDUR_HARI.' hari ke belakang. Hubungi Admin Utama untuk tanggal yang lebih lama.',
-            'tanggal.date_format'     => 'Pilih tanggal dari kalender.',
-            'porsi.required'          => 'Belum ada menu aktif. Minta Admin Utama menambahkan menu terlebih dahulu.',
-            'porsi.*.integer'         => 'Isi jumlah porsi dengan bilangan bulat.',
-            'porsi.*.max'             => 'Jumlah porsi terlalu besar. Periksa lagi angkanya.',
+            'tanggal.before_or_equal' => __('Tanggal penjualan tidak boleh setelah hari ini.'),
+            'tanggal.after_or_equal'  => __('Penjualan hanya bisa dicatat paling lama :n hari ke belakang. Hubungi Admin Utama untuk tanggal yang lebih lama.', ['n' => PenjualanHarian::BATAS_MUNDUR_HARI]),
+            'tanggal.date_format'     => __('Pilih tanggal dari kalender.'),
+            'porsi.required'          => __('Belum ada menu aktif. Minta Admin Utama menambahkan menu terlebih dahulu.'),
+            'porsi.*.integer'         => __('Isi jumlah porsi dengan bilangan bulat.'),
+            'porsi.*.max'             => __('Jumlah porsi terlalu besar. Periksa lagi angkanya.'),
         ];
     }
 }

@@ -65,7 +65,7 @@ class PenggunaController extends DataMasterController
         $this->pastikanBisaDikelola($pengguna);
 
         if ($pengguna->is($request->user())) {
-            return redirect()->route('admin-utama.pengguna.ubah', $pengguna)->with('galat', 'Anda tidak bisa menghapus akun sendiri.');
+            return redirect()->route('admin-utama.pengguna.ubah', $pengguna)->with('galat', __('Anda tidak bisa menghapus akun sendiri.'));
         }
 
         return $this->hapusData($pengguna);
@@ -76,7 +76,7 @@ class PenggunaController extends DataMasterController
     {
         if (! $pengguna->bisaDikelolaOleh(request()->user())) {
             throw new HttpResponseException(redirect()->route($this->rute)
-                ->with('galat', 'Akun Admin Utama hanya bisa diubah oleh Admin Utama.'));
+                ->with('galat', __('Akun Admin Utama hanya bisa diubah oleh Admin Utama.')));
         }
     }
 
@@ -86,12 +86,12 @@ class PenggunaController extends DataMasterController
         $this->pastikanBisaDikelola($pengguna);
 
         if ($pengguna->is($request->user())) {
-            return redirect()->route('akun')->with('galat', 'Ganti password akun sendiri lewat halaman Akun saya.');
+            return redirect()->route('akun')->with('galat', __('Ganti password akun sendiri lewat halaman Akun saya.'));
         }
 
         $data = $request->validate(
             ['password_baru' => ['required', 'string', Password::min(8), 'confirmed']],
-            ['password_baru.confirmed' => 'Ulangi password belum sama. Ketik ulang dengan teliti.'],
+            ['password_baru.confirmed' => __('Ulangi password belum sama. Ketik ulang dengan teliti.')],
             ['password_baru' => 'password baru']
         );
 
@@ -99,7 +99,7 @@ class PenggunaController extends DataMasterController
 
         return redirect()
             ->route('admin-utama.pengguna')
-            ->with('sukses', "Password {$pengguna->nama} berhasil diganti. Sampaikan password baru kepadanya.");
+            ->with('sukses', __('Password :nama berhasil diganti. Sampaikan password baru kepadanya.', ['nama' => $pengguna->nama]));
     }
 
     protected function bacaFilter(Request $request): array

@@ -87,7 +87,7 @@ class UbahStokRequest extends FormRequest
                 }
 
                 if (abs($bahan->keSatuanDasar($this->input('stok_baru')) - (float) $this->input('stok_lama')) < 0.0005) {
-                    $validator->errors()->add('stok_baru', 'Jumlahnya sama dengan stok sekarang. Isi jumlah yang benar-benar ada.');
+                    $validator->errors()->add('stok_baru', __('Jumlahnya sama dengan stok sekarang. Isi jumlah yang benar-benar ada.'));
                 }
             },
         ];
@@ -96,16 +96,16 @@ class UbahStokRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'stok_baru.required' => 'Isi jumlah stok baru.',
-            'stok_baru.numeric'  => 'Jumlah harus berupa angka, mis. 5 atau 2,5.',
-            'stok_baru.min'      => 'Jumlah tidak boleh kurang dari 0.',
-            'stok_baru.max'      => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'stok_lama.*'        => 'Buka lagi Ubah stok dari halaman Stok.',
-            'jumlah_kurang.required' => 'Isi jumlah yang dikurangi.',
-            'jumlah_kurang.numeric'  => 'Jumlah harus berupa angka, mis. 2 atau 0,5.',
-            'jumlah_kurang.gt'       => 'Jumlah yang dikurangi harus lebih dari 0.',
-            'jumlah_kurang.max'      => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'keterangan.max'     => 'Keterangan maksimal :max karakter.',
+            'stok_baru.required' => __('Isi jumlah stok baru.'),
+            'stok_baru.numeric'  => __('Jumlah harus berupa angka, mis. 5 atau 2,5.'),
+            'stok_baru.min'      => __('Jumlah tidak boleh kurang dari 0.'),
+            'stok_baru.max'      => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'stok_lama.*'        => __('Buka lagi Ubah stok dari halaman Stok.'),
+            'jumlah_kurang.required' => __('Isi jumlah yang dikurangi.'),
+            'jumlah_kurang.numeric'  => __('Jumlah harus berupa angka, mis. 2 atau 0,5.'),
+            'jumlah_kurang.gt'       => __('Jumlah yang dikurangi harus lebih dari 0.'),
+            'jumlah_kurang.max'      => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'keterangan.max'     => __('Keterangan maksimal :max karakter.'),
         ];
     }
 }

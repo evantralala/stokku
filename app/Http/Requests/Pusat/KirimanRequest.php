@@ -25,7 +25,7 @@ class KirimanRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'catatan_pusat' => 'catatan',
+            'catatan_pusat' => __('catatan'),
         ];
     }
 }

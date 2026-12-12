@@ -40,14 +40,14 @@ class TambahStokRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'bahan_baku_id.required' => 'Pilih bahan dari daftar.',
-            'bahan_baku_id.integer'  => 'Pilih bahan dari daftar.',
-            'bahan_baku_id.exists'   => 'Bahan ini sudah tidak aktif atau tidak ditemukan.',
-            'jumlah.required'        => 'Isi jumlah yang ditambahkan.',
-            'jumlah.numeric'         => 'Jumlah harus berupa angka, mis. 5 atau 2,5.',
-            'jumlah.gt'              => 'Jumlah harus lebih dari 0.',
-            'jumlah.max'             => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'keterangan.max'         => 'Keterangan maksimal :max karakter.',
+            'bahan_baku_id.required' => __('Pilih bahan dari daftar.'),
+            'bahan_baku_id.integer'  => __('Pilih bahan dari daftar.'),
+            'bahan_baku_id.exists'   => __('Bahan ini sudah tidak aktif atau tidak ditemukan.'),
+            'jumlah.required'        => __('Isi jumlah yang ditambahkan.'),
+            'jumlah.numeric'         => __('Jumlah harus berupa angka, mis. 5 atau 2,5.'),
+            'jumlah.gt'              => __('Jumlah harus lebih dari 0.'),
+            'jumlah.max'             => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'keterangan.max'         => __('Keterangan maksimal :max karakter.'),
         ];
     }
 }

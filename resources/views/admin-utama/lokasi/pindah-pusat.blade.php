@@ -5,16 +5,16 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route('admin-utama.lokasi') }}">Lokasi</a>
+    <a class="link" href="{{ route('admin-utama.lokasi') }}">{{ __('Lokasi') }}</a>
 @endsection
-@section('judul', 'Pindah Gudang Pusat')
-@section('sub', 'Dari '.$pusat->nama)
+@section('judul', __('Pindah Gudang Pusat'))
+@section('sub', __('Dari :lokasi', ['lokasi' => $pusat->nama]))
 
 @section('content')
     <form class="panel" method="POST" action="{{ route('admin-utama.lokasi.pindah-pusat.simpan') }}" novalidate data-popup-isi
-          data-konfirmasi="Stok, Admin Pusat, dan stok minimum {{ $pusat->nama }} dipindah ke gudang baru, lalu {{ $pusat->nama }} dinonaktifkan."
-          data-konfirmasi-judul="Pindahkan Gudang Pusat?"
-          data-konfirmasi-tombol="Ya, Pindahkan">
+          data-konfirmasi="{{ __('Stok, Admin Pusat, dan stok minimum :lokasi dipindah ke gudang baru, lalu :lokasi dinonaktifkan.', ['lokasi' => $pusat->nama]) }}"
+          data-konfirmasi-judul="{{ __('Pindahkan Gudang Pusat?') }}"
+          data-konfirmasi-tombol="{{ __('Ya, Pindahkan') }}">
         @csrf
 
         <div class="form-grid">
@@ -22,7 +22,7 @@
                 <div class="field lebar kilat kilat-galat pindah-peringatan" role="alert">
                     <x-ikon nama="peringatan" />
                     <div>
-                        <p><strong>Belum bisa dipindah.</strong> Selesaikan dulu:</p>
+                        <p><strong>{{ __('Belum bisa dipindah.') }}</strong> {{ __('Selesaikan dulu:') }}</p>
                         <ul class="pindah-daftar">
                             @foreach ($ringkasan['hambatan'] as $h)
                                 <li>{{ $h }}</li>
@@ -33,34 +33,34 @@
             @endif
 
             <div class="field lebar">
-                <p class="pindah-judul">Yang ikut pindah ke gudang baru</p>
+                <p class="pindah-judul">{{ __('Yang ikut pindah ke gudang baru') }}</p>
                 <ul class="pindah-daftar">
-                    <li><strong>{{ $ringkasan['bahan'] }} bahan</strong> beserta stoknya, lewat satu kiriman yang langsung diterima.</li>
-                    <li><strong>{{ $ringkasan['admin'] }} Admin Pusat</strong>; mereka tetap masuk dengan akun yang sama.</li>
-                    <li><strong>{{ $ringkasan['minimum'] }} stok minimum</strong>.</li>
+                    <li>{!! __('<strong>:n bahan</strong> beserta stoknya, lewat satu kiriman yang langsung diterima.', ['n' => e($ringkasan['bahan'])]) !!}</li>
+                    <li>{!! __('<strong>:n Admin Pusat</strong>; mereka tetap masuk dengan akun yang sama.', ['n' => e($ringkasan['admin'])]) !!}</li>
+                    <li>{!! __('<strong>:n stok minimum</strong>.', ['n' => e($ringkasan['minimum'])]) !!}</li>
                     @if ($ringkasan['minus'] > 0)
-                        <li>{{ $ringkasan['minus'] }} bahan yang stoknya minus <strong>tidak</strong> ikut dipindah.</li>
+                        <li>{!! __(':n bahan yang stoknya minus <strong>tidak</strong> ikut dipindah.', ['n' => e($ringkasan['minus'])]) !!}</li>
                     @endif
                 </ul>
-                <p class="pindah-ket">{{ $pusat->nama }} lalu dinonaktifkan. Riwayat stok dan dokumennya tetap tersimpan.</p>
+                <p class="pindah-ket">{{ __(':lokasi lalu dinonaktifkan. Riwayat stok dan dokumennya tetap tersimpan.', ['lokasi' => $pusat->nama]) }}</p>
             </div>
 
-            <x-form.teks name="nama" label="Nama Gudang Baru" wajib lebar :maxlength="$maks['nama']" autocomplete="off"
-                         placeholder="Contoh: Gudang Pusat Baru" />
-            <x-form.teks name="kode" label="Kode Singkat" wajib :maxlength="$maks['kode']" autocomplete="off"
-                         autocapitalize="characters" class="huruf-besar" bantu="Muncul di nomor dokumen. Harus beda dari kode lama."
-                         placeholder="GP2" />
-            <x-form.teks name="alamat" label="Alamat" lebar :maxlength="$maks['alamat']"
-                         placeholder="Contoh: Jl. Merdeka No. 10, Jakarta" />
-            <x-form.teks name="password" type="password" label="Password Anda" wajib autocomplete="current-password" />
+            <x-form.teks name="nama" :label="__('Nama Gudang Baru')" wajib lebar :maxlength="$maks['nama']" autocomplete="off"
+                         :placeholder="__('Contoh: Gudang Pusat Baru')" />
+            <x-form.teks name="kode" :label="__('Kode Singkat')" wajib :maxlength="$maks['kode']" autocomplete="off"
+                         autocapitalize="characters" class="huruf-besar" :bantu="__('Muncul di nomor dokumen. Harus beda dari kode lama.')"
+                         :placeholder="__('GP2')" />
+            <x-form.teks name="alamat" :label="__('Alamat')" lebar :maxlength="$maks['alamat']"
+                         :placeholder="__('Contoh: Jl. Merdeka No. 10, Jakarta')" />
+            <x-form.teks name="password" type="password" :label="__('Password Anda')" wajib autocomplete="current-password" />
         </div>
 
         <div class="simpan-bar lekat">
             <div class="simpan-aksi">
-                <a class="btn" href="{{ route('admin-utama.lokasi') }}" data-popup-batal>Batal</a>
+                <a class="btn" href="{{ route('admin-utama.lokasi') }}" data-popup-batal>{{ __('Batal') }}</a>
                 <button type="submit" class="btn btn-merah" @disabled($ringkasan['hambatan'] !== [])>
                     <x-ikon nama="truk" />
-                    Pindahkan
+                    {{ __('Pindahkan') }}
                 </button>
             </div>
         </div>

@@ -34,12 +34,12 @@ class AkunController extends Controller
         $tujuan = redirect()->to(route('akun').'#foto-profil');
 
         if ($perubahan === [] || ($perubahan['foto'] === null && $request->user()->foto === null)) {
-            return $tujuan->with('sukses', 'Tidak ada yang berubah.');
+            return $tujuan->with('sukses', __('Tidak ada yang berubah.'));
         }
 
         $request->user()->update($perubahan);
 
-        return $tujuan->with('sukses', $perubahan['foto'] === null ? 'Foto profil dihapus.' : 'Foto profil disimpan.');
+        return $tujuan->with('sukses', $perubahan['foto'] === null ? __('Foto profil dihapus.') : __('Foto profil disimpan.'));
     }
 
     public function simpanEmail(EmailLaporanRequest $request, LaporanHarianService $laporan): RedirectResponse
@@ -47,8 +47,8 @@ class AkunController extends Controller
         $email = $laporan->simpan($request->user(), $request->dataTervalidasi());
 
         return redirect()->to(route('akun').'#email-laporan')->with('sukses', $email->aktif
-            ? 'Email laporan harian dinyalakan. Dikirim setiap hari pukul '.str_replace(':', '.', DaftarLaporanEmail::JAM_KIRIM).'.'
-            : 'Pengaturan email tersimpan. Email laporan harian mati.');
+            ? __('Email laporan harian dinyalakan. Dikirim setiap hari pukul :jam.', ['jam' => str_replace(':', '.', DaftarLaporanEmail::JAM_KIRIM)])
+            : __('Pengaturan email tersimpan. Email laporan harian mati.'));
     }
 
     /** Kirim laporan hari ini sekarang ke email tujuan yang tersimpan, untuk mencoba. */
@@ -60,7 +60,7 @@ class AkunController extends Controller
         $pengaturan = $pengguna->emailLaporan()->first();
 
         if ($pengaturan === null) {
-            return $tujuan->with('galat', 'Simpan pengaturan email dulu, lalu coba kirim.');
+            return $tujuan->with('galat', __('Simpan pengaturan email dulu, lalu coba kirim.'));
         }
 
         try {
@@ -70,10 +70,10 @@ class AkunController extends Controller
         } catch (Throwable $e) {
             Log::error('Kirim email laporan gagal untuk '.$pengguna->username.': '.$e->getMessage());
 
-            return $tujuan->with('galat', 'Email gagal dikirim. Pengaturan pengirim email di server (MAIL_* di .env) perlu dicek.');
+            return $tujuan->with('galat', __('Email gagal dikirim. Pengaturan pengirim email di server (MAIL_* di .env) perlu dicek.'));
         }
 
-        return $tujuan->with('sukses', 'Laporan hari ini dikirim ke '.implode(', ', $pengaturan->alamat).'.');
+        return $tujuan->with('sukses', __('Laporan hari ini dikirim ke :alamat.', ['alamat' => implode(', ', $pengaturan->alamat)]));
     }
 
     public function ubahPassword(Request $request): RedirectResponse
@@ -82,9 +82,9 @@ class AkunController extends Controller
             'password_lama' => ['required', 'string', 'current_password'],
             'password_baru' => ['required', 'string', Password::min(8), 'confirmed', 'different:password_lama'],
         ], [
-            'password_lama.current_password' => 'Password lama salah.',
-            'password_baru.confirmed'        => 'Ulangi password baru belum sama. Ketik ulang dengan teliti.',
-            'password_baru.different'        => 'Password baru harus berbeda dari password lama.',
+            'password_lama.current_password' => __('Password lama salah.'),
+            'password_baru.confirmed'        => __('Ulangi password baru belum sama. Ketik ulang dengan teliti.'),
+            'password_baru.different'        => __('Password baru harus berbeda dari password lama.'),
         ], [
             'password_lama' => 'password lama',
             'password_baru' => 'password baru',
@@ -96,6 +96,6 @@ class AkunController extends Controller
 
         return redirect()
             ->route('akun')
-            ->with('sukses', 'Password berhasil diganti. Perangkat lain yang memakai akun ini sudah dikeluarkan.');
+            ->with('sukses', __('Password berhasil diganti. Perangkat lain yang memakai akun ini sudah dikeluarkan.'));
     }
 }

@@ -18,10 +18,10 @@ trait AturanFoto
     protected function pesanFoto(): array
     {
         return [
-            'foto.image'    => 'File foto harus berupa gambar.',
-            'foto.mimes'    => 'Foto harus JPG, PNG, atau WebP.',
-            'foto.max'      => 'Foto maksimal '.(FotoService::MAKS_KB / 1024).' MB.',
-            'foto.uploaded' => 'Foto gagal diunggah. Coba foto yang lebih kecil.',
+            'foto.image'    => __('File foto harus berupa gambar.'),
+            'foto.mimes'    => __('Foto harus JPG, PNG, atau WebP.'),
+            'foto.max'      => __('Foto maksimal :n MB.', ['n' => FotoService::MAKS_KB / 1024]),
+            'foto.uploaded' => __('Foto gagal diunggah. Coba foto yang lebih kecil.'),
         ];
     }
 

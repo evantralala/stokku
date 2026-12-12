@@ -49,10 +49,10 @@ class OpnameHitungRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'hitung.*.qty.numeric'  => 'Jumlah harus berupa angka, mis. 2 atau 0,5.',
-            'hitung.*.qty.min'      => 'Jumlah tidak boleh kurang dari 0.',
-            'hitung.*.qty.max'      => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'hitung.*.catatan.max'  => 'Catatan maksimal :max karakter.',
+            'hitung.*.qty.numeric'  => __('Jumlah harus berupa angka, mis. 2 atau 0,5.'),
+            'hitung.*.qty.min'      => __('Jumlah tidak boleh kurang dari 0.'),
+            'hitung.*.qty.max'      => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'hitung.*.catatan.max'  => __('Catatan maksimal :max karakter.'),
         ];
     }
 

@@ -1,6 +1,6 @@
 {{-- Email laporan harian. Variabel dari LaporanHarianMail: $subjek, $ringkasan (list of ['judul', 'baris']). --}}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
         <tr>
             <td style="padding:24px 24px 8px;">
                 <h1 style="margin:0 0 4px;font-size:18px;">{{ $subjek }}</h1>
-                <p style="margin:0;font-size:13px;color:#6b7280;">Rincian lengkap ada di file Excel terlampir.</p>
+                <p style="margin:0;font-size:13px;color:#6b7280;">{{ __('Rincian lengkap ada di file Excel terlampir.') }}</p>
             </td>
         </tr>
         @foreach ($ringkasan as $bagian)
@@ -26,7 +26,7 @@
         @endforeach
         <tr>
             <td style="padding:16px 24px 24px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;">
-                Email otomatis dari {{ \App\Support\Identitas::aplikasi() }}. Untuk berhenti atau mengganti tujuan, buka menu Akun.
+                {{ __('Email otomatis dari :aplikasi. Untuk berhenti atau mengganti tujuan, buka menu Akun.', ['aplikasi' => \App\Support\Identitas::aplikasi()]) }}
             </td>
         </tr>
     </table>

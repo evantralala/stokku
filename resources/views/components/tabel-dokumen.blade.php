@@ -15,14 +15,14 @@
     <table {{ $attributes->class('tabel-kartu tabel-ringkas tabel-dokumen') }}>
         <thead>
             <tr>
-                <th>Nomor</th>
+                <th>{{ __('Nomor') }}</th>
                 @foreach ($kolom as $judul)
-                    <th>{{ $judul }}</th>
+                    <th>{{ __($judul) }}</th>
                 @endforeach
                 @if ($jumlah !== null)
-                    <th class="ka">{{ $jumlah }}</th>
+                    <th class="ka">{{ __($jumlah) }}</th>
                 @endif
-                <th>Status</th>
+                <th>{{ __('Status') }}</th>
                 @if ($pilih)
                     <th class="ka kolom-pilih"><x-pilih.semua :form="$pilih" /></th>
                 @endif

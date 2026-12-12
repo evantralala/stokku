@@ -6,15 +6,15 @@
 
 <div class="simpan-bar lekat">
     <div class="simpan-aksi">
-        <a class="btn" href="{{ $batal }}" data-popup-batal>Batal</a>
+        <a class="btn" href="{{ $batal }}" data-popup-batal>{{ __('Batal') }}</a>
 
         @if ($tambahLagi)
-            <button type="submit" class="btn" name="tambah_lagi" value="1">Simpan & Tambah Lagi</button>
+            <button type="submit" class="btn" name="tambah_lagi" value="1">{{ __('Simpan & Tambah Lagi') }}</button>
         @endif
 
         <button type="submit" class="btn btn-merah">
             <x-ikon nama="ceklis" />
-            {{ \App\Support\Teks::judul($label) }}
+            {{ \App\Support\Teks::judul(__($label)) }}
         </button>
     </div>
 </div>

@@ -11,6 +11,7 @@ use App\Models\PermintaanDetail;
 use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -75,9 +76,13 @@ class PermintaanService
             }
 
             $this->notifikasi->keAdminUtama(
-                'Permintaan baru dari '.$lokasi->nama,
-                count($data['baris']).' barang · '.$permintaan->nomor.($sumber === Permintaan::SUMBER_OTOMATIS ? ' · dibuat otomatis' : '')
-                    .' · putuskan sebelum '.$permintaan->batas_keputusan->translatedFormat('j M, H.i'),
+                Kalimat::buat('Permintaan baru dari :lokasi', ['lokasi' => $lokasi->nama]),
+                Kalimat::gabung([
+                    Kalimat::buat(':n barang', ['n' => count($data['baris'])]),
+                    $permintaan->nomor,
+                    $sumber === Permintaan::SUMBER_OTOMATIS ? Kalimat::buat('dibuat otomatis') : null,
+                    Kalimat::buat('putuskan sebelum :waktu', ['waktu' => Kalimat::tanggal($permintaan->batas_keputusan, 'j M, H.i')]),
+                ]),
                 route('admin-utama.persetujuan.permintaan', $permintaan, false)
             );
 
@@ -91,7 +96,7 @@ class PermintaanService
             $permintaan = Permintaan::whereKey($permintaan->id)->lockForUpdate()->firstOrFail();
 
             if (! $permintaan->bisaDibatalkan()) {
-                throw new DomainException('Permintaan ini sudah diproses Admin Utama, jadi tidak bisa dibatalkan.');
+                throw new DomainException(__('Permintaan ini sudah diproses Admin Utama, jadi tidak bisa dibatalkan.'));
             }
 
             $permintaan->update(['status' => Permintaan::STATUS_BATAL]);

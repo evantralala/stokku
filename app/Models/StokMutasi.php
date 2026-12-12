@@ -99,7 +99,7 @@ class StokMutasi extends Model
 
     public function labelJenis(): string
     {
-        return self::LABEL_JENIS[$this->jenis] ?? $this->jenis;
+        return __(self::LABEL_JENIS[$this->jenis] ?? $this->jenis);
     }
 
     public function cabang(): BelongsTo

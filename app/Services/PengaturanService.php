@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\LogPerubahan;
 use App\Models\Pengaturan;
 use App\Models\User;
+use App\Support\Kalimat;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -51,7 +52,7 @@ class PengaturanService
                     $oleh,
                     LogPerubahan::KATEGORI_PENGATURAN,
                     'pengaturan.ubah',
-                    count($rincian) === 1 ? "Pengaturan diubah: {$rincian[0]['label']}" : count($rincian).' pengaturan diubah',
+                    count($rincian) === 1 ? Kalimat::buat('Pengaturan diubah: :label', ['label' => Kalimat::buat($rincian[0]['label'])]) : Kalimat::buat(':n pengaturan diubah', ['n' => count($rincian)]),
                     $rincian,
                 );
             }

@@ -22,11 +22,11 @@
 <section {{ $attributes->class(['panel', 'grafik-kartu']) }} id="grafik-penjualan">
     <div class="panel-head">
         <div>
-            <h2>Penjualan <span class="num">{{ \App\Support\Angka::tampil($total) }} porsi</span></h2>
-            <div class="sub">Porsi terjual{{ $lokasi ? ' di '.$lokasi->nama : ' semua cabang' }} · {{ $layanan::keterangan($periode) }}</div>
+            <h2>{{ __('Penjualan') }} <span class="num">{{ __(':n porsi', ['n' => \App\Support\Angka::tampil($total)]) }}</span></h2>
+            <div class="sub">{{ $lokasi ? __('Porsi terjual di :lokasi, :periode', ['lokasi' => $lokasi->nama, 'periode' => $layanan::keterangan($periode)]) : __('Porsi terjual semua cabang, :periode', ['periode' => $layanan::keterangan($periode)]) }}</div>
         </div>
         <div class="kanan grafik-legenda" aria-hidden="true">
-            <span><i class="legenda-porsi"></i>Porsi</span>
+            <span><i class="legenda-porsi"></i>{{ __('Porsi') }}</span>
         </div>
     </div>
 
@@ -34,8 +34,8 @@
         <x-grafik.periode nama="jual" :terpilih="$periode" jangkar="grafik-penjualan" />
 
         @if ($pilihanLokasi !== null && $pilihanLokasi->count() > 1)
-            <nav class="chip-saring chip-geser" aria-label="Cabang grafik penjualan">
-                <a class="chip" href="{{ request()->fullUrlWithQuery(['jual_cabang' => null]) }}#grafik-penjualan"{!! $dipilih === null ? ' aria-current="true"' : '' !!}>Semua Cabang</a>
+            <nav class="chip-saring chip-geser" aria-label="{{ __('Cabang grafik penjualan') }}">
+                <a class="chip" href="{{ request()->fullUrlWithQuery(['jual_cabang' => null]) }}#grafik-penjualan"{!! $dipilih === null ? ' aria-current="true"' : '' !!}>{{ __('Semua Cabang') }}</a>
                 @foreach ($pilihanLokasi as $id => $nama)
                     <a class="chip" href="{{ request()->fullUrlWithQuery(['jual_cabang' => $id]) }}#grafik-penjualan"{!! $dipilih === $id ? ' aria-current="true"' : '' !!}>{{ $nama }}</a>
                 @endforeach
@@ -46,8 +46,8 @@
     @foreach ([640 => 'grafik-sempit', 960 => 'grafik-luas'] as $lebar => $kelas)
         <div class="grafik-badan {{ $kelas }}">
             <x-grafik.batang :data="$data" :seri="['porsi' => ['Porsi', 'batang-porsi']]"
-                             :ringkas="'Penjualan '.$layanan::keterangan($periode).': '.$total.' porsi'"
-                             judul-tabel="Porsi terjual" :keterangan="$layanan::keterangan($periode)" :lebar="$lebar" />
+                             :ringkas="__('Penjualan :periode: :n porsi', ['periode' => $layanan::keterangan($periode), 'n' => $total])"
+                             :judul-tabel="__('Porsi terjual')" :keterangan="$layanan::keterangan($periode)" :lebar="$lebar" />
         </div>
     @endforeach
 </section>

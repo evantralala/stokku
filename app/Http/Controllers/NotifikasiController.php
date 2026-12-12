@@ -43,7 +43,7 @@ class NotifikasiController extends Controller
             ->update(['dibaca_pada' => now()]);
 
         return redirect()->route('notifikasi')->with('sukses', $jumlah > 0
-            ? "{$jumlah} notifikasi ditandai sudah dibaca."
-            : 'Semua notifikasi sudah dibaca.');
+            ? __(':n notifikasi ditandai sudah dibaca.', ['n' => $jumlah])
+            : __('Semua notifikasi sudah dibaca.'));
     }
 }

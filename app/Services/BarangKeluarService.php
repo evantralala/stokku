@@ -9,6 +9,7 @@ use App\Models\Cabang;
 use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -101,7 +102,7 @@ class BarangKeluarService
             $saldo = $this->stok->saldo($dokumen->cabang_id, $item->id);
 
             if ($qty > $saldo + 0.0005) {
-                throw new DomainException("Jumlah {$item->nama} melebihi stok yang tercatat saat ini. Periksa lagi angkanya.");
+                throw new DomainException(__('Jumlah :nama melebihi stok yang tercatat saat ini. Periksa lagi angkanya.', ['nama' => $item->nama]));
             }
 
             $detail = $dokumen->detail()->create([
@@ -125,8 +126,8 @@ class BarangKeluarService
     private function beritahuAdminUtama(BarangKeluar $dokumen, string $lokasi, bool $perbaikan): void
     {
         $this->notifikasi->keAdminUtama(
-            ($perbaikan ? 'Barang rusak diperbaiki: ' : 'Barang rusak/terbuang dilaporkan: ').$lokasi,
-            $dokumen->detail()->count().' barang · '.$dokumen->nomor,
+            Kalimat::buat($perbaikan ? 'Barang rusak diperbaiki: :lokasi' : 'Barang rusak/terbuang dilaporkan: :lokasi', ['lokasi' => $lokasi]),
+            Kalimat::buat(':n barang, :nomor', ['n' => $dokumen->detail()->count(), 'nomor' => $dokumen->nomor]),
             route('admin-utama.persetujuan.barang-keluar', $dokumen, false)
         );
     }
@@ -134,7 +135,7 @@ class BarangKeluarService
     private function pastikanBisaDiubah(BarangKeluar $dokumen): void
     {
         if (! $dokumen->bisaDiubah()) {
-            throw new DomainException('Dokumen ini sudah diputuskan Admin Utama, jadi tidak bisa diubah atau dibatalkan.');
+            throw new DomainException(__('Dokumen ini sudah diputuskan Admin Utama, jadi tidak bisa diubah atau dibatalkan.'));
         }
     }
 }

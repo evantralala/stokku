@@ -133,7 +133,7 @@ class PerbaruiStokExcelTest extends TestCase
 
         $pratinjau = $this->post(route('admin-utama.stok.excel.pratinjau', ['lokasi' => $this->pusat->id]), ['mode' => 'samakan', 'file' => new UploadedFile($berkas, 'stok.xlsx', null, null, true)])
             ->assertOk()
-            ->assertSee('8 → 12 kg (+4)');
+            ->assertSee('8 jadi 12 kg (+4)');
         $this->post(route('admin-utama.stok.excel.simpan', ['lokasi' => $this->pusat->id]), ['kunci' => $pratinjau->viewData('kunci')])->assertSessionHas('sukses');
 
         $this->assertSame(12000.0, $this->saldo($this->pusat, $this->beras));
@@ -156,7 +156,7 @@ class PerbaruiStokExcelTest extends TestCase
 
         $pratinjau = $this->post(route('admin-utama.stok.excel.pratinjau', ['lokasi' => $this->pusat->id]), ['mode' => 'samakan', 'file' => new UploadedFile($berkas, 'stok.xlsx', null, null, true)])
             ->assertOk()
-            ->assertSee('8 → 7,5 kg (-0,5)')
+            ->assertSee('8 jadi 7,5 kg (-0,5)')
             ->assertSee('Sama dengan stok sekarang.');
         $this->assertSame(['siap' => 1, 'dilewati' => 2], $pratinjau->viewData('baris')->countBy('status')->sortKeys()->reverse()->all());
 
@@ -188,7 +188,7 @@ class PerbaruiStokExcelTest extends TestCase
 
         $this->assertSame([2 => 'siap', 3 => 'dilewati', 4 => 'siap', 5 => 'salah', 6 => 'siap'], $this->statusBaris($pratinjau));
         $pratinjau->assertSee('Digabung ke baris 2.')
-            ->assertSee('Stok sempat diubah di sistem setelah file diunduh (500 → 450 gram). Bila disimpan, diganti dengan angka di file.')
+            ->assertSee('Stok sempat diubah di sistem setelah file diunduh (500 jadi 450 gram). Bila disimpan, diganti dengan angka di file.')
             ->assertSee('Bahan Wasabi tidak ada di daftar bahan baku.')
             ->assertSee('Stok baru harus angka 0 atau lebih');
 
@@ -203,7 +203,7 @@ class PerbaruiStokExcelTest extends TestCase
         $this->actingAs($this->adminUtama);
 
         $pratinjau = $this->post(route('admin-utama.stok.excel.pratinjau', ['lokasi' => $this->pusat->id]), ['mode' => 'samakan', 'file' => $this->csv(['Bahan pokok,Salmon,kg,2,3,'])])
-            ->assertSee('2 → 3 kg (+1)');
+            ->assertSee('2 jadi 3 kg (+1)');
         $this->assertSame([2 => 'siap'], $this->statusBaris($pratinjau));
 
         $this->post(route('admin-utama.stok.excel.simpan', ['lokasi' => $this->pusat->id]), ['kunci' => $pratinjau->viewData('kunci')])->assertSessionHas('sukses');
@@ -276,8 +276,8 @@ class PerbaruiStokExcelTest extends TestCase
         $berkas = UploadedFile::fake()->createWithContent('datang.csv', "Bahan,Stok,Satuan\nBeras Jepang,2,kg\nNori,250,gram\nSalmon,,kg\n");
         $pratinjau = $this->post(route('admin-utama.stok.excel.pratinjau', ['lokasi' => $this->pusat->id]), ['file' => $berkas])
             ->assertOk()
-            ->assertSee('8 → 10 kg (+2)')
-            ->assertSee('500 → 750 gram (+250)');
+            ->assertSee('8 jadi 10 kg (+2)')
+            ->assertSee('500 jadi 750 gram (+250)');
         $this->assertSame(['siap' => 2, 'dilewati' => 1], $pratinjau->viewData('baris')->countBy('status')->sortKeys()->reverse()->all());
 
         $this->post(route('admin-utama.stok.excel.simpan', ['lokasi' => $this->pusat->id]), ['kunci' => $pratinjau->viewData('kunci')])
@@ -304,7 +304,7 @@ class PerbaruiStokExcelTest extends TestCase
 
         $pratinjau = $this->post(route('admin-utama.stok.excel.pratinjau', ['lokasi' => $this->pusat->id]), ['file' => new UploadedFile($berkas, 'stok.xlsx', null, null, true)])
             ->assertOk()
-            ->assertSee('8 → 16 kg (+8)')
+            ->assertSee('8 jadi 16 kg (+8)')
             ->assertSee('Jumlah tambah harus angka lebih dari 0');
         $this->assertEquals(['salah' => 1, 'siap' => 2], $pratinjau->viewData('baris')->countBy('status')->sortKeys()->all());
         $this->assertSame(8000.0, $this->saldo($this->pusat, $this->beras));

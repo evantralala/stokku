@@ -4,7 +4,7 @@
 --}}
 @props(['href', 'periode' => false])
 
-<a {{ $attributes->class('btn tombol-excel') }} href="{{ $href }}" @if ($periode) data-popup data-popup-judul="Unduh Excel" @else download @endif aria-label="Unduh Excel">
+<a {{ $attributes->class('btn tombol-excel') }} href="{{ $href }}" @if ($periode) data-popup data-popup-judul="{{ __('Unduh Excel') }}" @else download @endif aria-label="{{ __('Unduh Excel') }}">
     <x-ikon nama="masuk" />
-    <span>Unduh Excel</span>
+    <span>{{ __('Unduh Excel') }}</span>
 </a>

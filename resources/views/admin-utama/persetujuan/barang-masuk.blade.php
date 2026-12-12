@@ -11,16 +11,16 @@
 @endphp
 
 @section('crumb')
-    <a class="link" href="{{ route('admin-utama.persetujuan') }}">Persetujuan</a>
+    <a class="link" href="{{ route('admin-utama.persetujuan') }}">{{ __('Persetujuan') }}</a>
 @endsection
-@section('judul', 'Barang Masuk '.$dokumen->nomor)
-@section('sub', $dokumen->cabang->nama.' · '.$dokumen->tanggal->translatedFormat('j M Y'))
+@section('judul', __('Barang Masuk :nomor', ['nomor' => $dokumen->nomor]))
+@section('sub', $dokumen->cabang->nama.', '.$dokumen->tanggal->translatedFormat('j M Y'))
 
 @section('content')
-    <x-dokumen.kepala ikon="masuk" nada="masuk" jenis="Barang Masuk" :nomor="$dokumen->nomor" :ket="$dokumen->created_at ? 'dibuat '.$dokumen->created_at->translatedFormat('d/m/Y, H.i') : null" :info="[
+    <x-dokumen.kepala ikon="masuk" nada="masuk" jenis="Barang Masuk" :nomor="$dokumen->nomor" :ket="$dokumen->created_at ? __('dibuat :waktu', ['waktu' => $dokumen->created_at->translatedFormat('d/m/Y, H.i')]) : null" :info="[
         'Lokasi'  => $dokumen->cabang->nama,
         'Tanggal' => $dokumen->tanggal->translatedFormat('j M Y'),
-        'Dicatat' => $dokumen->pencatat->nama.' · '.$dokumen->created_at->translatedFormat('j M, H.i'),
+        'Dicatat' => $dokumen->pencatat->nama.', '.$dokumen->created_at->translatedFormat('j M, H.i'),
     ]">
         <x-slot:status>
             <span class="badge {{ $dokumen->kelas_status }}">{{ $dokumen->label_status }}</span>
@@ -31,7 +31,7 @@
         <section class="panel">
             <div class="panel-head">
                 <div>
-                    <h2>Barang <span class="num">{{ $dokumen->detail->count() }}</span></h2>
+                    <h2>{{ __('Barang') }} <span class="num">{{ $dokumen->detail->count() }}</span></h2>
                     @if ($dokumen->catatan)
                         <div class="sub">{{ $dokumen->catatan }}</div>
                     @endif
@@ -41,16 +41,16 @@
                 <table class="tabel-kartu tabel-ringkas tabel-barang">
                     <thead>
                         <tr>
-                            <th>Bahan</th>
-                            <th class="ka">Masuk</th>
-                            <th class="ka">Stok Sekarang</th>
+                            <th>{{ __('Bahan') }}</th>
+                            <th class="ka">{{ __('Masuk') }}</th>
+                            <th class="ka">{{ __('Stok Sekarang') }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($dokumen->detail as $d)
                             @php $b = $d->bahanBaku; @endphp
                             <tr>
-                                <td class="kartu-judul" data-label="Bahan">
+                                <td class="kartu-judul" data-label="{{ __('Bahan') }}">
                                     <div class="dengan-foto">
                                         <x-foto :src="$b->urlFoto()" :nama="$b->nama" />
                                         <div class="dengan-foto-teks">
@@ -62,7 +62,7 @@
                                     </div>
                                 </td>
                                 <td class="ka num kartu-utama" data-label="">+{{ $keBeli($b, $d->qty) }}</td>
-                                <td class="ka num" data-label="Stok">{{ $keBeli($b, $saldo[$d->bahan_baku_id] ?? 0) }}</td>
+                                <td class="ka num" data-label="{{ __('Stok') }}">{{ $keBeli($b, $saldo[$d->bahan_baku_id] ?? 0) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -70,40 +70,40 @@
             </div>
         </section>
 
-        <x-dokumen.dampak>Setelah disetujui Admin Utama, stok lokasi ini bertambah sesuai daftar dan tercatat di kartu stok tiap bahan. Selama menunggu, jumlahnya tampil sebagai "menunggu" di halaman Stok.</x-dokumen.dampak>
+        <x-dokumen.dampak>{{ __('Setelah disetujui Admin Utama, stok lokasi ini bertambah sesuai daftar dan tercatat di kartu stok tiap bahan. Selama menunggu, jumlahnya tampil sebagai "menunggu" di halaman Stok.') }}</x-dokumen.dampak>
 
         <x-slot:samping>
             @if ($dokumen->status === \App\Models\BarangMasuk::STATUS_MENUNGGU)
                 <section class="panel kotak-tindakan">
-                    <div class="panel-head"><h2>Keputusan</h2></div>
+                    <div class="panel-head"><h2>{{ __('Keputusan') }}</h2></div>
                     <form class="kotak-tindakan-isi" method="POST" action="{{ route('admin-utama.persetujuan.barang-masuk.putuskan', $dokumen) }}"
-                          data-konfirmasi="Stok {{ $dokumen->cabang->nama }} akan bertambah sesuai daftar barang."
-                          data-konfirmasi-judul="Setujui Barang Masuk?"
-                          data-konfirmasi-tombol="Ya, Setujui">
+                          data-konfirmasi="{{ __('Stok :lokasi akan bertambah sesuai daftar barang.', ['lokasi' => $dokumen->cabang->nama]) }}"
+                          data-konfirmasi-judul="{{ __('Setujui Barang Masuk?') }}"
+                          data-konfirmasi-tombol="{{ __('Ya, Setujui') }}">
                         @csrf
                         <input type="hidden" name="aksi" value="{{ $aksi::AKSI_SETUJUI }}">
-                        <p>Sudah cocok dengan barang yang datang?</p>
+                        <p>{{ __('Sudah cocok dengan barang yang datang?') }}</p>
                         <button type="submit" class="btn btn-merah">
                             <x-ikon nama="ceklis" />
-                            Setujui
+                            {{ __('Setujui') }}
                         </button>
                     </form>
 
                     <details class="lipat-tolak"{{ $errors->any() ? ' open' : '' }}>
-                        <summary>Tolak atau Kembalikan</summary>
+                        <summary>{{ __('Tolak atau Kembalikan') }}</summary>
                         <form method="POST" action="{{ route('admin-utama.persetujuan.barang-masuk.putuskan', $dokumen) }}" novalidate
-                              data-konfirmasi="Stok tidak bertambah. Pencatat akan melihat catatan Anda."
-                              data-konfirmasi-judul="Kirim Keputusan?"
-                              data-konfirmasi-tombol="Ya, Kirim">
+                              data-konfirmasi="{{ __('Stok tidak bertambah. Pencatat akan melihat catatan Anda.') }}"
+                              data-konfirmasi-judul="{{ __('Kirim Keputusan?') }}"
+                              data-konfirmasi-tombol="{{ __('Ya, Kirim') }}">
                             @csrf
                             <div class="form-grid">
-                                <x-form.pilihan name="aksi" label="Tindakan" :pilihan="$pilihanTolak" :value="$aksi::AKSI_REVISI" wajib />
-                                <x-form.teks name="catatan" label="Alasan" wajib lebar :maxlength="$maksCatatan" autocomplete="off"
-                                             placeholder="Mis. jumlah nori seharusnya 2 kg, bukan 3 kg" />
+                                <x-form.pilihan name="aksi" :label="__('Tindakan')" :pilihan="$pilihanTolak" :value="$aksi::AKSI_REVISI" wajib />
+                                <x-form.teks name="catatan" :label="__('Alasan')" wajib lebar :maxlength="$maksCatatan" autocomplete="off"
+                                             :placeholder="__('Mis. jumlah nori seharusnya 2 kg, bukan 3 kg')" />
                             </div>
                             <div class="simpan-bar">
                                 <div class="simpan-aksi">
-                                    <button type="submit" class="btn btn-bahaya">Kirim Keputusan</button>
+                                    <button type="submit" class="btn btn-bahaya">{{ __('Kirim Keputusan') }}</button>
                                 </div>
                             </div>
                         </form>
@@ -113,7 +113,7 @@
 
             @if ($dokumen->persetujuan->isNotEmpty())
                 <section class="panel kotak-tindakan">
-                    <div class="panel-head"><h2>Keputusan Sebelumnya</h2></div>
+                    <div class="panel-head"><h2>{{ __('Keputusan Sebelumnya') }}</h2></div>
                     <x-riwayat-keputusan :riwayat="$dokumen->persetujuan" />
                 </section>
             @endif

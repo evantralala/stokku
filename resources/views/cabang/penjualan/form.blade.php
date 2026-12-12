@@ -7,23 +7,23 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route($rute) }}">{{ $rute === 'cabang.penjualan' ? 'Penjualan harian' : 'Catatan Penjualan' }}</a>
+    <a class="link" href="{{ route($rute) }}">{{ $rute === 'cabang.penjualan' ? __('Penjualan harian') : __('Catatan Penjualan') }}</a>
 @endsection
-@section('judul', $penjualan ? 'Ubah Penjualan' : 'Catat Penjualan')
+@section('judul', $penjualan ? __('Ubah Penjualan') : __('Catat Penjualan'))
 @section('sub', \Illuminate\Support\Carbon::parse($tanggal)->translatedFormat('l, j F Y'))
 
 @section('content')
     @if ($kelompok->isEmpty())
         <div class="kilat kilat-info" role="status" data-popup-isi>
             <x-ikon nama="peringatan" />
-            <p>Belum ada menu aktif. Minta Admin Utama menambahkan menu dan resepnya.</p>
+            <p>{{ __('Belum ada menu aktif. Minta Admin Utama menambahkan menu dan resepnya.') }}</p>
         </div>
     @else
         <form class="panel form-kasir" method="POST" novalidate data-penjualan data-popup-isi
               action="{{ $penjualan ? route($rute.'.perbarui', $penjualan) : route($rute.'.simpan') }}"
-              data-konfirmasi="Bahan yang terpakai langsung dipotong dari stok cabang."
-              data-konfirmasi-judul="Simpan Penjualan?"
-              data-konfirmasi-tombol="Ya, Simpan">
+              data-konfirmasi="{{ __('Bahan yang terpakai langsung dipotong dari stok cabang.') }}"
+              data-konfirmasi-judul="{{ __('Simpan Penjualan?') }}"
+              data-konfirmasi-tombol="{{ __('Ya, Simpan') }}">
             @csrf
             @if ($penjualan)
                 @method('PUT')
@@ -32,17 +32,17 @@
 
             <div class="panel-head penjualan-kepala">
                 @unless ($penjualan)
-                    <x-form.teks name="tanggal" label="Tanggal" type="date" wajib
+                    <x-form.teks name="tanggal" :label="__('Tanggal')" type="date" wajib
                                  :value="$tanggal" :min="$batasAwal" :max="$hariIni" />
                 @endunless
                 <div class="kotak-cari">
                     <x-ikon nama="cari" width="18" height="18" />
-                    <label class="tersembunyi" for="cari-menu">Cari Menu</label>
-                    <input class="kotak-cari-isian" id="cari-menu" type="search" placeholder="Cari menu"
+                    <label class="tersembunyi" for="cari-menu">{{ __('Cari Menu') }}</label>
+                    <input class="kotak-cari-isian" id="cari-menu" type="search" placeholder="{{ __('Cari menu') }}"
                            autocomplete="off" data-cari-menu data-cari-utama>
                 </div>
                 <div class="penjualan-total" aria-live="polite">
-                    <strong class="num" data-penjualan-total>0</strong> porsi
+                    <strong class="num" data-penjualan-total>0</strong> {{ __('porsi') }}
                 </div>
             </div>
 
@@ -63,7 +63,7 @@
                                     <span class="kartu-menu-nama">{{ $m->nama }}</span>
                                 </span>
                                 @if ($tanpa)
-                                    <span class="kartu-menu-ket">Belum Ada Resep</span>
+                                    <span class="kartu-menu-ket">{{ __('Belum Ada Resep') }}</span>
                                 @endif
                                 <x-isian-jumlah :name="'porsi['.$m->id.']'" :label="$m->nama" label-tersembunyi ringkas
                                                 :value="$nilai" maxlength="4" placeholder="0" data-penjualan-porsi
@@ -80,7 +80,7 @@
             </section>
 
             <x-form.simpan :batal="$penjualan ? route($rute.'.lihat', $penjualan) : route($rute)"
-                           :label="$penjualan ? 'Simpan Perubahan' : 'Simpan Penjualan'" />
+                           :label="$penjualan ? __('Simpan Perubahan') : __('Simpan Penjualan')" />
         </form>
     @endif
 @endsection

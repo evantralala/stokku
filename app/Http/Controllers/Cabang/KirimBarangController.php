@@ -37,7 +37,7 @@ class KirimBarangController extends CabangController
     {
         $lokasi = $this->lokasi($request);
 
-        return $this->unduhPerPeriode($request, 'Kiriman dari '.$lokasi->nama, 'cabang.kirim-barang.unduh', route('cabang.kirim-barang'),
+        return $this->unduhPerPeriode($request, __('Kiriman dari :lokasi', ['lokasi' => $lokasi->nama]), 'cabang.kirim-barang.unduh', route('cabang.kirim-barang'),
             fn (Periode $periode) => $ekspor->kiriman($lokasi, $periode, masuk: false));
     }
 
@@ -67,14 +67,14 @@ class KirimBarangController extends CabangController
             ->orderBy('nama')
             ->get(['id', 'nama', 'nama_lain', 'satuan_beli_id', 'isi_per_satuan_beli']);
 
-        $info = fn (BahanBaku $b) => 'Stok '.$lokasi->nama.' '.Angka::tampil($b->keSatuanBeli((float) ($saldo[$b->id] ?? 0))).' '.$b->satuanBeli->nama;
+        $info = fn (BahanBaku $b) => __('Stok :lokasi :jumlah', ['lokasi' => $lokasi->nama, 'jumlah' => Angka::tampil($b->keSatuanBeli((float) ($saldo[$b->id] ?? 0))).' '.$b->satuanBeli->nama]);
         $idTercantum = collect(old('baris', []))->pluck('bahan_baku_id')->filter()->map(fn ($id) => (int) $id);
 
         return view('cabang.kirim-barang.form', [
             'lokasi'      => $lokasi,
             'baris'       => [['bahan_baku_id' => null, 'qty' => null]],
             'pilihanTujuan' => Cabang::query()->aktif()->whereKeyNot($lokasi->id)->orderByDesc('jenis')->orderBy('nama')->get(['id', 'nama', 'jenis'])
-                ->mapWithKeys(fn (Cabang $c) => [$c->id => $c->isPusat() ? $c->nama.' (retur)' : $c->nama])
+                ->mapWithKeys(fn (Cabang $c) => [$c->id => $c->isPusat() ? __(':lokasi (retur)', ['lokasi' => $c->nama]) : $c->nama])
                 ->all(),
             'infoBahan'   => $bahan->whereIn('id', $idTercantum)->mapWithKeys(fn (BahanBaku $b) => [
                 $b->id => ['nama' => $b->nama, 'satuan' => $b->satuanBeli->nama, 'info' => $info($b)],
@@ -106,7 +106,7 @@ class KirimBarangController extends CabangController
 
         return redirect()
             ->route('cabang.kirim-barang.lihat', $kiriman)
-            ->with('sukses', "Kiriman {$kiriman->nomor} ke {$tujuan->nama} tercatat. Stok {$lokasi->nama} sudah dikurangi. Cetak surat jalan untuk dibawa bersama barang.");
+            ->with('sukses', __('Kiriman :nomor ke :nama tercatat. Stok :lokasi sudah dikurangi. Cetak surat jalan untuk dibawa bersama barang.', ['nomor' => $kiriman->nomor, 'nama' => $tujuan->nama, 'lokasi' => $lokasi->nama]));
     }
 
     public function show(Request $request, Kiriman $kiriman): View

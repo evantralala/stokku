@@ -96,7 +96,7 @@ class BahanBakuRequest extends DataMasterRequest
         }
 
         if ($bahan && (int) $nilai !== (int) $bahan->satuan_dasar_id && $bahan->sudahDipakai()) {
-            $gagal('Satuan dasar tidak bisa diubah karena bahan ini sudah punya stok atau transaksi.');
+            $gagal(__('Satuan dasar tidak bisa diubah karena bahan ini sudah punya stok atau transaksi.'));
         }
     }
 
@@ -106,7 +106,7 @@ class BahanBakuRequest extends DataMasterRequest
         $bahan = $this->dataYangDiubah();
 
         if ($bahan && (int) $this->input('satuan_dasar_id') !== (int) $bahan->satuan_dasar_id && $bahan->sudahDipakai()) {
-            $gagal('Bahan ini sudah punya stok atau transaksi, jadi satuannya hanya bisa diganti ke satuan sejenis (mis. kg ke gram).');
+            $gagal(__('Bahan ini sudah punya stok atau transaksi, jadi satuannya hanya bisa diganti ke satuan sejenis (mis. kg ke gram).'));
         }
     }
 
@@ -115,29 +115,29 @@ class BahanBakuRequest extends DataMasterRequest
         $samaSatuan = (int) $this->input('satuan_beli_id') === (int) $this->input('satuan_dasar_id');
 
         if ($samaSatuan && (float) $nilai !== 1.0) {
-            $gagal('Satuan beli sama dengan satuan dasar, jadi isinya harus 1.');
+            $gagal(__('Satuan beli sama dengan satuan dasar, jadi isinya harus 1.'));
         }
     }
 
     public function messages(): array
     {
         return [
-            'nama.unique'              => 'Bahan dengan nama ini sudah ada. Periksa daftar bahan baku.',
-            'isi_per_satuan_beli.gt'   => 'Isi per satuan beli harus lebih dari 0.',
-            'toleransi_persen.between' => 'Toleransi harus antara 0 sampai 100 persen.',
+            'nama.unique'              => __('Bahan dengan nama ini sudah ada. Periksa daftar bahan baku.'),
+            'isi_per_satuan_beli.gt'   => __('Isi per satuan beli harus lebih dari 0.'),
+            'toleransi_persen.between' => __('Toleransi harus antara 0 sampai 100 persen.'),
         ] + $this->pesanFoto();
     }
 
     public function attributes(): array
     {
         return [
-            'nama'                => 'nama bahan',
-            'kategori_id'         => 'kategori',
-            'satuan_id'           => 'satuan',
-            'satuan_dasar_id'     => 'satuan dasar',
-            'satuan_beli_id'      => 'satuan beli',
-            'isi_per_satuan_beli' => 'isi per satuan beli',
-            'toleransi_persen'    => 'toleransi selisih',
+            'nama'                => __('nama bahan'),
+            'kategori_id'         => __('kategori'),
+            'satuan_id'           => __('satuan'),
+            'satuan_dasar_id'     => __('satuan dasar'),
+            'satuan_beli_id'      => __('satuan beli'),
+            'isi_per_satuan_beli' => __('isi per satuan beli'),
+            'toleransi_persen'    => __('toleransi selisih'),
         ];
     }
 }

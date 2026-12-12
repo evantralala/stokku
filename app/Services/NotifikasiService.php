@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Models\Cabang;
 use App\Models\Notifikasi;
 use App\Models\User;
+use App\Support\Bahasa;
+use App\Support\Kalimat;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -18,13 +20,13 @@ use Illuminate\Support\Str;
 class NotifikasiService
 {
     /** Kirim ke semua Admin Utama aktif. */
-    public function keAdminUtama(string $judul, ?string $keterangan = null, ?string $tautan = null): int
+    public function keAdminUtama(string|Kalimat $judul, string|Kalimat|null $keterangan = null, ?string $tautan = null): int
     {
         return $this->kirim(User::query()->aktif()->where('role', User::ROLE_ADMIN_UTAMA)->get(), $judul, $keterangan, $tautan);
     }
 
     /** Kirim ke semua admin aktif yang bertugas di lokasi itu (Gudang Pusat atau cabang). */
-    public function keLokasi(Cabang|int $lokasi, string $judul, ?string $keterangan = null, ?string $tautan = null): int
+    public function keLokasi(Cabang|int $lokasi, string|Kalimat $judul, string|Kalimat|null $keterangan = null, ?string $tautan = null): int
     {
         $lokasiId = $lokasi instanceof Cabang ? $lokasi->id : $lokasi;
 
@@ -32,7 +34,7 @@ class NotifikasiService
     }
 
     /** Kirim ke admin aktif Gudang Pusat. */
-    public function kePusat(string $judul, ?string $keterangan = null, ?string $tautan = null): int
+    public function kePusat(string|Kalimat $judul, string|Kalimat|null $keterangan = null, ?string $tautan = null): int
     {
         $pusat = Cabang::pusatAktifSelain(null);
 
@@ -73,15 +75,22 @@ class NotifikasiService
     }
 
     /** @param  Collection<int, User>  $penerima */
-    public function kirim(Collection $penerima, string $judul, ?string $keterangan = null, ?string $tautan = null): int
+    public function kirim(Collection $penerima, string|Kalimat $judul, string|Kalimat|null $keterangan = null, ?string $tautan = null): int
     {
         $sekarang = now();
+        $teksJudul = Kalimat::teksDari($judul, Bahasa::SUMBER);
+        $teksKeterangan = Kalimat::teksDari($keterangan, Bahasa::SUMBER);
+        $terjemahan = array_filter([
+            'judul'      => $judul instanceof Kalimat ? $judul->simpan() : null,
+            'keterangan' => $keterangan instanceof Kalimat ? $keterangan->simpan() : null,
+        ]);
 
         $baris = $penerima->unique('id')->map(fn (User $u) => [
             'user_id'    => $u->id,
-            'judul'      => Str::limit($judul, Notifikasi::MAKS_JUDUL, ''),
-            'keterangan' => $keterangan === null ? null : Str::limit($keterangan, Notifikasi::MAKS_KETERANGAN - 3),
+            'judul'      => Str::limit($teksJudul, Notifikasi::MAKS_JUDUL, ''),
+            'keterangan' => $teksKeterangan === null ? null : Str::limit($teksKeterangan, Notifikasi::MAKS_KETERANGAN - 3),
             'tautan'     => $tautan,
+            'terjemahan' => $terjemahan === [] ? null : json_encode($terjemahan, JSON_UNESCAPED_UNICODE),
             'created_at' => $sekarang,
             'updated_at' => $sekarang,
         ])->values()->all();
@@ -90,8 +99,11 @@ class NotifikasiService
             Notifikasi::insert($baris);
 
             $penerimaId = array_column($baris, 'user_id');
+            $bahasa = Bahasa::bawaan();
+            $pushJudul = Kalimat::teksDari($judul, $bahasa);
+            $pushKeterangan = Kalimat::teksDari($keterangan, $bahasa);
             DB::afterCommit(fn () => app()->terminating(
-                fn () => app(PushService::class)->kirim($penerimaId, $judul, $keterangan, $tautan),
+                fn () => app(PushService::class)->kirim($penerimaId, $pushJudul, $pushKeterangan, $tautan),
             ));
         }
 

@@ -174,7 +174,7 @@ class ExcelMasterTest extends TestCase
             'Miso Ramen,Ramen',
             'Chicken Katsu,Rice Bowl',
             'Ocha,',
-        ]))->assertOk()->assertSee('Rice Bowl · resep belum diisi')->assertSee('Kategori menu wajib diisi.');
+        ]))->assertOk()->assertSee('Rice Bowl, resep belum diisi')->assertSee('Kategori menu wajib diisi.');
 
         $this->assertSame([2 => 'siap', 3 => 'siap', 4 => 'salah'], $this->statusBaris($pratinjau));
 

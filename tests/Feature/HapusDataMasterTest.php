@@ -103,7 +103,7 @@ class HapusDataMasterTest extends TestCase
     public function test_bahan_masih_ada_stok_atau_resep_harus_dibereskan_dulu(): void
     {
         $this->actingAs($this->adminUtama)->delete(route('admin-utama.bahan-baku.hapus', $this->mie))
-            ->assertSessionHas('galat', 'Stok Mie Ramen masih ada di Cabang Jati. Kosongkan stoknya dulu (Stok → ikon sampah), lalu hapus lagi.');
+            ->assertSessionHas('galat', 'Stok Mie Ramen masih ada di Cabang Jati. Kosongkan stoknya dulu di halaman Stok, lalu hapus lagi.');
 
         DB::table('stok_saldo')->update(['saldo' => 0]);
         DB::table('stok_mutasi')->insert(['cabang_id' => $this->cabang->id, 'bahan_baku_id' => $this->mie->id, 'jumlah' => 1, 'jenis' => 'penyesuaian',
@@ -140,6 +140,6 @@ class HapusDataMasterTest extends TestCase
         $this->assertNull($this->adminUtama->fresh()->dihapus_pada);
 
         $this->delete(route('admin-utama.lokasi.hapus', $this->cabang))
-            ->assertSessionHas('galat', 'Masih ada stok 1 bahan di Cabang Jati. Kosongkan stoknya dulu (Stok → Kosongkan), lalu hapus lagi.');
+            ->assertSessionHas('galat', 'Masih ada stok 1 bahan di Cabang Jati. Kosongkan stoknya dulu di halaman Stok, lalu hapus lagi.');
     }
 }

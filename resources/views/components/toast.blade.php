@@ -7,7 +7,7 @@
     $galat = session('galat');
 
     if (! $galat && $errors->any()) {
-        $galat = 'Ada isian yang belum benar. Cek tulisan merah.';
+        $galat = __('Ada isian yang belum benar. Cek tulisan merah.');
     }
 
     $daftar = array_filter([
@@ -21,7 +21,7 @@
         <div class="toast toast-{{ $jenis }}" role="{{ $jenis === 'galat' ? 'alert' : 'status' }}">
             <x-ikon :nama="$jenis === 'galat' ? 'peringatan' : 'ceklis'" />
             <p>{{ $teks }}</p>
-            <button type="button" class="toast-tutup" data-tutup-toast aria-label="Tutup pesan">
+            <button type="button" class="toast-tutup" data-tutup-toast aria-label="{{ __('Tutup pesan') }}">
                 <x-ikon nama="silang" />
             </button>
         </div>
@@ -32,7 +32,7 @@
             <x-ikon nama="ceklis" data-ikon="sukses" />
             <x-ikon nama="peringatan" data-ikon="galat" />
             <p></p>
-            <button type="button" class="toast-tutup" data-tutup-toast aria-label="Tutup pesan">
+            <button type="button" class="toast-tutup" data-tutup-toast aria-label="{{ __('Tutup pesan') }}">
                 <x-ikon nama="silang" />
             </button>
         </div>

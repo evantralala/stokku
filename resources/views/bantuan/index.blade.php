@@ -5,15 +5,15 @@
 --}}
 @extends('layouts.app')
 
-@section('judul', 'Bantuan')
+@section('judul', __('Bantuan'))
 
 @section('alat')
     <form class="alat-stok-form" method="GET" action="{{ route('bantuan') }}">
         <div class="kotak-cari">
             <x-ikon nama="cari" width="18" height="18" />
-            <label class="tersembunyi" for="cari-bantuan">Cari Bantuan</label>
+            <label class="tersembunyi" for="cari-bantuan">{{ __('Cari Bantuan') }}</label>
             <input class="kotak-cari-isian" id="cari-bantuan" type="search" name="cari" value="{{ $cari }}"
-                   placeholder="Cari, mis. opname" autocomplete="off" enterkeyhint="search" data-cari-utama data-cari-bantuan>
+                   placeholder="{{ __('Cari, mis. opname') }}" autocomplete="off" enterkeyhint="search" data-cari-utama data-cari-bantuan>
         </div>
     </form>
 @endsection
@@ -48,10 +48,10 @@
 
                     <div class="bantuan-aksi">
                         @if ($kunci === $dipilih)
-                            <a class="btn" href="{{ route('bantuan') }}">Semua Bantuan</a>
+                            <a class="btn" href="{{ route('bantuan') }}">{{ __('Semua Bantuan') }}</a>
                         @elseif ($t['rute'] && \Illuminate\Support\Facades\Route::has($t['rute']))
                             <a class="btn" href="{{ route($t['rute']) }}">
-                                Buka {{ $t['judul'] }}
+                                {{ __('Buka :judul', ['judul' => $t['judul']]) }}
                                 <x-ikon nama="panah-kanan" width="18" height="18" />
                             </a>
                         @endif
@@ -61,7 +61,7 @@
         @endforeach
 
         <x-kosong gambar="cari" data-bantuan-kosong :hidden="$topik !== []">
-            Tidak ada topik yang cocok. <a class="link" href="{{ route('bantuan') }}">Lihat semua</a>
+            {{ __('Tidak ada topik yang cocok.') }} <a class="link" href="{{ route('bantuan') }}">{{ __('Lihat semua') }}</a>
         </x-kosong>
     </div>
 @endsection

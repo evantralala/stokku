@@ -20,16 +20,16 @@ class KategoriMenuRequest extends DataMasterRequest
     public function messages(): array
     {
         return [
-            'nama.unique'    => 'Kategori menu dengan nama ini sudah ada. Gunakan nama lain.',
-            'urutan.between' => 'Urutan harus angka 0 sampai :max.',
+            'nama.unique'    => __('Kategori menu dengan nama ini sudah ada. Gunakan nama lain.'),
+            'urutan.between' => __('Urutan harus angka 0 sampai :max.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'nama'   => 'nama kategori',
-            'urutan' => 'urutan',
+            'nama'   => __('nama kategori'),
+            'urutan' => __('urutan'),
         ];
     }
 }

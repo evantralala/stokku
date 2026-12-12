@@ -7,41 +7,41 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route($rute) }}">{{ $rute === 'cabang.penjualan' ? 'Penjualan harian' : 'Catatan Penjualan' }}</a>
+    <a class="link" href="{{ route($rute) }}">{{ $rute === 'cabang.penjualan' ? __('Penjualan harian') : __('Catatan Penjualan') }}</a>
 @endsection
-@section('judul', 'Penjualan '.$penjualan->tanggal->translatedFormat('j M Y'))
-@section('sub', ($rute === 'cabang.penjualan' ? '' : $penjualan->cabang->nama.' · ').'Dicatat oleh '.$penjualan->namaPencatat())
+@section('judul', __('Penjualan :hari', ['hari' => $penjualan->tanggal->translatedFormat('j M Y')]))
+@section('sub', ($rute === 'cabang.penjualan' ? '' : $penjualan->cabang->nama.', ').__('Dicatat oleh :nama', ['nama' => $penjualan->namaPencatat()]))
 
 @section('aksi')
     @if ($bisaUbah)
         @if ($rute === 'cabang.penjualan')
-            <a class="btn tombol-ikon-hp" href="{{ route('cabang.penjualan.impor', ['penjualan' => $penjualan->id]) }}" data-popup aria-label="Ubah lewat Excel">
+            <a class="btn tombol-ikon-hp" href="{{ route('cabang.penjualan.impor', ['penjualan' => $penjualan->id]) }}" data-popup aria-label="{{ __('Ubah lewat Excel') }}">
                 <x-ikon nama="keluar" />
-                <span>Ubah Lewat Excel</span>
+                <span>{{ __('Ubah Lewat Excel') }}</span>
             </a>
         @endif
-        <a class="btn btn-ubah" href="{{ route($rute.'.ubah', $penjualan) }}">Ubah</a>
+        <a class="btn btn-ubah" href="{{ route($rute.'.ubah', $penjualan) }}">{{ __('Ubah') }}</a>
     @endif
 @endsection
 
 @section('content')
-    <x-dokumen.kepala ikon="mangkuk" nada="keluar" jenis="Penjualan Harian" :nomor="'Penjualan '.$penjualan->tanggal->translatedFormat('j M Y')" :ket="$penjualan->created_at ? 'dibuat '.$penjualan->created_at->translatedFormat('d/m/Y, H.i') : null" :info="[
+    <x-dokumen.kepala ikon="mangkuk" nada="keluar" jenis="Penjualan Harian" :nomor="__('Penjualan :hari', ['hari' => $penjualan->tanggal->translatedFormat('j M Y')])" :ket="$penjualan->created_at ? __('dibuat :waktu', ['waktu' => $penjualan->created_at->translatedFormat('d/m/Y, H.i')]) : null" :info="[
         'Tanggal'            => $penjualan->tanggal->translatedFormat('l, j M Y'),
         'Dicatat oleh'       => $penjualan->namaPencatat(),
-        'Terakhir diubah'    => ($u = $riwayat->first()) ? ($u->oleh?->nama ?? 'Sistem').' · '.$u->created_at->translatedFormat('l, j M Y, H.i') : null,
-        'Total porsi'        => \App\Support\Angka::tampil($detail->sum('porsi')).' porsi',
-        'Bisa Diubah sampai' => $rute === 'cabang.penjualan' && $penjualan->bisaDiubah() ? $penjualan->batasUbah()->translatedFormat('l, j M').' pukul 23.59' : null,
+        'Terakhir diubah'    => ($u = $riwayat->first()) ? ($u->oleh?->nama ?? __('Sistem')).', '.$u->created_at->translatedFormat('l, j M Y, H.i') : null,
+        'Total porsi'        => __(':n porsi', ['n' => \App\Support\Angka::tampil($detail->sum('porsi'))]),
+        'Bisa Diubah sampai' => $rute === 'cabang.penjualan' && $penjualan->bisaDiubah() ? __(':hari pukul 23.59', ['hari' => $penjualan->batasUbah()->translatedFormat('l, j M')]) : null,
     ]" />
 
     <x-dokumen.tata>
         <section class="panel">
-            <div class="panel-head"><h2>Porsi Terjual <span class="num">{{ \App\Support\Angka::tampil($detail->sum('porsi')) }}</span></h2></div>
+            <div class="panel-head"><h2>{{ __('Porsi Terjual') }} <span class="num">{{ \App\Support\Angka::tampil($detail->sum('porsi')) }}</span></h2></div>
             <div class="tabel-bungkus">
                 <table class="tabel-kartu tabel-ringkas tabel-barang">
                     <thead>
                         <tr>
-                            <th>Menu</th>
-                            <th class="ka">Porsi</th>
+                            <th>{{ __('Menu') }}</th>
+                            <th class="ka">{{ __('Porsi') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -53,13 +53,13 @@
                                 </tr>
                             @endif
                             <tr>
-                                <td class="kartu-judul" data-label="Menu">
+                                <td class="kartu-judul" data-label="{{ __('Menu') }}">
                                     <div class="dengan-foto">
                                         <x-foto :src="$d->menu->urlFoto()" :nama="$d->menu->nama" />
                                         <div class="dengan-foto-teks">
                                             <span class="nama-barang">{{ $d->menu->nama }}</span>
                                             @if (empty($d->takaran_resep_json))
-                                                <span class="barang-ket"><span class="badge b-awas">Tanpa Resep</span></span>
+                                                <span class="barang-ket"><span class="badge b-awas">{{ __('Tanpa Resep') }}</span></span>
                                             @endif
                                         </div>
                                     </div>
@@ -75,52 +75,52 @@
         <section class="panel">
             <div class="panel-head">
                 <div>
-                    <h2>Pemakaian Bahan</h2>
-                    <div class="sub">Sudah dipotong dari stok</div>
+                    <h2>{{ __('Pemakaian Bahan') }}</h2>
+                    <div class="sub">{{ __('Sudah dipotong dari stok') }}</div>
                 </div>
             </div>
             <div class="tabel-bungkus">
                 <table class="tabel-kartu tabel-ringkas tabel-barang">
                     <thead>
                         <tr>
-                            <th>Bahan</th>
-                            <th class="ka">Terpakai</th>
+                            <th>{{ __('Bahan') }}</th>
+                            <th class="ka">{{ __('Terpakai') }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($pemakaian as $p)
                             <tr>
-                                <td class="kartu-judul" data-label="Bahan"><span class="nama-barang">{{ $p->bahanBaku->nama }}</span></td>
+                                <td class="kartu-judul" data-label="{{ __('Bahan') }}"><span class="nama-barang">{{ $p->bahanBaku->nama }}</span></td>
                                 <td class="ka num kartu-utama" data-label="">{{ \App\Support\Angka::tampil($p->qty) }} {{ $p->bahanBaku->satuanDasar->nama }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="2" class="kosong"><x-kosong gambar="kotak">Menu yang terjual belum punya resep.</x-kosong></td></tr>
+                            <tr><td colspan="2" class="kosong"><x-kosong gambar="kotak">{{ __('Menu yang terjual belum punya resep.') }}</x-kosong></td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <x-dokumen.dampak>Penjualan memotong stok bahan sesuai resep yang berlaku di tanggal itu dan tercatat di kartu stok sebagai pemakaian dapur.</x-dokumen.dampak>
+        <x-dokumen.dampak>{{ __('Penjualan memotong stok bahan sesuai resep yang berlaku di tanggal itu dan tercatat di kartu stok sebagai pemakaian dapur.') }}</x-dokumen.dampak>
 
         <x-slot:samping>
             <section class="panel riwayat-penjualan">
-                <div class="panel-head"><h2>Riwayat Perubahan</h2></div>
+                <div class="panel-head"><h2>{{ __('Riwayat Perubahan') }}</h2></div>
                 <ul class="daftar-ringkas">
                     @forelse ($riwayat as $log)
                         <li>
                             <div class="daftar-ringkas-isi">
                                 <span class="daftar-ringkas-kiri">
-                                    <span class="nama-barang">{{ $log->oleh?->nama ?? 'Sistem' }}</span>
+                                    <span class="nama-barang">{{ $log->oleh?->nama ?? __('Sistem') }}</span>
                                     <span class="satuan">{{ $log->created_at->translatedFormat('l, j M Y, H.i') }}</span>
                                     @foreach ($log->baris_rincian as $r)
-                                        <span class="satuan">{{ $r['label'] }}: {{ $r['lama'] !== null ? $r['lama'].' → ' : '' }}{{ $r['baru'] ?? '0 porsi' }}</span>
+                                        <span class="satuan">{{ $r['label'] }}: {{ $r['lama'] !== null ? __(':lama jadi :baru', ['lama' => $r['lama'], 'baru' => $r['baru'] ?? __(':n porsi', ['n' => 0])]) : ($r['baru'] ?? __(':n porsi', ['n' => 0])) }}</span>
                                     @endforeach
                                 </span>
                             </div>
                         </li>
                     @empty
-                        <li><x-kosong gambar="dokumen" kecil>Belum pernah diubah.</x-kosong></li>
+                        <li><x-kosong gambar="dokumen" kecil>{{ __('Belum pernah diubah.') }}</x-kosong></li>
                     @endforelse
                 </ul>
             </section>

@@ -18,14 +18,14 @@ class SatuanRequest extends DataMasterRequest
     public function messages(): array
     {
         return [
-            'nama.unique' => 'Satuan ini sudah ada. Periksa daftar satuan.',
+            'nama.unique' => __('Satuan ini sudah ada. Periksa daftar satuan.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'nama' => 'nama satuan',
+            'nama' => __('nama satuan'),
         ];
     }
 }

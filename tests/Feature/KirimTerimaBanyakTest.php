@@ -96,7 +96,7 @@ class KirimTerimaBanyakTest extends TestCase
             ->assertSee('id="pilih-kirim" method="POST" action="'.route('pusat.kiriman.banyak.simpan').'"', false)
             ->assertSee('id="stok-kurang-'.$kenanga->id.'"', false)
             ->assertDontSee('id="stok-kurang-'.$jati->id.'"', false)
-            ->assertSeeInOrder(['Stok kurang', '1', 'barang', 'Mie ramen', 'Kurang 1 kg', 'Perlu 2 kg · Stok 1 kg'])
+            ->assertSeeInOrder(['Stok kurang', '1', 'barang', 'Mie ramen', 'Kurang 1 kg', 'Perlu 2 kg, stok 1 kg'])
             ->assertSee('Kirim yang Dicentang');
 
         $this->post(route('pusat.kiriman.banyak.simpan'), ['permintaan' => [$jati->id, $kenanga->id]])

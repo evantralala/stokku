@@ -16,7 +16,7 @@ abstract class CabangController extends Controller
         abort_unless(
             $lokasi && ! $lokasi->isPusat() && $lokasi->aktif,
             403,
-            'Akun Anda belum terhubung ke cabang yang aktif. Hubungi Admin Utama.'
+            __('Akun Anda belum terhubung ke cabang yang aktif. Hubungi Admin Utama.')
         );
 
         return $lokasi;

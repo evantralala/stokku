@@ -39,8 +39,8 @@ class KontrolSistemController extends Controller
         }
 
         return redirect()->route('admin-utama.pengaturan')->with('sukses', $aktif
-            ? "Akun {$pengguna->nama} menyala lagi."
-            : "Akun {$pengguna->nama} dimatikan dan langsung keluar dari aplikasi.");
+            ? __('Akun :nama menyala lagi.', ['nama' => $pengguna->nama])
+            : __('Akun :nama dimatikan dan langsung keluar dari aplikasi.', ['nama' => $pengguna->nama]));
     }
 
     public function ubahModul(ModulRequest $request, string $modul): RedirectResponse
@@ -56,8 +56,8 @@ class KontrolSistemController extends Controller
         $label = DaftarKontrol::MODUL[$modul]['label'];
 
         return redirect()->route('admin-utama.pengaturan')->with('sukses', $nyala
-            ? "Modul {$label} menyala."
-            : "Modul {$label} dimatikan.");
+            ? __('Modul :label menyala.', ['label' => $label])
+            : __('Modul :label dimatikan.', ['label' => $label]));
     }
 
     /** Form hak akses satu peran. Dibuka sebagai popup, atau halaman biasa tanpa JavaScript. */
@@ -84,7 +84,7 @@ class KontrolSistemController extends Controller
         }
 
         return redirect()->route('admin-utama.pengaturan')->with('sukses', $berubah > 0
-            ? 'Hak akses '.User::LABEL_ROLE[$role].' disimpan.'
-            : 'Tidak ada hak akses yang berubah.');
+            ? __('Hak akses :peran disimpan.', ['peran' => __(User::LABEL_ROLE[$role])])
+            : __('Tidak ada hak akses yang berubah.'));
     }
 }

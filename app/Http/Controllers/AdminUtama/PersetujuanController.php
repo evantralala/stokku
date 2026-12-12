@@ -18,6 +18,7 @@ use App\Services\CetakTransaksiService;
 use App\Services\EksporDaftarService;
 use App\Services\PersetujuanService;
 use App\Services\StokService;
+use App\Support\Bahasa;
 use App\Support\BukuExcel;
 use App\Support\DokumenPdf;
 use DomainException;
@@ -48,7 +49,7 @@ class PersetujuanController extends Controller
             'antrean'      => $antrean,
             'jumlahWajar'  => $jenis === '' ? $antrean->where('cek.wajar', true)->count() : $this->antrean->yangWajar()->count(),
             'jenis'        => $jenis,
-            'pilihanJenis' => AntreanPersetujuanService::JENIS,
+            'pilihanJenis' => Bahasa::daftar(AntreanPersetujuanService::JENIS),
         ]);
     }
 
@@ -88,13 +89,13 @@ class PersetujuanController extends Controller
 
         if ($hasil['disetujui'] + $hasil['ditolak'] === 0) {
             return redirect()->route('admin-utama.persetujuan.permintaan', $permintaan)
-                ->with('galat', 'Belum ada barang yang diputuskan. Pilih Setujui atau Tolak pada barang yang ingin diputuskan.');
+                ->with('galat', __('Belum ada barang yang diputuskan. Pilih Setujui atau Tolak pada barang yang ingin diputuskan.'));
         }
 
-        $pesan = "Permintaan {$permintaan->nomor}: {$hasil['disetujui']} barang disetujui, {$hasil['ditolak']} ditolak.";
+        $pesan = __('Permintaan :nomor: :disetujui barang disetujui, :ditolak ditolak.', ['nomor' => $permintaan->nomor, 'disetujui' => $hasil['disetujui'], 'ditolak' => $hasil['ditolak']]);
 
         if ($hasil['disetujui'] > 0 && Cabang::pusatAktifSelain(null)) {
-            return redirect()->route('admin-utama.kiriman.buat', $permintaan)->with('sukses', $pesan.' Kirim sekarang, atau nanti lewat menu Kiriman.');
+            return redirect()->route('admin-utama.kiriman.buat', $permintaan)->with('sukses', $pesan.' '.__('Kirim sekarang, atau nanti lewat menu Kiriman.'));
         }
 
         return redirect()->route('admin-utama.persetujuan')->with('sukses', $pesan);
@@ -149,9 +150,9 @@ class PersetujuanController extends Controller
         }
 
         $pesan = match ($aksi) {
-            PersetujuanService::AKSI_SETUJUI => "Barang masuk {$barangMasuk->nomor} disetujui. Stok {$barangMasuk->cabang->nama} sudah bertambah.",
-            PersetujuanService::AKSI_REVISI  => "Barang masuk {$barangMasuk->nomor} dikembalikan untuk diperbaiki.",
-            default                          => "Barang masuk {$barangMasuk->nomor} ditolak.",
+            PersetujuanService::AKSI_SETUJUI => __('Barang masuk :nomor disetujui. Stok :lokasi sudah bertambah.', ['nomor' => $barangMasuk->nomor, 'lokasi' => $barangMasuk->cabang->nama]),
+            PersetujuanService::AKSI_REVISI  => __('Barang masuk :nomor dikembalikan untuk diperbaiki.', ['nomor' => $barangMasuk->nomor]),
+            default                          => __('Barang masuk :nomor ditolak.', ['nomor' => $barangMasuk->nomor]),
         };
 
         return redirect()->route('admin-utama.persetujuan')->with('sukses', $pesan);
@@ -183,16 +184,16 @@ class PersetujuanController extends Controller
         } catch (StokTidakCukup $e) {
             return redirect()->route('admin-utama.persetujuan.barang-keluar', $barangKeluar)->with(
                 'galat',
-                "Stok {$e->namaBahan} yang tercatat sekarang lebih kecil dari jumlah yang dikeluarkan. Kembalikan ke pencatat untuk diperiksa."
+                __('Stok :bahan yang tercatat sekarang lebih kecil dari jumlah yang dikeluarkan. Kembalikan ke pencatat untuk diperiksa.', ['bahan' => $e->namaBahan])
             );
         } catch (DomainException $e) {
             return redirect()->route('admin-utama.persetujuan.barang-keluar', $barangKeluar)->with('galat', $e->getMessage());
         }
 
         $pesan = match ($aksi) {
-            PersetujuanService::AKSI_SETUJUI => "Barang rusak {$barangKeluar->nomor} disetujui. Stok {$barangKeluar->cabang->nama} sudah dikurangi.",
-            PersetujuanService::AKSI_REVISI  => "Barang rusak {$barangKeluar->nomor} dikembalikan untuk diperbaiki.",
-            default                          => "Barang rusak {$barangKeluar->nomor} ditolak.",
+            PersetujuanService::AKSI_SETUJUI => __('Barang rusak :nomor disetujui. Stok :lokasi sudah dikurangi.', ['nomor' => $barangKeluar->nomor, 'lokasi' => $barangKeluar->cabang->nama]),
+            PersetujuanService::AKSI_REVISI  => __('Barang rusak :nomor dikembalikan untuk diperbaiki.', ['nomor' => $barangKeluar->nomor]),
+            default                          => __('Barang rusak :nomor ditolak.', ['nomor' => $barangKeluar->nomor]),
         };
 
         return redirect()->route('admin-utama.persetujuan')->with('sukses', $pesan);
@@ -220,8 +221,8 @@ class PersetujuanController extends Controller
                 'dalam'  => $detail->count() - $sesuai->count() - $luar->count(),
             ],
             'pilihanTolak' => [
-                PersetujuanService::AKSI_REVISI => 'Minta Hitung Ulang',
-                PersetujuanService::AKSI_TOLAK  => 'Tolak tanpa Koreksi Stok',
+                PersetujuanService::AKSI_REVISI => __('Minta Hitung Ulang'),
+                PersetujuanService::AKSI_TOLAK  => __('Tolak tanpa Koreksi Stok'),
             ],
             'maksCatatan'  => PutuskanDokumenRequest::MAKS_CATATAN,
         ]);
@@ -238,9 +239,9 @@ class PersetujuanController extends Controller
         }
 
         $pesan = match ($aksi) {
-            PersetujuanService::AKSI_SETUJUI => "Opname {$opname->nomor} disetujui. Stok {$opname->cabang->nama} sudah dikoreksi dan tidak lagi dikunci.",
-            PersetujuanService::AKSI_REVISI  => "Opname {$opname->nomor} dikembalikan untuk dihitung ulang.",
-            default                          => "Opname {$opname->nomor} ditolak. Stok tidak dikoreksi.",
+            PersetujuanService::AKSI_SETUJUI => __('Opname :nomor disetujui. Stok :lokasi sudah dikoreksi dan tidak lagi dikunci.', ['nomor' => $opname->nomor, 'lokasi' => $opname->cabang->nama]),
+            PersetujuanService::AKSI_REVISI  => __('Opname :nomor dikembalikan untuk dihitung ulang.', ['nomor' => $opname->nomor]),
+            default                          => __('Opname :nomor ditolak. Stok tidak dikoreksi.', ['nomor' => $opname->nomor]),
         };
 
         return redirect()->route('admin-utama.persetujuan')->with('sukses', $pesan);
@@ -250,8 +251,8 @@ class PersetujuanController extends Controller
     private static function pilihanTolak(): array
     {
         return [
-            PersetujuanService::AKSI_REVISI => 'Kembalikan',
-            PersetujuanService::AKSI_TOLAK  => 'Tolak dan Batalkan',
+            PersetujuanService::AKSI_REVISI => __('Kembalikan'),
+            PersetujuanService::AKSI_TOLAK  => __('Tolak dan Batalkan'),
         ];
     }
 

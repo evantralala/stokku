@@ -50,26 +50,26 @@ class BarangKeluarRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'tanggal.before_or_equal'        => 'Tanggal tidak boleh setelah hari ini.',
-            'tanggal.date_format'            => 'Pilih tanggal dari kalender.',
-            'baris.required'                 => 'Tambahkan minimal satu barang.',
-            'baris.*.bahan_baku_id.required' => 'Pilih bahan dari daftar.',
-            'baris.*.bahan_baku_id.integer'  => 'Pilih bahan dari daftar.',
-            'baris.*.bahan_baku_id.distinct' => 'Bahan ini sudah ada di baris lain. Gabungkan jumlahnya di satu baris.',
-            'baris.*.bahan_baku_id.exists'   => 'Bahan ini sudah tidak aktif atau tidak ditemukan. Pilih bahan lain.',
-            'baris.*.qty.required'           => 'Isi jumlah yang keluar.',
-            'baris.*.qty.numeric'            => 'Jumlah harus berupa angka, mis. 0,5 atau 2.',
-            'baris.*.qty.gt'                 => 'Jumlah harus lebih dari 0.',
-            'baris.*.qty.max'                => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'baris.*.alasan.required'        => 'Tulis alasannya, mis. kemasan bocor.',
-            'baris.*.alasan.max'             => 'Alasan maksimal :max karakter.',
+            'tanggal.before_or_equal'        => __('Tanggal tidak boleh setelah hari ini.'),
+            'tanggal.date_format'            => __('Pilih tanggal dari kalender.'),
+            'baris.required'                 => __('Tambahkan minimal satu barang.'),
+            'baris.*.bahan_baku_id.required' => __('Pilih bahan dari daftar.'),
+            'baris.*.bahan_baku_id.integer'  => __('Pilih bahan dari daftar.'),
+            'baris.*.bahan_baku_id.distinct' => __('Bahan ini sudah ada di baris lain. Gabungkan jumlahnya di satu baris.'),
+            'baris.*.bahan_baku_id.exists'   => __('Bahan ini sudah tidak aktif atau tidak ditemukan. Pilih bahan lain.'),
+            'baris.*.qty.required'           => __('Isi jumlah yang keluar.'),
+            'baris.*.qty.numeric'            => __('Jumlah harus berupa angka, mis. 0,5 atau 2.'),
+            'baris.*.qty.gt'                 => __('Jumlah harus lebih dari 0.'),
+            'baris.*.qty.max'                => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'baris.*.alasan.required'        => __('Tulis alasannya, mis. kemasan bocor.'),
+            'baris.*.alasan.max'             => __('Alasan maksimal :max karakter.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'tanggal' => 'tanggal',
+            'tanggal' => __('tanggal'),
         ];
     }
 }

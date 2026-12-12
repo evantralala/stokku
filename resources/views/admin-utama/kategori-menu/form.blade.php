@@ -2,10 +2,10 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route($rute) }}">Kategori menu</a>
+    <a class="link" href="{{ route($rute) }}">{{ __('Kategori menu') }}</a>
 @endsection
-@section('judul', $item ? 'Ubah Kategori Menu' : 'Tambah Kategori Menu')
-@section('sub', $item ? $item->nama : 'Pengelompokan menu di form penjualan harian dan laporan.')
+@section('judul', $item ? __('Ubah Kategori Menu') : __('Tambah Kategori Menu'))
+@section('sub', $item ? $item->nama : __('Pengelompokan menu di form penjualan harian dan laporan.'))
 
 @section('content')
     <div class="isi-master" data-popup-isi data-popup-ukuran="pendek">
@@ -17,21 +17,21 @@
             @endif
 
             <div class="form-grid">
-                <x-form.teks name="nama" label="Nama Kategori" :value="$item?->nama" wajib
-                             :maxlength="$maksNama" autocomplete="off" placeholder="Contoh: Ramen" />
+                <x-form.teks name="nama" :label="__('Nama Kategori')" :value="$item?->nama" wajib
+                             :maxlength="$maksNama" autocomplete="off" :placeholder="__('Contoh: Ramen')" />
 
-                <x-isian-jumlah name="urutan" label="Urutan Tampil" :value="$item?->urutan ?? $urutanBerikutnya" wajib
-                              maxlength="4" bantu="Angka lebih kecil tampil lebih dulu." />
+                <x-isian-jumlah name="urutan" :label="__('Urutan Tampil')" :value="$item?->urutan ?? $urutanBerikutnya" wajib
+                              maxlength="4" :bantu="__('Angka lebih kecil tampil lebih dulu.')" />
             </div>
 
             <x-form.simpan :batal="route($rute)"
-                           :label="$item ? 'Simpan Perubahan' : 'Simpan Kategori'"
+                           :label="$item ? __('Simpan Perubahan') : __('Simpan Kategori')"
                            :tambah-lagi="! $item" />
         </form>
 
         @if ($item)
-            <x-master.kelola :rute="$rute" :item="$item" label="kategori menu" :bisa-dihapus="$bisaDihapus"
-                             dampak="tidak muncul di pilihan kategori saat menambah menu" />
+            <x-master.kelola :rute="$rute" :item="$item" :label="__('kategori menu')" :bisa-dihapus="$bisaDihapus"
+                             :dampak="__('tidak muncul di pilihan kategori saat menambah menu')" />
         @endif
     </div>
 @endsection

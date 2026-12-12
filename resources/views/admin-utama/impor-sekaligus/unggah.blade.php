@@ -5,18 +5,18 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route(auth()->user()->ruteDashboard()) }}">Dashboard</a>
+    <a class="link" href="{{ route(auth()->user()->ruteDashboard()) }}">{{ __('Dashboard') }}</a>
 @endsection
-@section('judul', 'Impor Sekaligus')
+@section('judul', __('Impor Sekaligus'))
 
 @section('content')
     <section class="panel impor-excel" data-popup-isi>
         <div class="kontrol-isi">
             @include('admin-utama.excel._form-unggah', [
-                'ket' => 'Isi lembar yang diperlukan saja, lembar lain boleh dikosongkan.',
-                'templat' => route('admin-utama.impor-sekaligus.templat'), 'labelTemplat' => 'Unduh Templat',
+                'ket' => __('Isi lembar yang diperlukan saja, lembar lain boleh dikosongkan.'),
+                'templat' => route('admin-utama.impor-sekaligus.templat'), 'labelTemplat' => __('Unduh Templat'),
                 'aksi' => route('admin-utama.impor-sekaligus.pratinjau'),
-                'labelMode' => 'Cara Simpan Stok', 'terima' => '.xlsx,.xls', 'teksFile' => 'Pilih File Excel',
+                'labelMode' => __('Cara Simpan Stok'), 'terima' => '.xlsx,.xls', 'teksFile' => __('Pilih File Excel'),
             ])
         </div>
     </section>

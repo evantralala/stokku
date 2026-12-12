@@ -4,23 +4,25 @@
     HP & tablet: ilustrasi menjadi kepala ringkas di atas, form di bawahnya.
 --}}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1020">
 <meta name="color-scheme" content="dark">
-<title>Masuk — {{ \App\Support\Identitas::aplikasi() }}</title>
+<title>{{ \App\Support\Bahasa::konteks('Masuk', 'login') }} — {{ \App\Support\Identitas::aplikasi() }}</title>
 <link rel="icon" type="image/png" href="{{ \App\Support\Identitas::logo('logo-kecil.png') }}">
 @include('layouts._pwa')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+@include('layouts._bahasa-js')
 @vite(['resources/css/login.css', 'resources/js/app.js'])
 </head>
 <body>
 
 <div class="layar">
+  <x-pilih-bahasa melayang />
 
   {{-- ============ KIRI: merek + ilustrasi bergerak ============ --}}
   <section class="kiri">
@@ -30,7 +32,7 @@
       <img class="merek-logo {{ \App\Support\Identitas::kelasLogo() }}" src="{{ \App\Support\Identitas::logo() }}" alt="" width="44" height="57">
       <div>
         <div class="brand-word">{{ \App\Support\Identitas::singkat() }}</div>
-        <div class="brand-sub">Manajemen Stok</div>
+        <div class="brand-sub">{{ __('Manajemen Stok') }}</div>
       </div>
     </div>
 
@@ -112,7 +114,7 @@
         <g class="il-apung il-tunda-2">
           <rect x="330" y="62" width="118" height="34" rx="17" fill="#121b2f" stroke="rgb(52 199 123 / 0.5)"/>
           <circle class="il-denyut" cx="350" cy="79" r="5" fill="#34c77b"/>
-          <text x="362" y="84" fill="#e8edf6" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Stok aman</text>
+          <text x="362" y="84" fill="#e8edf6" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">{{ __('Stok aman') }}</text>
         </g>
         <g class="il-apung il-tunda-1">
           <rect x="20" y="50" width="96" height="34" rx="17" fill="url(#il-merah)"/>
@@ -132,26 +134,26 @@
     </div>
 
     <div class="kiri-isi">
-      <h2>Stok gudang dan semua cabang, dalam satu catatan.</h2>
+      <h2>{{ __('Stok gudang dan semua cabang, dalam satu catatan.') }}</h2>
 
       <ul class="poin">
         <li class="poin-item">
           <span class="poin-ikon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           </span>
-          <span class="poin-judul">Stok berubah setelah disetujui Admin Utama</span>
+          <span class="poin-judul">{{ __('Stok berubah setelah disetujui Admin Utama') }}</span>
         </li>
         <li class="poin-item">
           <span class="poin-ikon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
           </span>
-          <span class="poin-judul">Kiriman dihitung ulang di cabang</span>
+          <span class="poin-judul">{{ __('Kiriman dihitung ulang di cabang') }}</span>
         </li>
         <li class="poin-item">
           <span class="poin-ikon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
           </span>
-          <span class="poin-judul">Pemakaian bahan dihitung dari resep</span>
+          <span class="poin-judul">{{ __('Pemakaian bahan dihitung dari resep') }}</span>
         </li>
       </ul>
     </div>
@@ -169,19 +171,19 @@
   {{-- ============ KANAN: form ============ --}}
   <section class="kanan">
     <div class="kotak">
-      <p class="sapa">Selamat datang kembali</p>
-      <h1>Masuk</h1>
-      <p class="ket">Gunakan akun yang diberikan Admin Utama.</p>
+      <p class="sapa">{{ __('Selamat datang kembali') }}</p>
+      <h1>{{ \App\Support\Bahasa::konteks('Masuk', 'login') }}</h1>
+      <p class="ket">{{ __('Gunakan akun yang diberikan Admin Utama.') }}</p>
 
       <div class="kartu">
 
         @if ($perluSandi ?? false)
           <div class="kotak-galat" role="alert">
-            <span>Belum ada akun Admin Utama. Isi ADMIN_UTAMA_USERNAME dan ADMIN_UTAMA_PASSWORD (minimal 8 karakter) di file .env, lalu muat ulang halaman ini.</span>
+            <span>{{ __('Belum ada akun Admin Utama. Isi ADMIN_UTAMA_USERNAME dan ADMIN_UTAMA_PASSWORD (minimal 8 karakter) di file .env, lalu muat ulang halaman ini.') }}</span>
           </div>
         @elseif ($adminDibuat ?? null)
           <div class="kotak-galat" role="status">
-            <span>Akun Admin Utama dibuat: {{ $adminDibuat }}. Masuk dengan password dari file .env, lalu segera ganti di Akun Saya.</span>
+            <span>{{ __('Akun Admin Utama dibuat: :username. Masuk dengan password dari file .env, lalu segera ganti di Akun Saya.', ['username' => $adminDibuat]) }}</span>
           </div>
         @endif
 
@@ -197,13 +199,13 @@
           @csrf
 
           <div class="baris">
-            <label for="username">Username</label>
+            <label for="username">{{ __('Username') }}</label>
             <div class="isian-ikon">
               <svg class="isian-tanda" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
               <input class="isian @error('username') galat @enderror"
                      id="username" name="username" type="text"
                      value="{{ old('username') }}" maxlength="30"
-                     placeholder="Masukkan username" autocomplete="username" autofocus
+                     placeholder="{{ __('Masukkan username') }}" autocomplete="username" autofocus
                      autocapitalize="none" autocorrect="off" spellcheck="false">
             </div>
             @error('username')
@@ -212,13 +214,13 @@
           </div>
 
           <div class="baris">
-            <label for="sandi">Kata Sandi</label>
+            <label for="sandi">{{ __('Kata Sandi') }}</label>
             <div class="isian-ikon">
               <svg class="isian-tanda" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
               <input class="isian @error('password') galat @enderror"
                      id="sandi" name="password" type="password"
-                     placeholder="Masukkan kata sandi" autocomplete="current-password">
-              <button type="button" class="lihat-sandi" data-lihat-sandi="sandi" aria-pressed="false" aria-label="Tampilkan kata sandi" hidden>
+                     placeholder="{{ __('Masukkan kata sandi') }}" autocomplete="current-password">
+              <button type="button" class="lihat-sandi" data-lihat-sandi="sandi" aria-pressed="false" aria-label="{{ __('Tampilkan kata sandi') }}" hidden>
                 <svg class="ikon-mata" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                 <svg class="ikon-mata-tutup" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.9 9.9 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.6M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.5-1.1"/></svg>
               </button>
@@ -231,20 +233,20 @@
           <div class="bantu-baris">
             <label class="ingat">
               <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
-              Ingat Saya
+              {{ __('Ingat Saya') }}
             </label>
-            <a class="lupa" href="{{ route('password.request') }}">Lupa sandi?</a>
+            <a class="lupa" href="{{ route('password.request') }}">{{ __('Lupa sandi?') }}</a>
           </div>
 
           <button type="submit" class="tombol-masuk">
-            Masuk
+            {{ \App\Support\Bahasa::konteks('Masuk', 'login') }}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
           </button>
         </form>
 
       </div>
 
-      <div class="kaki">Belum punya akun? Minta ke Admin Utama.</div>
+      <div class="kaki">{{ __('Belum punya akun? Minta ke Admin Utama.') }}</div>
     </div>
   </section>
 

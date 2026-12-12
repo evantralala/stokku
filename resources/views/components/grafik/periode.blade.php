@@ -4,8 +4,8 @@
 --}}
 @props(['nama', 'terpilih', 'jangkar'])
 
-<nav class="chip-saring" aria-label="Periode grafik">
+<nav class="chip-saring" aria-label="{{ __('Periode grafik') }}">
     @foreach (\App\Services\GrafikDasborService::PERIODE as $kunci => $label)
-        <a class="chip" href="{{ request()->fullUrlWithQuery([$nama => $kunci]) }}#{{ $jangkar }}"{!! $terpilih === $kunci ? ' aria-current="true"' : '' !!}>{{ $label }}</a>
+        <a class="chip" href="{{ request()->fullUrlWithQuery([$nama => $kunci]) }}#{{ $jangkar }}"{!! $terpilih === $kunci ? ' aria-current="true"' : '' !!}>{{ __($label) }}</a>
     @endforeach
 </nav>

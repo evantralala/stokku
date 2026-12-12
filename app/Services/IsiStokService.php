@@ -7,6 +7,7 @@ use App\Models\Cabang;
 use App\Models\Permintaan;
 use App\Models\TambahStok;
 use App\Models\User;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -114,7 +115,7 @@ class IsiStokService
         if ($dobel->isNotEmpty()) {
             $nama = BahanBaku::query()->whereKey($dobel->all())->orderBy('nama')->pluck('nama')->implode(', ');
 
-            throw new DomainException("Masih dalam permintaan yang belum selesai: {$nama}. Hapus centangnya lalu kirim lagi.");
+            throw new DomainException(__('Masih dalam permintaan yang belum selesai: :nama. Hapus centangnya lalu kirim lagi.', ['nama' => $nama]));
         }
 
         return $this->permintaan->ajukan($pengaju, $lokasi, [
@@ -147,8 +148,12 @@ class IsiStokService
 
         if (! $oleh->isAdminUtama()) {
             $this->notifikasi->keAdminUtama(
-                'Stok ditambah langsung: '.$lokasi->nama,
-                $dokumen->count().' bahan · '.$dokumen->first()->nomor.($dokumen->count() > 1 ? ' – '.$dokumen->last()->nomor : '').' · '.$oleh->nama,
+                Kalimat::buat('Stok ditambah langsung: :lokasi', ['lokasi' => $lokasi->nama]),
+                Kalimat::gabung([
+                    Kalimat::buat(':n bahan', ['n' => $dokumen->count()]),
+                    $dokumen->first()->nomor.($dokumen->count() > 1 ? ' - '.$dokumen->last()->nomor : ''),
+                    $oleh->nama,
+                ]),
                 route('admin-utama.stok', ['lokasi' => $lokasi->id], false)
             );
         }

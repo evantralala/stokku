@@ -12,6 +12,6 @@
         <span class="tombol-cepat-ket">{{ $ket }}</span>
     @endif
     @if ($angka > 0)
-        <span class="tombol-cepat-angka num" aria-label="{{ $angka }} menunggu">{{ $angka > 99 ? '99+' : $angka }}</span>
+        <span class="tombol-cepat-angka num" aria-label="{{ __(':n menunggu', ['n' => $angka]) }}">{{ $angka > 99 ? '99+' : $angka }}</span>
     @endif
 </a>

@@ -103,11 +103,11 @@ class Permintaan extends Model
     public function tampilanStatus(): array
     {
         return match ($this->status) {
-            self::STATUS_BATAL   => ['Dibatalkan', 'b-pasif'],
-            self::STATUS_SELESAI => $this->sisa_ditutup_pada ? ['Sisa Ditutup', 'b-selesai'] : ['Selesai', 'b-selesai'],
+            self::STATUS_BATAL   => [__('Dibatalkan'), 'b-pasif'],
+            self::STATUS_SELESAI => $this->sisa_ditutup_pada ? [__('Sisa Ditutup'), 'b-selesai'] : [__('Selesai'), 'b-selesai'],
             default              => $this->jumlahMenunggu() > 0
-                ? ['Menunggu Persetujuan', 'b-tunggu']
-                : ['Diproses Gudang Pusat', 'b-jalan'],
+                ? [__('Menunggu Persetujuan'), 'b-tunggu']
+                : [__('Diproses Gudang Pusat'), 'b-jalan'],
         };
     }
 

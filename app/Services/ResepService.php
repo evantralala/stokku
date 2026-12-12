@@ -6,6 +6,7 @@ use App\Models\LogPerubahan;
 use App\Models\Menu;
 use App\Models\Resep;
 use App\Models\User;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ class ResepService
      */
     public function simpanVersi(Menu $menu, string $berlakuSejak, array $baris, ?User $oleh = null): int
     {
-        $this->pastikanBelumLewat($berlakuSejak, 'diubah');
+        $this->pastikanBelumLewat($berlakuSejak);
 
         return DB::transaction(function () use ($menu, $berlakuSejak, $baris, $oleh) {
             Resep::where('menu_id', $menu->id)->whereDate('berlaku_sejak', $berlakuSejak)->delete();
@@ -47,7 +48,7 @@ class ResepService
 
             if ($oleh) {
                 $this->log->catat($oleh, LogPerubahan::KATEGORI_DATA, 'resep.simpan',
-                    "Resep {$menu->nama} berlaku ".Carbon::parse($berlakuSejak)->translatedFormat('j M Y').': '.count($baris).' bahan', [], $menu);
+                    Kalimat::buat('Resep :menu berlaku :tanggal: :n bahan', ['menu' => $menu->nama, 'tanggal' => Kalimat::tanggal(Carbon::parse($berlakuSejak), 'j M Y'), 'n' => count($baris)]), [], $menu);
             }
 
             return count($baris);
@@ -58,7 +59,7 @@ class ResepService
     public function hapusJadwal(Menu $menu, string $tanggal, ?User $oleh = null): int
     {
         if ($tanggal <= now()->toDateString()) {
-            throw new DomainException('Hanya resep yang dijadwalkan untuk tanggal setelah hari ini yang bisa dihapus.');
+            throw new DomainException(__('Hanya resep yang dijadwalkan untuk tanggal setelah hari ini yang bisa dihapus.'));
         }
 
         return DB::transaction(function () use ($menu, $tanggal, $oleh) {
@@ -66,17 +67,17 @@ class ResepService
 
             if ($oleh && $jumlah > 0) {
                 $this->log->catat($oleh, LogPerubahan::KATEGORI_DATA, 'resep.hapus',
-                    "Jadwal resep {$menu->nama} tanggal ".Carbon::parse($tanggal)->translatedFormat('j M Y').' dihapus', [], $menu);
+                    Kalimat::buat('Jadwal resep :menu tanggal :tanggal dihapus', ['menu' => $menu->nama, 'tanggal' => Kalimat::tanggal(Carbon::parse($tanggal), 'j M Y')]), [], $menu);
             }
 
             return $jumlah;
         });
     }
 
-    private function pastikanBelumLewat(string $tanggal, string $aksi): void
+    private function pastikanBelumLewat(string $tanggal): void
     {
         if ($tanggal < now()->toDateString()) {
-            throw new DomainException("Resep yang tanggal berlakunya sudah lewat tidak bisa {$aksi}.");
+            throw new DomainException(__('Resep yang tanggal berlakunya sudah lewat tidak bisa diubah.'));
         }
     }
 }

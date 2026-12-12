@@ -8,7 +8,7 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ $url['kembali'] }}">{{ $judul }}</a>
+    <a class="link" href="{{ $url['kembali'] }}">{{ __($judul) }}</a>
 @endsection
 @section('judul', $teks[0])
 
@@ -17,7 +17,7 @@
         <div class="kontrol-isi">
             @include('admin-utama.excel._form-unggah', [
                 'ket' => $teks[1], 'templat' => $url['templat'], 'labelTemplat' => $teks[2], 'aksi' => $url['pratinjau'],
-                'labelMode' => 'Cara Simpan', 'terima' => '.xlsx,.xls,.csv', 'teksFile' => 'Pilih File Excel atau CSV',
+                'labelMode' => __('Cara Simpan'), 'terima' => '.xlsx,.xls,.csv', 'teksFile' => __('Pilih File Excel atau CSV'),
                 'pilihanTanggal' => $pilihanTanggal ?? [], 'tanggal' => $tanggal ?? null,
             ])
         </div>

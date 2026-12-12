@@ -21,7 +21,7 @@ class PindahGudangPusatController extends Controller
         $pusat = Cabang::pusatAktifSelain(null);
 
         if ($pusat === null) {
-            return redirect()->route('admin-utama.lokasi')->with('galat', 'Belum ada Gudang Pusat aktif yang bisa dipindah.');
+            return redirect()->route('admin-utama.lokasi')->with('galat', __('Belum ada Gudang Pusat aktif yang bisa dipindah.'));
         }
 
         return view('admin-utama.lokasi.pindah-pusat', [
@@ -39,12 +39,12 @@ class PindahGudangPusatController extends Controller
             return back()->withInput($request->except('password'))->with('galat', $e->getMessage());
         }
 
-        $pesan = "Gudang Pusat sekarang {$hasil['pusat']->nama}. {$hasil['bahan']} bahan dipindah"
-            .($hasil['kiriman'] ? " lewat kiriman {$hasil['kiriman']->nomor}" : '')
-            .", {$hasil['admin']} Admin Pusat ikut pindah.";
+        $pesan = ($hasil['kiriman']
+                ? __('Gudang Pusat sekarang :nama. :bahan bahan dipindah lewat kiriman :nomor, :admin Admin Pusat ikut pindah.', ['nama' => $hasil['pusat']->nama, 'bahan' => $hasil['bahan'], 'nomor' => $hasil['kiriman']->nomor, 'admin' => $hasil['admin']])
+                : __('Gudang Pusat sekarang :nama. :bahan bahan dipindah, :admin Admin Pusat ikut pindah.', ['nama' => $hasil['pusat']->nama, 'bahan' => $hasil['bahan'], 'admin' => $hasil['admin']]));
 
         if ($hasil['minus'] > 0) {
-            $pesan .= " {$hasil['minus']} bahan yang stoknya minus tidak ikut dipindah.";
+            $pesan .= ' '.__(':minus bahan yang stoknya minus tidak ikut dipindah.', ['minus' => $hasil['minus']]);
         }
 
         return redirect()->route('admin-utama.lokasi')->with('sukses', $pesan);

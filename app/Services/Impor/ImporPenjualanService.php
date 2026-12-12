@@ -145,14 +145,14 @@ class ImporPenjualanService extends ImporExcel
             ];
 
             if (blank($isi['porsi'])) {
-                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => ['Porsi kosong.'], 'catatan' => []];
+                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => [__('Porsi kosong.')], 'catatan' => []];
 
                 continue;
             }
 
             if (is_numeric($porsi) && (float) $porsi === 0.0 && (! $m || ! $m->aktif)) {
                 $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data,
-                    'pesan' => [$m ? 'Porsi 0, menu sudah tidak dijual.' : 'Porsi 0, menu tidak ada di daftar menu.'], 'catatan' => []];
+                    'pesan' => [$m ? __('Porsi 0, menu sudah tidak dijual.') : __('Porsi 0, menu tidak ada di daftar menu.')], 'catatan' => []];
 
                 continue;
             }
@@ -161,33 +161,33 @@ class ImporPenjualanService extends ImporExcel
             $catatan = [];
 
             if ($tanggal === null) {
-                $pesan[] = 'Tanggal tidak terbaca. Pakai HH/BB/TTTT, mis. 16/10/2026.';
+                $pesan[] = __('Tanggal tidak terbaca. Pakai HH/BB/TTTT, mis. 16/10/2026.');
             } elseif ($tanggal > $hariIni) {
-                $pesan[] = 'Tanggal penjualan tidak boleh setelah hari ini.';
+                $pesan[] = __('Tanggal penjualan tidak boleh setelah hari ini.');
             } elseif ($tanggal < $batasAwal) {
-                $pesan[] = 'Penjualan hanya bisa diimpor paling lama '.PenjualanHarian::BATAS_MUNDUR_IMPOR_HARI.' hari ke belakang.';
+                $pesan[] = __('Penjualan hanya bisa diimpor paling lama :n hari ke belakang.', ['n' => PenjualanHarian::BATAS_MUNDUR_IMPOR_HARI]);
             }
 
             if (! $l) {
-                $pesan[] = $teksLokasi === '' ? 'Lokasi wajib diisi.' : 'Cabang '.Str::squish((string) $isi['lokasi']).' tidak dikenal.';
+                $pesan[] = $teksLokasi === '' ? __('Lokasi wajib diisi.') : __('Cabang :lokasi tidak dikenal.', ['lokasi' => Str::squish((string) $isi['lokasi'])]);
             } elseif (! $l->aktif) {
-                $pesan[] = "{$l->nama} sedang nonaktif.";
+                $pesan[] = __(':nama sedang nonaktif.', ['nama' => $l->nama]);
             } elseif ($l->opname_aktif) {
-                $pesan[] = "{$l->nama} sedang stock opname.";
+                $pesan[] = __(':nama sedang stock opname.', ['nama' => $l->nama]);
             } elseif ($tanggal !== null && $this->periode->penjualanTertutup($l->id, $tanggal)) {
-                $pesan[] = PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP;
+                $pesan[] = __(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP);
             }
 
             if (! $m) {
-                $pesan[] = $namaMenu === '' ? 'Nama menu wajib diisi.' : "Menu {$namaMenu} tidak ada di daftar menu.";
+                $pesan[] = $namaMenu === '' ? __('Nama menu wajib diisi.') : __('Menu :menu tidak ada di daftar menu.', ['menu' => $namaMenu]);
             } elseif (! $m->aktif) {
-                $pesan[] = "Menu {$m->nama} sudah tidak dijual (nonaktif). Kosongkan porsinya, atau minta Admin Utama mengaktifkan menu itu lagi.";
+                $pesan[] = __('Menu :nama sudah tidak dijual (nonaktif). Kosongkan porsinya, atau minta Admin Utama mengaktifkan menu itu lagi.', ['nama' => $m->nama]);
             } elseif ($tanggal !== null && ($resepPertama[$m->id] ?? '9999-12-31') > $tanggal) {
-                $catatan[] = 'Menu ini belum punya resep di tanggal itu, jadi stok bahan tidak berkurang.';
+                $catatan[] = __('Menu ini belum punya resep di tanggal itu, jadi stok bahan tidak berkurang.');
             }
 
             if (! is_numeric($porsi) || (float) $porsi != (int) $porsi || $porsi < 0 || $porsi > PenjualanRequest::MAKS_PORSI) {
-                $pesan[] = 'Porsi diisi bilangan bulat 0 sampai '.Angka::tampil(PenjualanRequest::MAKS_PORSI).'.';
+                $pesan[] = __('Porsi diisi bilangan bulat 0 sampai :max.', ['max' => Angka::tampil(PenjualanRequest::MAKS_PORSI)]);
             }
 
             $siapPeriksa[] = ['no' => $no, 'data' => $data, 'pesan' => $pesan, 'catatan' => $catatan];
@@ -212,7 +212,7 @@ class ImporPenjualanService extends ImporExcel
                 $menuId = $r['data']['menu_id'];
 
                 if ($menuId && isset($sudah[$menuId])) {
-                    $daftar[$i] = ['pesan' => [...$r['pesan'], "Menu {$r['data']['menu']} sudah ada di baris {$sudah[$menuId]}."]] + $r;
+                    $daftar[$i] = ['pesan' => [...$r['pesan'], __('Menu :menu sudah ada di baris :baris.', ['menu' => $r['data']['menu'], 'baris' => $sudah[$menuId]])]] + $r;
                 }
 
                 $sudah[$menuId] ??= $r['no'];
@@ -230,8 +230,8 @@ class ImporPenjualanService extends ImporExcel
                         'status'  => self::STATUS_DILEWATI,
                         'data'    => $r['data'],
                         'pesan'   => [
-                            'Penjualan '.$r['data']['lokasi'].' tanggal ini sudah dicatat cabang, jadi tidak diganti.',
-                            ...($beda ? ['Beda dengan catatan cabang: cabang '.Angka::tampil($cabang).' porsi, file '.Angka::tampil($r['data']['porsi']).' porsi. Periksa dengan cabang.'] : []),
+                            __('Penjualan :lokasi tanggal ini sudah dicatat cabang, jadi tidak diganti.', ['lokasi' => $r['data']['lokasi']]),
+                            ...($beda ? [__('Beda dengan catatan cabang: cabang :cabang porsi, file :file porsi. Periksa dengan cabang.', ['cabang' => Angka::tampil($cabang), 'file' => Angka::tampil($r['data']['porsi'])])] : []),
                         ],
                         'catatan' => [],
                     ];
@@ -241,19 +241,19 @@ class ImporPenjualanService extends ImporExcel
             }
 
             if ($daftar->every(fn ($r) => $r['data']['porsi'] === 0)) {
-                $pesanKelompok[] = 'Isi porsi minimal satu menu.';
+                $pesanKelompok[] = __('Isi porsi minimal satu menu.');
             }
 
             $salah = $pesanKelompok !== [] || $daftar->contains(fn ($r) => $r['pesan'] !== []);
             $catatanKelompok = isset($sudahAda[$kunci])
-                ? [$this->tambah() ? 'Ditambahkan ke penjualan hasil impor sebelumnya' : 'Mengganti penjualan hasil impor sebelumnya']
+                ? [$this->tambah() ? __('Ditambahkan ke penjualan hasil impor sebelumnya') : __('Mengganti penjualan hasil impor sebelumnya')]
                 : [];
 
             foreach ($daftar->values() as $i => $r) {
                 $pesan = $i === 0 ? [...$pesanKelompok, ...$r['pesan']] : $r['pesan'];
 
                 if ($salah && $pesan === []) {
-                    $pesan = ['Penjualan cabang di tanggal ini tidak disimpan karena ada baris lain yang salah.'];
+                    $pesan = [__('Penjualan cabang di tanggal ini tidak disimpan karena ada baris lain yang salah.')];
                 }
 
                 $hasil[] = [
@@ -295,7 +295,7 @@ class ImporPenjualanService extends ImporExcel
             return [
                 'disimpan' => $siap->count(),
                 'dilewati' => $hasil->where('status', '!=', self::STATUS_SIAP)->count(),
-                'catatan'  => $diganti ? [$diganti.' di antaranya '.($this->tambah() ? 'ditambahkan ke' : 'mengganti').' hasil impor sebelumnya'] : [],
+                'catatan'  => $diganti ? [$this->tambah() ? __(':n di antaranya ditambahkan ke hasil impor sebelumnya', ['n' => $diganti]) : __(':n di antaranya mengganti hasil impor sebelumnya', ['n' => $diganti])] : [],
             ];
         });
     }
@@ -345,8 +345,8 @@ class ImporPenjualanService extends ImporExcel
         $tanggal = strlen($data['tanggal']) === 10 ? Carbon::parse($data['tanggal'])->translatedFormat('j M Y') : $data['tanggal'];
 
         return [
-            $data['menu'] !== '' ? $data['menu'] : '(tanpa nama menu)',
-            collect([$data['lokasi'], $tanggal, $data['porsi'] !== null ? Angka::tampil($data['porsi']).' porsi' : null])->filter()->implode(' · '),
+            $data['menu'] !== '' ? $data['menu'] : __('(tanpa nama menu)'),
+            collect([$data['lokasi'], $tanggal, $data['porsi'] !== null ? __(':n porsi', ['n' => Angka::tampil($data['porsi'])]) : null])->filter()->implode(', '),
         ];
     }
 }

@@ -22,7 +22,7 @@ class KirimanController extends KirimanPusatController
 
         if ($pusat === null) {
             throw new HttpResponseException(redirect()->route('admin-utama.lokasi')
-                ->with('galat', 'Belum ada Gudang Pusat aktif. Tambahkan lokasi berjenis Gudang Pusat dulu, lalu buka Kiriman lagi.'));
+                ->with('galat', __('Belum ada Gudang Pusat aktif. Tambahkan lokasi berjenis Gudang Pusat dulu, lalu buka Kiriman lagi.')));
         }
 
         return $pusat;
@@ -39,6 +39,6 @@ class KirimanController extends KirimanPusatController
             return $kembali->with('galat', $e->getMessage());
         }
 
-        return $kembali->with('sukses', "Sisa permintaan {$permintaan->nomor} ditutup. Permintaan dianggap selesai.");
+        return $kembali->with('sukses', __('Sisa permintaan :nomor ditutup. Permintaan dianggap selesai.', ['nomor' => $permintaan->nomor]));
     }
 }

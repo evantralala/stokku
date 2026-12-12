@@ -15,26 +15,26 @@
 @endphp
 
 @section('crumb')
-    <a class="link" href="{{ $kembali }}">{{ $rute === 'pusat.libur' ? 'Libur Cabang' : 'Penjualan' }}</a>
+    <a class="link" href="{{ $kembali }}">{{ $rute === 'pusat.libur' ? __('Libur Cabang') : __('Penjualan') }}</a>
 @endsection
-@section('judul', 'Tandai Libur')
-@section('sub', $lokasi?->nama ?? 'Tanpa penjualan, tidak diingatkan lagi')
+@section('judul', __('Tandai Libur'))
+@section('sub', $lokasi?->nama ?? __('Tanpa penjualan, tidak diingatkan lagi'))
 
 @section('content')
     <div class="isi-master" data-popup-isi data-popup-ukuran="pendek">
         <form class="panel" method="POST" action="{{ route($rute.'.simpan') }}" novalidate
-              data-konfirmasi="Tanggal ini dianggap tutup dan tidak diingatkan lagi. Bila ternyata buka, cukup catat penjualannya."
-              data-konfirmasi-judul="Tandai Libur?"
-              data-konfirmasi-tombol="Ya, Libur">
+              data-konfirmasi="{{ __('Tanggal ini dianggap tutup dan tidak diingatkan lagi. Bila ternyata buka, cukup catat penjualannya.') }}"
+              data-konfirmasi-judul="{{ __('Tandai Libur?') }}"
+              data-konfirmasi-tombol="{{ __('Ya, Libur') }}">
             @csrf
 
             @if ($lokasi)
                 @if ($pilihanTanggal === [])
-                    <x-kosong gambar="dokumen" kecil>Semua hari sudah dicatat.</x-kosong>
+                    <x-kosong gambar="dokumen" kecil>{{ __('Semua hari sudah dicatat.') }}</x-kosong>
                 @else
                     <div class="form-grid">
                     <fieldset class="impor-mode impor-tanggal">
-                        <legend class="label-isian">Tanggal</legend>
+                        <legend class="label-isian">{{ __('Tanggal') }}</legend>
                         <div class="pilih-segmen pilih-tanggal">
                             @foreach ($pilihanTanggal as $kunci => $label)
                                 <label>
@@ -51,13 +51,13 @@
                 @endif
             @else
                 <div class="form-grid">
-                    <x-form.pilihan name="cabang_id" label="Cabang" :pilihan="$pilihanCabang" :value="$cabangId" kosong="Pilih cabang" wajib />
-                    <x-form.teks name="tanggal" label="Tanggal" type="date" wajib :value="$tanggal" :min="$batasAwal" :max="$hariIni" />
+                    <x-form.pilihan name="cabang_id" :label="__('Cabang')" :pilihan="$pilihanCabang" :value="$cabangId" :kosong="__('Pilih cabang')" wajib />
+                    <x-form.teks name="tanggal" :label="__('Tanggal')" type="date" wajib :value="$tanggal" :min="$batasAwal" :max="$hariIni" />
                 </div>
             @endif
 
             @unless ($lokasi && $pilihanTanggal === [])
-                <x-form.simpan :batal="$kembali" label="Tandai Libur" />
+                <x-form.simpan :batal="$kembali" :label="__('Tandai Libur')" />
             @endunless
         </form>
     </div>

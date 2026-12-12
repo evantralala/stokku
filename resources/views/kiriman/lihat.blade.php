@@ -13,16 +13,16 @@
 @endphp
 
 @section('crumb')
-    <a class="link" href="{{ route($rute) }}">{{ $judulDaftar }}</a>
+    <a class="link" href="{{ route($rute) }}">{{ \App\Support\Bahasa::konteks($judulDaftar, 'menu') }}</a>
 @endsection
 @section('judul', $kiriman->nomor)
-@section('sub', 'Ke '.$kiriman->keCabang->nama)
+@section('sub', __('Ke :lokasi', ['lokasi' => $kiriman->keCabang->nama]))
 
 @section('content')
-    <x-dokumen.kepala ikon="truk" nada="keluar" jenis="Kiriman" :nomor="$kiriman->nomor" :ket="$kiriman->created_at ? 'dibuat '.$kiriman->created_at->translatedFormat('d/m/Y, H.i') : null" :info="[
+    <x-dokumen.kepala ikon="truk" nada="keluar" jenis="Kiriman" :nomor="$kiriman->nomor" :ket="$kiriman->created_at ? __('dibuat :waktu', ['waktu' => $kiriman->created_at->translatedFormat('d/m/Y, H.i')]) : null" :info="[
         'Dari'       => $kiriman->dariCabang?->nama,
         'Tujuan'     => $kiriman->keCabang->nama,
-        'Permintaan' => $kiriman->permintaan?->nomor ?? 'Tanpa permintaan',
+        'Permintaan' => $kiriman->permintaan?->nomor ?? __('Tanpa permintaan'),
         'Dikirim'    => $kiriman->dikirim_pada?->translatedFormat('j M, H.i'),
         'Pengirim'   => $kiriman->pengirim?->nama,
         'Diterima'   => $kiriman->sampai_pada?->translatedFormat('j M, H.i'),
@@ -36,7 +36,7 @@
         <section class="panel">
             <div class="panel-head">
                 <div>
-                    <h2>Barang <span class="num">{{ $kiriman->detail->count() }}</span></h2>
+                    <h2>{{ __('Barang') }} <span class="num">{{ $kiriman->detail->count() }}</span></h2>
                     @if ($kiriman->catatan_pusat)
                         <div class="sub">{{ $kiriman->catatan_pusat }}</div>
                     @endif
@@ -46,11 +46,11 @@
                 <table class="tabel-kartu tabel-ringkas tabel-barang">
                     <thead>
                         <tr>
-                            <th>Bahan</th>
-                            <th class="ka">Dikirim</th>
+                            <th>{{ __('Bahan') }}</th>
+                            <th class="ka">{{ __('Dikirim') }}</th>
                             @if ($sudahDiterima)
-                                <th class="ka">Diterima</th>
-                                <th>Kondisi</th>
+                                <th class="ka">{{ __('Diterima') }}</th>
+                                <th>{{ __('Kondisi') }}</th>
                             @endif
                         </tr>
                     </thead>
@@ -58,7 +58,7 @@
                         @foreach ($kiriman->detail as $d)
                             @php $b = $d->bahanBaku; @endphp
                             <tr>
-                                <td class="kartu-judul" data-label="Bahan">
+                                <td class="kartu-judul" data-label="{{ __('Bahan') }}">
                                     <div class="dengan-foto">
                                         <x-foto :src="$b->urlFoto()" :nama="$b->nama" />
                                         <div class="dengan-foto-teks">
@@ -71,10 +71,10 @@
                                 </td>
                                 <td class="ka num kartu-utama" data-label="">{{ $keBeli($b, $d->qty_kirim) }}</td>
                                 @if ($sudahDiterima)
-                                    <td class="ka num {{ $d->sudahDichecklist() && (float) $d->selisih != 0 ? 'teks-kurang' : '' }}" data-label="Diterima">
+                                    <td class="ka num {{ $d->sudahDichecklist() && (float) $d->selisih != 0 ? 'teks-kurang' : '' }}" data-label="{{ __('Diterima') }}">
                                         {{ $d->sudahDichecklist() ? $keBeli($b, $d->qty_terima) : '—' }}
                                     </td>
-                                    <td data-label="">{{ $d->kondisi ? \App\Models\KirimanDetail::LABEL_KONDISI[$d->kondisi] : '—' }}</td>
+                                    <td data-label="">{{ $d->kondisi ? __(\App\Models\KirimanDetail::LABEL_KONDISI[$d->kondisi]) : '—' }}</td>
                                 @endif
                             </tr>
                         @endforeach
@@ -83,7 +83,7 @@
             </div>
         </section>
 
-        <x-dokumen.dampak>Stok pengirim langsung berkurang saat barang dikirim. Stok tujuan bertambah sebanyak yang diterima; selisihnya tercatat otomatis.</x-dokumen.dampak>
+        <x-dokumen.dampak>{{ __('Stok pengirim langsung berkurang saat barang dikirim. Stok tujuan bertambah sebanyak yang diterima; selisihnya tercatat otomatis.') }}</x-dokumen.dampak>
 
         <x-slot:samping>
             <x-dokumen.berkas :daftar="[[

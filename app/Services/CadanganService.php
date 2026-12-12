@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Support\Identitas;
 use App\Models\LogPerubahan;
 use App\Models\User;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -47,7 +48,7 @@ class CadanganService
         $gz = gzopen($jalur, 'wb6');
 
         if ($gz === false) {
-            throw new DomainException('File cadangan tidak bisa dibuat. Periksa izin folder storage.');
+            throw new DomainException(__('File cadangan tidak bisa dibuat. Periksa izin folder storage.'));
         }
 
         try {
@@ -57,7 +58,7 @@ class CadanganService
         }
 
         $this->rapikan();
-        $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'cadangan.buat', 'Cadangan database dibuat: '.$nama);
+        $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'cadangan.buat', Kalimat::buat('Cadangan database dibuat: :nama', ['nama' => $nama]));
 
         return $nama;
     }
@@ -93,7 +94,7 @@ class CadanganService
 
     public function catatUnduh(User $oleh, string $nama): void
     {
-        $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'cadangan.unduh', 'Cadangan database diunduh: '.$nama);
+        $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'cadangan.unduh', Kalimat::buat('Cadangan database diunduh: :nama', ['nama' => $nama]));
     }
 
     private function rapikan(): void
@@ -111,7 +112,7 @@ class CadanganService
         $pdo = $koneksi->getPdo();
 
         if (! in_array($driver, ['mysql', 'mariadb', 'sqlite'], true)) {
-            throw new DomainException('Cadangan otomatis hanya mendukung MySQL/MariaDB.');
+            throw new DomainException(__('Cadangan otomatis hanya mendukung MySQL/MariaDB.'));
         }
 
         $mysql = $driver !== 'sqlite';

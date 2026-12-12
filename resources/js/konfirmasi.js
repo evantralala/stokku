@@ -9,6 +9,8 @@
  * Semua form POST juga dikunci setelah dikirim supaya tidak terkirim dua kali.
  * Skrip lain bisa memakai mintaKonfirmasi({ judul, pesan, tombol }) yang mengembalikan Promise<boolean>.
  */
+import { t } from './bahasa';
+
 export function pasangKonfirmasi() {
     const dialog = document.getElementById('dialog-konfirmasi');
 
@@ -76,12 +78,12 @@ export function mintaKonfirmasi({ judul, pesan, tombol } = {}) {
     const dialog = document.getElementById('dialog-konfirmasi');
 
     if (!dialog) {
-        return Promise.resolve(window.confirm(pesan || judul || 'Lanjutkan?'));
+        return Promise.resolve(window.confirm(pesan || judul || t('Lanjutkan?')));
     }
 
-    dialog.querySelector('[data-dialog-judul]').textContent = judul || 'Lanjutkan?';
+    dialog.querySelector('[data-dialog-judul]').textContent = judul || t('Lanjutkan?');
     dialog.querySelector('[data-dialog-pesan]').textContent = pesan || '';
-    dialog.querySelector('[data-dialog-ya]').textContent = tombol || 'Ya, Lanjutkan';
+    dialog.querySelector('[data-dialog-ya]').textContent = tombol || t('Ya, Lanjutkan');
 
     dialog.returnValue = '';
     dialog.showModal();

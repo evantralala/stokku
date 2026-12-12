@@ -28,7 +28,7 @@ class ImporLokasiService extends ImporExcel
 
     public function labelDilewati(): string
     {
-        return 'Sudah ada';
+        return __('Sudah ada');
     }
 
     protected function isiTemplat(): array
@@ -89,7 +89,7 @@ class ImporLokasiService extends ImporExcel
             $lama = $kodeAda[mb_strtolower($kode)] ?? null;
 
             if ($kode !== '' && $lama && ! $lama->diarsipkan()) {
-                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => ['Kode '.$kode.' sudah ada ('.$lama->nama.').'], 'catatan' => []];
+                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => [__('Kode :kode sudah ada (:nama).', ['kode' => $kode, 'nama' => $lama->nama])], 'catatan' => []];
 
                 continue;
             }
@@ -97,33 +97,33 @@ class ImporLokasiService extends ImporExcel
             $pesan = [];
 
             if ($kode === '') {
-                $pesan[] = 'Kode wajib diisi.';
+                $pesan[] = __('Kode wajib diisi.');
             } elseif (mb_strlen($kode) > LokasiRequest::MAKS['kode'] || ! preg_match('/^[A-Z0-9-]+$/', $kode)) {
-                $pesan[] = 'Kode hanya huruf, angka, dan tanda hubung, maksimal '.LokasiRequest::MAKS['kode'].' karakter.';
+                $pesan[] = __('Kode hanya huruf, angka, dan tanda hubung, maksimal :max karakter.', ['max' => LokasiRequest::MAKS['kode']]);
             } elseif (isset($diFile['kode'][$kode])) {
-                $pesan[] = 'Kode sama dengan baris '.$diFile['kode'][$kode].'.';
+                $pesan[] = __('Kode sama dengan baris :baris.', ['baris' => $diFile['kode'][$kode]]);
             }
 
             $pemilikNama = $namaAda[mb_strtolower($nama)] ?? null;
 
             if ($nama === '') {
-                $pesan[] = 'Nama wajib diisi.';
+                $pesan[] = __('Nama wajib diisi.');
             } elseif (mb_strlen($nama) > LokasiRequest::MAKS['nama']) {
-                $pesan[] = 'Nama maksimal '.LokasiRequest::MAKS['nama'].' huruf.';
+                $pesan[] = __('Nama maksimal :max huruf.', ['max' => LokasiRequest::MAKS['nama']]);
             } elseif ($pemilikNama && ! $pemilikNama->diarsipkan() && mb_strtolower($pemilikNama->kode) !== mb_strtolower($kode)) {
-                $pesan[] = 'Nama '.$nama.' sudah dipakai lokasi berkode '.$pemilikNama->kode.'.';
+                $pesan[] = __('Nama :nama sudah dipakai lokasi berkode :kode.', ['nama' => $nama, 'kode' => $pemilikNama->kode]);
             } elseif (isset($diFile['nama'][mb_strtolower($nama)])) {
-                $pesan[] = 'Nama sama dengan baris '.$diFile['nama'][mb_strtolower($nama)].'.';
+                $pesan[] = __('Nama sama dengan baris :baris.', ['baris' => $diFile['nama'][mb_strtolower($nama)]]);
             }
 
             if ($jenis === null) {
-                $pesan[] = 'Jenis diisi Gudang Pusat atau Cabang.';
+                $pesan[] = __('Jenis diisi Gudang Pusat atau Cabang.');
             } elseif ($jenis === Cabang::JENIS_PUSAT && $adaPusat) {
-                $pesan[] = 'Sudah ada Gudang Pusat aktif. Pindah gudang pusat lewat menu Lokasi.';
+                $pesan[] = __('Sudah ada Gudang Pusat aktif. Pindah gudang pusat lewat menu Lokasi.');
             }
 
             if (mb_strlen((string) $alamat) > LokasiRequest::MAKS['alamat']) {
-                $pesan[] = 'Alamat maksimal '.LokasiRequest::MAKS['alamat'].' huruf.';
+                $pesan[] = __('Alamat maksimal :max huruf.', ['max' => LokasiRequest::MAKS['alamat']]);
             }
 
             if ($kode !== '') {
@@ -141,7 +141,7 @@ class ImporLokasiService extends ImporExcel
                 'status'  => $pesan === [] ? self::STATUS_SIAP : self::STATUS_SALAH,
                 'data'    => $data,
                 'pesan'   => $pesan,
-                'catatan' => $pesan === [] && $lama ? ['Pernah dihapus: ditambahkan kembali, riwayat lama tersambung'] : [],
+                'catatan' => $pesan === [] && $lama ? [__('Pernah dihapus: ditambahkan kembali, riwayat lama tersambung')] : [],
             ];
         }
 
@@ -174,7 +174,7 @@ class ImporLokasiService extends ImporExcel
     public function ringkasan(array $data): array
     {
         return [
-            collect([$data['kode'], $data['nama']])->filter()->implode(' · ') ?: '(tanpa kode)',
+            collect([$data['kode'], $data['nama']])->filter()->implode(', ') ?: __('(tanpa kode)'),
             collect([$data['jenis'] ? Cabang::LABEL_JENIS[$data['jenis']] : null, $data['alamat']])->filter()->implode(' · '),
         ];
     }

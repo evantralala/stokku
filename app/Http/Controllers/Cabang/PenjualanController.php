@@ -56,7 +56,7 @@ class PenjualanController extends CabangController
     {
         $lokasi = $this->lokasi($request);
 
-        return $this->unduhPerPeriode($request, 'Penjualan harian '.$lokasi->nama, 'cabang.penjualan.unduh', route('cabang.penjualan'),
+        return $this->unduhPerPeriode($request, __('Penjualan harian :lokasi', ['lokasi' => $lokasi->nama]), 'cabang.penjualan.unduh', route('cabang.penjualan'),
             fn (Periode $periode) => $ekspor->penjualan($lokasi, $periode));
     }
 
@@ -113,7 +113,7 @@ class PenjualanController extends CabangController
 
         return redirect()
             ->route($this->rute.'.lihat', $penjualan)
-            ->with('sukses', 'Penjualan '.$penjualan->tanggal->translatedFormat('j F Y').' tersimpan. Pemakaian bahan sudah dikurangkan dari stok.');
+            ->with('sukses', __('Penjualan :tanggal tersimpan. Pemakaian bahan sudah dikurangkan dari stok.', ['tanggal' => $penjualan->tanggal->translatedFormat('j F Y')]));
     }
 
     public function show(Request $request, PenjualanHarian $penjualan): View
@@ -163,7 +163,7 @@ class PenjualanController extends CabangController
 
         return redirect()
             ->route($this->rute.'.lihat', $penjualan)
-            ->with('sukses', 'Perubahan penjualan tersimpan. Pemakaian bahan sudah disesuaikan.');
+            ->with('sukses', __('Perubahan penjualan tersimpan. Pemakaian bahan sudah disesuaikan.'));
     }
 
     /** Mengubah tanpa batas waktu dan tanpa mengganti pencatat (halaman Admin Utama). */
@@ -181,8 +181,8 @@ class PenjualanController extends CabangController
     protected function pesanTidakBisaUbah(PenjualanHarian $penjualan): string
     {
         return $penjualan->dicatatCabang()
-            ? 'Penjualan ini sudah melewati batas waktu perubahan.'
-            : 'Penjualan ini diimpor Admin Utama, jadi tidak bisa diubah dari cabang.';
+            ? __('Penjualan ini sudah melewati batas waktu perubahan.')
+            : __('Penjualan ini diimpor Admin Utama, jadi tidak bisa diubah dari cabang.');
     }
 
     /**

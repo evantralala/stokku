@@ -76,6 +76,6 @@ class PenjualanController extends PenjualanCabangController
 
     protected function pesanTidakBisaUbah(PenjualanHarian $penjualan): string
     {
-        return PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP;
+        return __(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP);
     }
 }

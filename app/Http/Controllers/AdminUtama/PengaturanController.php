@@ -46,8 +46,8 @@ class PengaturanController extends Controller
         $berubah = $layanan->simpan($request->daftarPengaturan(), $request->validated('nilai', []), $request->user());
 
         $pesan = $berubah > 0
-            ? "{$berubah} pengaturan berhasil diperbarui."
-            : 'Tidak ada pengaturan yang berubah.';
+            ? __(':berubah pengaturan berhasil diperbarui.', ['berubah' => $berubah])
+            : __('Tidak ada pengaturan yang berubah.');
 
         return redirect()->route('admin-utama.pengaturan')->with('sukses', $pesan);
     }

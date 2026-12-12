@@ -76,7 +76,7 @@ class SatuanController extends DataMasterController
         $jumlah = BahanBaku::query()->tampil()
             ->where(fn (Builder $q) => $q->where('satuan_dasar_id', $item->id)->orWhere('satuan_beli_id', $item->id))->count();
 
-        return $jumlah > 0 ? "Satuan {$item->nama} masih dipakai {$jumlah} bahan baku. Ganti satuan bahannya dulu." : null;
+        return $jumlah > 0 ? __('Satuan :nama masih dipakai :n bahan baku. Ganti satuan bahannya dulu.', ['nama' => $item->nama, 'n' => $jumlah]) : null;
     }
 
 }

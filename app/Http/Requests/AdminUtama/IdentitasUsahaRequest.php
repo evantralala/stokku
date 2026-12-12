@@ -32,14 +32,14 @@ class IdentitasUsahaRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nama_usaha.required'    => 'Isi nama usaha.',
-            'nama_aplikasi.required' => 'Isi nama aplikasi.',
-            'nama_singkat.required'  => 'Isi nama singkat untuk ikon di HP.',
-            'nama_singkat.max'       => 'Nama singkat maksimal :max huruf supaya muat di bawah ikon HP.',
-            '*.max'                  => 'Maksimal :max karakter.',
-            'logo.image'             => 'Logo harus berupa gambar.',
-            'logo.mimes'             => 'Logo harus PNG, JPG, atau WebP.',
-            'logo.max'               => 'Ukuran logo maksimal '.(IdentitasUsahaService::MAKS_LOGO_KB / 1024).' MB.',
+            'nama_usaha.required'    => __('Isi nama usaha.'),
+            'nama_aplikasi.required' => __('Isi nama aplikasi.'),
+            'nama_singkat.required'  => __('Isi nama singkat untuk ikon di HP.'),
+            'nama_singkat.max'       => __('Nama singkat maksimal :max huruf supaya muat di bawah ikon HP.'),
+            '*.max'                  => __('Maksimal :max karakter.'),
+            'logo.image'             => __('Logo harus berupa gambar.'),
+            'logo.mimes'             => __('Logo harus PNG, JPG, atau WebP.'),
+            'logo.max'               => __('Ukuran logo maksimal :n MB.', ['n' => IdentitasUsahaService::MAKS_LOGO_KB / 1024]),
         ];
     }
 }

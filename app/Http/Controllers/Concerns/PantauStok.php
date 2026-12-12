@@ -19,6 +19,7 @@ use App\Services\RiwayatStokService;
 use App\Services\StokService;
 use App\Services\TambahStokService;
 use App\Support\Angka;
+use App\Support\Bahasa;
 use App\Support\BukuExcel;
 use App\Support\DokumenPdf;
 use App\Support\Periode;
@@ -123,8 +124,8 @@ trait PantauStok
             'bukaSemua'       => $kelompok->count() === 1 || collect($filter)->contains(fn ($v) => $v !== '' && $v !== null),
             'jumlahPerLampu'  => PantauanStokService::hitungPerLampu($semua),
             'filter'          => $filter,
-            'pilihanLampu'    => PantauanStokService::TAMPILAN_LAMPU,
-            'pilihanStatus'   => PantauanStokService::TAMPILAN_STATUS,
+            'pilihanLampu'    => Bahasa::daftar(PantauanStokService::TAMPILAN_LAMPU),
+            'pilihanStatus'   => Bahasa::daftar(PantauanStokService::TAMPILAN_STATUS),
             'pilihanKategori' => Kategori::query()->orderBy('urutan')->orderBy('nama')->pluck('nama', 'id'),
             'pilihanLokasi'   => $this->bolehPilihLokasi()
                 ? Cabang::query()->aktif()->orderByDesc('jenis')->orderBy('nama')->pluck('nama', 'id')
@@ -199,8 +200,12 @@ trait PantauStok
             return $kembali->with('galat', $e->getMessage());
         }
 
-        return $kembali->with('sukses', "Stok {$bahan->nama} di {$lokasi->nama} bertambah "
-            .Angka::tampil($bahan->keSatuanBeli($dokumen->jumlah)).' '.$bahan->satuanBeli->nama." ({$dokumen->nomor}).");
+        return $kembali->with('sukses', __('Stok :bahan di :lokasi bertambah :jumlah (:nomor).', [
+            'bahan'  => $bahan->nama,
+            'lokasi' => $lokasi->nama,
+            'jumlah' => Angka::tampil($bahan->keSatuanBeli($dokumen->jumlah)).' '.$bahan->satuanBeli->nama,
+            'nomor'  => $dokumen->nomor,
+        ]));
     }
 
     /**
@@ -236,7 +241,7 @@ trait PantauStok
             if ($request->modeTambah()) {
                 $dokumen = $isi->tambah($request->user(), $lokasi, $baris, $request->validated('keterangan'));
 
-                return $kembali->with('sukses', "Stok {$dokumen->count()} bahan di {$lokasi->nama} bertambah. Tercatat di riwayat.");
+                return $kembali->with('sukses', __('Stok :n bahan di :lokasi bertambah. Tercatat di riwayat.', ['n' => $dokumen->count(), 'lokasi' => $lokasi->nama]));
             }
 
             $permintaan = $isi->minta($request->user(), $lokasi, $baris);
@@ -244,7 +249,7 @@ trait PantauStok
             return $kembali->with('galat', $e->getMessage());
         }
 
-        return $kembali->with('sukses', "Permintaan {$permintaan->nomor} terkirim ke Admin Utama: ".count($baris).' bahan.');
+        return $kembali->with('sukses', __('Permintaan :nomor terkirim ke Admin Utama: :n bahan.', ['nomor' => $permintaan->nomor, 'n' => count($baris)]));
     }
 
     /** Form ubah stok satu bahan (popup): stok disamakan dengan jumlah sebenarnya. */
@@ -254,7 +259,7 @@ trait PantauStok
         $parameterLokasi = $this->bolehPilihLokasi() ? ['lokasi' => $lokasi->id] : [];
 
         if (! $bahanBaku->aktif) {
-            return redirect()->route($this->rute, $parameterLokasi)->with('galat', "Bahan {$bahanBaku->nama} sedang nonaktif.");
+            return redirect()->route($this->rute, $parameterLokasi)->with('galat', __('Bahan :bahan sedang nonaktif.', ['bahan' => $bahanBaku->nama]));
         }
 
         $bahanBaku->load('satuanBeli:id,nama');
@@ -284,8 +289,13 @@ trait PantauStok
             return $kembali->with('galat', $e->getMessage());
         }
 
-        return $kembali->with('sukses', "Stok {$bahanBaku->nama} di {$lokasi->nama} diubah dari "
-            .$layanan->teksJumlah($bahanBaku, (float) $dokumen->stok_lama).' menjadi '.$layanan->teksJumlah($bahanBaku, (float) $dokumen->stok_baru)." ({$dokumen->nomor}).");
+        return $kembali->with('sukses', __('Stok :bahan di :lokasi diubah dari :lama menjadi :baru (:nomor).', [
+            'bahan'  => $bahanBaku->nama,
+            'lokasi' => $lokasi->nama,
+            'lama'   => $layanan->teksJumlah($bahanBaku, (float) $dokumen->stok_lama),
+            'baru'   => $layanan->teksJumlah($bahanBaku, (float) $dokumen->stok_baru),
+            'nomor'  => $dokumen->nomor,
+        ]));
     }
 
     /** Riwayat stok: per hari (bawaan), masuk & keluar per transaksi (?tampil=transaksi), atau pemakaian harian (?tampil=harian). */
@@ -312,8 +322,8 @@ trait PantauStok
             'mutasi'          => $mutasi,
             'dokumen'         => $mutasi ? TautanDokumen::untuk($request->user(), $mutasi->getCollection()) : [],
             'pemakaian'       => $tampil === self::TAMPIL_HARIAN ? $riwayat->harian($lokasi, $saringan['periode'], $saringan['filter']) : collect(),
-            'pilihanArah'     => RiwayatStokService::LABEL_ARAH,
-            'pilihanJenis'    => StokMutasi::LABEL_JENIS,
+            'pilihanArah'     => Bahasa::daftar(RiwayatStokService::LABEL_ARAH),
+            'pilihanJenis'    => Bahasa::daftar(StokMutasi::LABEL_JENIS),
             'pilihanKategori' => Kategori::query()->orderBy('urutan')->orderBy('nama')->pluck('nama', 'id'),
             'parameterLokasi' => $this->bolehPilihLokasi() ? ['lokasi' => $lokasi->id] : [],
         ]);

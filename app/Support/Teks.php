@@ -12,6 +12,7 @@ final class Teks
     private const KATA_KECIL = [
         'dan', 'atau', 'di', 'ke', 'dari', 'untuk', 'yang', 'dengan', 'per', 'pada', 'oleh', 'tanpa', 'sebagai',
         'atas', 'bila', 'sampai', 'hingga', 'dalam', 'kepada', 'bagi', 'tentang', '&',
+        'a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'at', 'by', 'for', 'from', 'with', 'as', 'via',
     ];
 
     public static function judul(?string $teks): string

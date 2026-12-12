@@ -29,7 +29,7 @@ class RiwayatController extends Controller
             : null;
 
         return view('admin-utama.riwayat.index', [
-            'judul'  => Teks::judul('Riwayat '.$aturan['judul']).($objek ? ': '.$objek->nama : ''),
+            'judul'  => Teks::judul(__('Riwayat :judul', ['judul' => __($aturan['judul'])])).($objek ? ': '.$objek->nama : ''),
             'daftar' => $riwayat->daftar($jenis, $objek?->getKey()),
             'kembali' => route($aturan['rute']),
         ]);

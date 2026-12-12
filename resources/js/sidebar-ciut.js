@@ -3,6 +3,8 @@
  * Pilihan disimpan di localStorage dengan kunci dari <html data-kunci-sidebar> (per pengguna),
  * dan dipasang sebelum halaman tergambar oleh skrip kecil di layouts/app.blade.php.
  */
+import { t } from './bahasa';
+
 const LAYAR_LEBAR = window.matchMedia('(min-width: 1024px)');
 const KELAS = 'sidebar-ciut';
 
@@ -44,7 +46,7 @@ export function pasangCiutSidebar() {
         akar.classList.toggle(KELAS, ciut);
         tombol.setAttribute('aria-pressed', String(ciut));
         if (teks) {
-            teks.textContent = ciut ? 'Lebarkan Menu' : 'Ciutkan Menu';
+            teks.textContent = ciut ? t('Lebarkan Menu') : t('Ciutkan Menu');
         }
         aturJudul(ciut);
     };

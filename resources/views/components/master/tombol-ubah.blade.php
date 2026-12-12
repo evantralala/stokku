@@ -7,6 +7,6 @@
 
 <a {{ $attributes->class(['btn', 'btn-sm', 'tombol-ikon-aksi', $teks === 'Ubah' ? 'tombol-ikon-ubah' : 'tombol-ikon-lain']) }} href="{{ $href }}"
    @if ($popup !== false) data-popup{!! $popup !== '' ? '="'.e($popup).'"' : '' !!} @endif
-   title="{{ $teks }}" aria-label="{{ $teks }} {{ $nama }}">
+   title="{{ __($teks) }}" aria-label="{{ __($teks) }} {{ $nama }}">
     <x-ikon :nama="$ikon" width="18" height="18" />
 </a>

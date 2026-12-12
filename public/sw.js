@@ -4,7 +4,7 @@
  * yang tampil adalah halaman offline. Aset hasil build dan gambar disimpan supaya aplikasi cepat terbuka.
  * Notifikasi HP (Web Push): pesan {judul, isi, tautan, ikon} ditampilkan di HP; ketukan membuka tautannya.
  */
-const VERSI = 'stokku-v3';
+const VERSI = 'stokku-v4';
 const DASAR = new URL('./', self.location).pathname;
 const OFFLINE = DASAR + 'offline.html';
 const AWAL = [OFFLINE];
@@ -55,7 +55,7 @@ self.addEventListener('push', (e) => {
         data = { isi: e.data ? e.data.text() : '' };
     }
 
-    e.waitUntil(self.registration.showNotification(data.judul || 'Notifikasi baru', {
+    e.waitUntil(self.registration.showNotification(data.judul || 'New notification', {
         body: data.isi || '',
         icon: data.ikon || undefined,
         badge: data.ikon || undefined,

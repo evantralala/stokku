@@ -15,9 +15,9 @@ class PersetujuanWajarController extends Controller
         $hasil = $massal->setujuiYangWajar($request->validated('dokumen'), $request->user());
         $jumlah = count($hasil['disetujui']);
 
-        $pesan = $jumlah > 0 ? "{$jumlah} dokumen disetujui." : 'Tidak ada dokumen yang disetujui.';
+        $pesan = $jumlah > 0 ? __(':n dokumen disetujui.', ['n' => $jumlah]) : __('Tidak ada dokumen yang disetujui.');
         if ($hasil['dilewati'] !== []) {
-            $pesan .= ' Perlu dicek: '.collect($hasil['dilewati'])->map(fn ($d) => $d['nomor'].' ('.$d['alasan'].')')->implode(', ').'.';
+            $pesan .= ' '.__('Perlu dicek: :daftar.', ['daftar' => collect($hasil['dilewati'])->map(fn ($d) => $d['nomor'].' ('.$d['alasan'].')')->implode(', ')]);
         }
 
         return back(fallback: route('admin-utama.persetujuan'))

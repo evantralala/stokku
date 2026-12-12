@@ -16,6 +16,7 @@ use App\Services\TambahStokService;
 use App\Support\Angka;
 use App\Support\BukuExcel;
 use App\Support\LembarExcel;
+use App\Support\Kalimat;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -110,23 +111,23 @@ class ImporPenyesuaianStokService extends ImporExcel
 
     public function pesanSimpan(array $hasil): string
     {
-        $pesan = 'Stok '.$hasil['disimpan'].' bahan '.($this->tambah() ? 'ditambah.' : 'diperbarui.');
+        $pesan = $this->tambah() ? __('Stok :n bahan ditambah.', ['n' => $hasil['disimpan']]) : __('Stok :n bahan diperbarui.', ['n' => $hasil['disimpan']]);
 
-        return $hasil['dilewati'] > 0 ? $pesan.' '.$hasil['dilewati'].' baris tidak diubah.' : $pesan;
+        return $hasil['dilewati'] > 0 ? $pesan.' '.__(':n baris tidak diubah.', ['n' => $hasil['dilewati']]) : $pesan;
     }
 
     public function teksUnggah(): array
     {
         return [
-            'Perbarui Lewat Excel',
-            'Isi kolom Stok dalam satuan beli.',
-            'Unduh Templat',
+            __('Perbarui Lewat Excel'),
+            __('Isi kolom Stok dalam satuan beli.'),
+            __('Unduh Templat'),
         ];
     }
 
     public function labelDilewati(): string
     {
-        return 'Tidak berubah';
+        return __('Tidak berubah');
     }
 
     /** Kolom yang dibaca dari file Unduh Excel halaman Stok (kolom lain seperti Menunggu, Minimum, Status diabaikan). */
@@ -255,7 +256,7 @@ class ImporPenyesuaianStokService extends ImporExcel
                 || $semua === LokasiImpor::SEMUA || ($semua === LokasiImpor::SEMUA_CABANG && ! $lokasi->isPusat());
 
             if (! $untukLokasiIni) {
-                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => ["Baris untuk lokasi {$teksLokasi}, bukan {$lokasi->nama}."], 'catatan' => []];
+                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => [__('Baris untuk lokasi :lokasi, bukan :lokasi2.', ['lokasi' => $teksLokasi, 'lokasi2' => $lokasi->nama])], 'catatan' => []];
 
                 continue;
             }
@@ -267,7 +268,7 @@ class ImporPenyesuaianStokService extends ImporExcel
             }
 
             if ($kosong !== null) {
-                $status = $b && $kosong !== 'Stok sebenarnya tidak diisi.' ? self::STATUS_SALAH : self::STATUS_DILEWATI;
+                $status = $b && $kosong !== __('Stok sebenarnya tidak diisi.') ? self::STATUS_SALAH : self::STATUS_DILEWATI;
                 $hasil[] = ['baris' => $no, 'status' => $status, 'data' => $data, 'pesan' => [$kosong], 'catatan' => []];
 
                 continue;
@@ -276,9 +277,9 @@ class ImporPenyesuaianStokService extends ImporExcel
             $pesan = [];
 
             if (! $b) {
-                $pesan[] = $namaBahan === '' ? 'Nama bahan wajib diisi.' : "Bahan {$namaBahan} tidak ada di daftar bahan baku.";
+                $pesan[] = $namaBahan === '' ? __('Nama bahan wajib diisi.') : __('Bahan :bahan tidak ada di daftar bahan baku.', ['bahan' => $namaBahan]);
             } elseif (! $b->aktif) {
-                $pesan[] = "Bahan {$b->nama} sedang nonaktif.";
+                $pesan[] = __('Bahan :nama sedang nonaktif.', ['nama' => $b->nama]);
             } elseif (isset($diFile[$b->id])) {
                 $pesan[] = 'Bahan sama dengan baris '.$diFile[$b->id].'.';
             }
@@ -294,16 +295,15 @@ class ImporPenyesuaianStokService extends ImporExcel
             }
 
             if (! is_numeric($data['stok_baru']) || $data['stok_baru'] < 0 || $data['stok_baru'] > BarangMasukRequest::MAKS_QTY) {
-                $pesan[] = 'Stok baru harus angka 0 atau lebih, mis. 7,5.';
+                $pesan[] = __('Stok baru harus angka 0 atau lebih, mis. 7,5.');
             }
 
             if ($b && $pesan === [] && $dasar !== null && abs(round($dasar, 3) - $data['stok_lama']) > self::TOLERANSI) {
-                $catatan[] = 'Stok sempat diubah di sistem setelah file diunduh ('.Angka::tampil($dasar).' → '
-                    .Angka::tampil($data['stok_lama']).' '.$data['satuan'].'). Bila disimpan, diganti dengan angka di file.';
+                $catatan[] = __('Stok sempat diubah di sistem setelah file diunduh (:lama jadi :baru). Bila disimpan, diganti dengan angka di file.', ['lama' => Angka::tampil($dasar), 'baru' => Angka::tampil($data['stok_lama']).' '.$data['satuan']]);
             }
 
             if ($b && $pesan === [] && abs($b->keSatuanDasar($data['stok_baru']) - $sekarang) <= self::TOLERANSI) {
-                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => ['Sama dengan stok sekarang.'], 'catatan' => []];
+                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => [__('Sama dengan stok sekarang.')], 'catatan' => []];
 
                 continue;
             }
@@ -338,16 +338,16 @@ class ImporPenyesuaianStokService extends ImporExcel
         $data['jumlah'] = $jumlah;
 
         if (blank($mentah) || $jumlah === 0.0) {
-            return ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => ['Tidak ada yang ditambahkan.'], 'catatan' => []];
+            return ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => [__('Tidak ada yang ditambahkan.')], 'catatan' => []];
         }
 
         $pesan = [];
         $catatan = [];
 
         if (! $b) {
-            $pesan[] = $namaBahan === '' ? 'Nama bahan wajib diisi.' : "Bahan {$namaBahan} tidak ada di daftar bahan baku.";
+            $pesan[] = $namaBahan === '' ? __('Nama bahan wajib diisi.') : __('Bahan :bahan tidak ada di daftar bahan baku.', ['bahan' => $namaBahan]);
         } elseif (! $b->aktif) {
-            $pesan[] = "Bahan {$b->nama} sedang nonaktif.";
+            $pesan[] = __('Bahan :nama sedang nonaktif.', ['nama' => $b->nama]);
         } elseif (isset($diFile[$b->id])) {
             $pesan[] = 'Bahan sama dengan baris '.$diFile[$b->id].'.';
         }
@@ -363,7 +363,7 @@ class ImporPenyesuaianStokService extends ImporExcel
         }
 
         if (! is_numeric($jumlah) || $jumlah <= 0 || $jumlah > BarangMasukRequest::MAKS_QTY) {
-            $pesan[] = 'Jumlah tambah harus angka lebih dari 0, mis. 7,5. Untuk mengurangi stok, pilih Ganti atau pakai ikon pensil.';
+            $pesan[] = __('Jumlah tambah harus angka lebih dari 0, mis. 7,5. Untuk mengurangi stok, pilih Ganti atau pakai ikon pensil.');
         }
 
         if (mb_strlen((string) $data['keterangan']) > TambahStokRequest::MAKS_KETERANGAN) {
@@ -402,7 +402,7 @@ class ImporPenyesuaianStokService extends ImporExcel
         }
 
         if ($sistem !== null && $unduh !== null && abs($sistem - $unduh) > self::TOLERANSI) {
-            return [$sistem, $unduh, ['Stok baru diambil dari kolom Stok Sistem yang diubah.'], null];
+            return [$sistem, $unduh, [__('Stok baru diambil dari kolom Stok Sistem yang diubah.')], null];
         }
 
         if ($sistem !== null && $unduh === null && filled($isi['bahan'] ?? null)) {
@@ -410,11 +410,11 @@ class ImporPenyesuaianStokService extends ImporExcel
             $sekarang = $b ? $b->keSatuanBeli((float) DB::table('stok_saldo')->where('cabang_id', $this->lokasiDipakai()->id)->where('bahan_baku_id', $b->id)->value('saldo')) : null;
 
             if ($sekarang !== null && abs($sistem - $sekarang) > self::TOLERANSI) {
-                return [null, null, [], 'File ini format lama dan angkanya berbeda dengan stok sekarang ('.Angka::tampil($sekarang).'). Unduh ulang file dari halaman Stok, lalu ubah angka di kolom Stok.'];
+                return [null, null, [], __('File ini format lama dan angkanya berbeda dengan stok sekarang (:stok). Unduh ulang file dari halaman Stok, lalu ubah angka di kolom Stok.', ['stok' => Angka::tampil($sekarang)])];
             }
         }
 
-        return [null, null, [], 'Stok sebenarnya tidak diisi.'];
+        return [null, null, [], __('Stok sebenarnya tidak diisi.')];
     }
 
     /**
@@ -436,7 +436,7 @@ class ImporPenyesuaianStokService extends ImporExcel
             return [$beli, [], [Angka::tampil($stok).' '.$b->satuanDasar->nama.' = '.Angka::tampil($beli).' '.$b->satuanBeli->nama]];
         }
 
-        return [$stok, ["Satuan {$satuan} bukan satuan {$b->nama}. Pakai {$b->satuanBeli->nama}."], []];
+        return [$stok, [__('Satuan :satuan bukan satuan :bahan. Pakai :pakai.', ['satuan' => $satuan, 'bahan' => $b->nama, 'pakai' => $b->satuanBeli->nama])], []];
     }
 
     public function simpan(array $mentah, User $oleh, ?string $namaFile): array
@@ -476,8 +476,8 @@ class ImporPenyesuaianStokService extends ImporExcel
 
         if ($hasil['disimpan'] > 0 && ! $oleh->isAdminUtama()) {
             $this->notifikasi->keAdminUtama(
-                ($this->tambah() ? 'Stok ditambah lewat Excel: ' : 'Stok diperbarui lewat Excel: ').$lokasi->nama,
-                $hasil['disimpan'].' bahan · '.$oleh->nama,
+                Kalimat::buat($this->tambah() ? 'Stok ditambah lewat Excel: :lokasi' : 'Stok diperbarui lewat Excel: :lokasi', ['lokasi' => $lokasi->nama]),
+                Kalimat::gabung([Kalimat::buat(':n bahan', ['n' => $hasil['disimpan']]), $oleh->nama]),
                 route('admin-utama.stok.mutasi', ['lokasi' => $lokasi->id, 'tampil' => 'hari'], false)
             );
         }
@@ -488,22 +488,20 @@ class ImporPenyesuaianStokService extends ImporExcel
     public function ringkasan(array $data): array
     {
         if ($data['stok_lama'] === null || $data['stok_baru'] === null) {
-            return [$data['bahan'] !== '' ? $data['bahan'] : '(tanpa nama bahan)', ''];
+            return [$data['bahan'] !== '' ? $data['bahan'] : __('(tanpa nama bahan)'), ''];
         }
 
         $selisih = round($data['stok_baru'] - $data['stok_lama'], 3);
 
         return [
             $data['bahan'],
-            collect([
-                Angka::tampil($data['stok_lama']).' → '.Angka::tampil($data['stok_baru']).' '.$data['satuan']
-                    .($selisih != 0.0 ? ' ('.($selisih > 0 ? '+' : '').Angka::tampil($selisih).')' : ''),
-            ])->filter()->implode(' · '),
+            __(':lama jadi :baru', ['lama' => Angka::tampil($data['stok_lama']), 'baru' => Angka::tampil($data['stok_baru']).' '.$data['satuan']])
+                .($selisih != 0.0 ? ' ('.($selisih > 0 ? '+' : '').Angka::tampil($selisih).')' : ''),
         ];
     }
 
     private function lokasiDipakai(): Cabang
     {
-        return $this->lokasi ?? throw new LogicException('Lokasi pembaruan stok belum dipilih.');
+        return $this->lokasi ?? throw new LogicException(__('Lokasi pembaruan stok belum dipilih.'));
     }
 }

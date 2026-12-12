@@ -1,3 +1,4 @@
+import { t } from './bahasa';
 import { bahanTerbaik } from './cocok-bahan';
 
 /**
@@ -61,8 +62,8 @@ export function pasangTempelDaftar(akar = document) {
 
             teks.value = sisa.join('\n');
             hasil.textContent = [
-                terisi ? `${terisi} bahan diisi ke daftar.` : '',
-                sisa.length ? `${sisa.length} baris belum dikenali, betulkan nama bahannya lalu tekan Isi lagi.` : '',
+                terisi ? t(':n bahan diisi ke daftar.', { n: terisi }) : '',
+                sisa.length ? t(':n baris belum dikenali, betulkan nama bahannya lalu tekan Isi lagi.', { n: sisa.length }) : '',
             ].filter(Boolean).join(' ');
         });
     });

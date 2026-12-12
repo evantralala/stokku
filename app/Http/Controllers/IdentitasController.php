@@ -32,7 +32,7 @@ class IdentitasController extends Controller
         return response()->json([
             'name'             => Identitas::aplikasi(),
             'short_name'       => Identitas::singkat(),
-            'description'      => 'Manajemen stok gudang pusat dan cabang '.Identitas::usaha().'.',
+            'description'      => __('Manajemen stok gudang pusat dan cabang :usaha.', ['usaha' => Identitas::usaha()]),
             'lang'             => 'id',
             'start_url'        => url('/'),
             'scope'            => url('/').'/',

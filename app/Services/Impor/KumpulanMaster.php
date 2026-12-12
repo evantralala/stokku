@@ -64,27 +64,27 @@ final class KumpulanMaster
     public function periksa(string $nama, string $label, int $maks, array &$catatan, ?string $labelBaru = null): array
     {
         if ($nama === '') {
-            return [$label.' wajib diisi.'];
+            return [__(':label wajib diisi.', ['label' => __($label)])];
         }
 
         if (mb_strlen($nama) > $maks) {
-            return [$label.' maksimal '.$maks.' huruf.'];
+            return [__(':label maksimal :max huruf.', ['label' => __($label), 'max' => $maks])];
         }
 
         $ada = $this->cari($nama);
 
         if ($ada && $ada->dihapus_pada !== null) {
-            $catatan[] = ($labelBaru ?? $label).' ditambahkan kembali: '.$ada->nama;
+            $catatan[] = __(':label ditambahkan kembali: :nama', ['label' => __($labelBaru ?? $label), 'nama' => $ada->nama]);
 
             return [];
         }
 
         if ($ada && ! $ada->aktif) {
-            return [$label.' '.$ada->nama.' sedang nonaktif. Aktifkan dulu di data master.'];
+            return [__(':label :nama sedang nonaktif. Aktifkan dulu di data master.', ['label' => __($label), 'nama' => $ada->nama])];
         }
 
         if (! $ada) {
-            $catatan[] = ($labelBaru ?? $label).' baru: '.$nama;
+            $catatan[] = __(':label baru: :nama', ['label' => __($labelBaru ?? $label), 'nama' => $nama]);
         }
 
         return [];

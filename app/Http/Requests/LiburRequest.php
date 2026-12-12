@@ -35,12 +35,12 @@ class LiburRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'tanggal.required'        => 'Pilih tanggal.',
-            'tanggal.date_format'     => 'Pilih tanggal dari kalender.',
-            'tanggal.before_or_equal' => 'Tanggal tidak boleh setelah hari ini.',
-            'tanggal.after_or_equal'  => 'Libur hanya bisa ditandai paling lama '.LiburService::batasMundur($this->user()).' hari ke belakang.',
-            'cabang_id.required'      => 'Pilih cabang.',
-            'cabang_id.exists'        => 'Pilih cabang yang aktif.',
+            'tanggal.required'        => __('Pilih tanggal.'),
+            'tanggal.date_format'     => __('Pilih tanggal dari kalender.'),
+            'tanggal.before_or_equal' => __('Tanggal tidak boleh setelah hari ini.'),
+            'tanggal.after_or_equal'  => __('Libur hanya bisa ditandai paling lama :n hari ke belakang.', ['n' => LiburService::batasMundur($this->user())]),
+            'cabang_id.required'      => __('Pilih cabang.'),
+            'cabang_id.exists'        => __('Pilih cabang yang aktif.'),
         ];
     }
 }

@@ -45,9 +45,9 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.required' => 'Username wajib diisi.',
-            'username.max' => 'Username atau password salah.',
-            'password.required' => 'Password wajib diisi.',
+            'username.required' => __('Username wajib diisi.'),
+            'username.max' => __('Username atau password salah.'),
+            'password.required' => __('Password wajib diisi.'),
         ];
     }
 
@@ -65,7 +65,7 @@ class LoginRequest extends FormRequest
 
             // Pesan sengaja umum: tidak membocorkan apakah username terdaftar.
             throw ValidationException::withMessages([
-                'login' => 'Username atau password salah.',
+                'login' => __('Username atau password salah.'),
             ]);
         }
 
@@ -73,7 +73,7 @@ class LoginRequest extends FormRequest
 
         if (! $user->aktif) {
             throw ValidationException::withMessages([
-                'login' => 'Akun Anda dinonaktifkan. Hubungi Admin Utama.',
+                'login' => __('Akun Anda dinonaktifkan. Hubungi Admin Utama.'),
             ]);
         }
 
@@ -94,7 +94,7 @@ class LoginRequest extends FormRequest
         $detik = RateLimiter::availableIn($this->kunciThrottle());
 
         throw ValidationException::withMessages([
-            'login' => "Terlalu banyak percobaan gagal. Coba lagi dalam {$detik} detik.",
+            'login' => __('Terlalu banyak percobaan gagal. Coba lagi dalam :n detik.', ['n' => $detik]),
         ]);
     }
 

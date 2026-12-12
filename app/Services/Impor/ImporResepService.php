@@ -125,15 +125,15 @@ class ImporResepService extends ImporExcel
             $pesanMenu = [];
 
             if ($kunci === '') {
-                $pesanMenu[] = 'Nama menu wajib diisi.';
+                $pesanMenu[] = __('Nama menu wajib diisi.');
             } elseif (mb_strlen($namaMenu) > MenuRequest::MAKS['nama']) {
-                $pesanMenu[] = 'Nama menu maksimal '.MenuRequest::MAKS['nama'].' huruf.';
+                $pesanMenu[] = __('Nama menu maksimal :max huruf.', ['max' => MenuRequest::MAKS['nama']]);
             } elseif ($ada && ! $ada->aktif) {
-                $pesanMenu[] = "Menu {$ada->nama} sedang nonaktif. Aktifkan dulu.";
+                $pesanMenu[] = __('Menu :nama sedang nonaktif. Aktifkan dulu.', ['nama' => $ada->nama]);
             } elseif (! $ada) {
-                $catatanMenu[] = 'Menu baru';
+                $catatanMenu[] = __('Menu baru');
                 $pesanMenu = [...$pesanMenu, ...($namaKategori === ''
-                    ? ['Menu baru: isi Kategori Menu.']
+                    ? [__('Menu baru: isi Kategori Menu.')]
                     : $kategori->periksa($namaKategori, 'Kategori menu', KategoriMenuRequest::MAKS_NAMA, $catatanMenu))];
             }
 
@@ -142,8 +142,8 @@ class ImporResepService extends ImporExcel
 
             if ($ada && $adaBahan && $pesanMenu === []) {
                 $catatanMenu[] = $ada->resep()->whereDate('berlaku_sejak', $berlaku)->exists()
-                    ? 'Mengganti resep yang berlaku '.Carbon::parse($berlaku)->translatedFormat('j M Y')
-                    : 'Resep baru berlaku '.Carbon::parse($berlaku)->translatedFormat('j M Y');
+                    ? __('Mengganti resep yang berlaku :tanggal', ['tanggal' => Carbon::parse($berlaku)->translatedFormat('j M Y')])
+                    : __('Resep baru berlaku :tanggal', ['tanggal' => Carbon::parse($berlaku)->translatedFormat('j M Y')]);
             }
 
             $barisMenu = [];
@@ -157,21 +157,21 @@ class ImporResepService extends ImporExcel
 
                 if ($namaBahan === '' && blank($isi['takaran'])) {
                     if ($adaBahan) {
-                        $pesan[] = 'Isi bahan dan takarannya, atau hapus baris ini.';
+                        $pesan[] = __('Isi bahan dan takarannya, atau hapus baris ini.');
                     }
                 } else {
                     if ($namaBahan === '') {
-                        $pesan[] = 'Nama bahan wajib diisi.';
+                        $pesan[] = __('Nama bahan wajib diisi.');
                     } elseif (! $b) {
-                        $pesan[] = "Bahan {$namaBahan} tidak ada di daftar bahan baku.";
+                        $pesan[] = __('Bahan :bahan tidak ada di daftar bahan baku.', ['bahan' => $namaBahan]);
                     } elseif (! $b->aktif) {
-                        $pesan[] = "Bahan {$b->nama} sedang nonaktif.";
+                        $pesan[] = __('Bahan :nama sedang nonaktif.', ['nama' => $b->nama]);
                     } elseif (isset($sudah[$b->id])) {
-                        $pesan[] = "Bahan {$b->nama} sudah ada di baris {$sudah[$b->id]}.";
+                        $pesan[] = __('Bahan :nama sudah ada di baris :baris.', ['nama' => $b->nama, 'baris' => $sudah[$b->id]]);
                     }
 
                     if (! is_numeric($takaran) || $takaran <= 0 || $takaran > ResepRequest::MAKS_JUMLAH) {
-                        $pesan[] = 'Takaran harus angka lebih dari 0.';
+                        $pesan[] = __('Takaran harus angka lebih dari 0.');
                     }
                 }
 
@@ -199,7 +199,7 @@ class ImporResepService extends ImporExcel
             if ($ada && ! $adaBahan && ! $menuSalah) {
                 foreach ($barisMenu as $r) {
                     $hasil[] = ['baris' => $r['no'], 'status' => self::STATUS_DILEWATI, 'data' => $r['data'],
-                        'pesan' => ['Menu sudah ada. Tanpa bahan, resepnya tidak diubah.'], 'catatan' => []];
+                        'pesan' => [__('Menu sudah ada. Tanpa bahan, resepnya tidak diubah.')], 'catatan' => []];
                 }
 
                 continue;
@@ -208,7 +208,7 @@ class ImporResepService extends ImporExcel
             if ($ada && $adaBahan && ! $menuSalah && $this->samaDenganYangBerlaku($ada, $berlaku, $barisMenu)) {
                 foreach ($barisMenu as $r) {
                     $hasil[] = ['baris' => $r['no'], 'status' => self::STATUS_DILEWATI, 'data' => $r['data'],
-                        'pesan' => ['Resep sama dengan yang berlaku, tidak diubah.'], 'catatan' => []];
+                        'pesan' => [__('Resep sama dengan yang berlaku, tidak diubah.')], 'catatan' => []];
                 }
 
                 continue;
@@ -218,7 +218,7 @@ class ImporResepService extends ImporExcel
                 $pesan = $i === 0 ? [...$pesanMenu, ...$r['pesan']] : $r['pesan'];
 
                 if ($menuSalah && $pesan === []) {
-                    $pesan = ['Resep menu ini tidak disimpan karena ada baris lain yang salah.'];
+                    $pesan = [__('Resep menu ini tidak disimpan karena ada baris lain yang salah.')];
                 }
 
                 $hasil[] = [
@@ -272,8 +272,8 @@ class ImporResepService extends ImporExcel
                 'disimpan' => $siap->count(),
                 'dilewati' => collect($hasil)->where('status', '!=', self::STATUS_SIAP)->count(),
                 'catatan'  => array_values(array_filter([
-                    $menuBaru ? $menuBaru.' menu baru' : null,
-                    $kategori->jumlahBaru() ? $kategori->jumlahBaru().' kategori menu baru' : null,
+                    $menuBaru ? __(':n menu baru', ['n' => $menuBaru]) : null,
+                    $kategori->jumlahBaru() ? __(':n kategori menu baru', ['n' => $kategori->jumlahBaru()]) : null,
                 ])),
             ];
         });
@@ -282,10 +282,10 @@ class ImporResepService extends ImporExcel
     public function ringkasan(array $data): array
     {
         return [
-            $data['menu'] !== '' ? $data['menu'] : '(tanpa nama menu)',
+            $data['menu'] !== '' ? $data['menu'] : __('(tanpa nama menu)'),
             $data['bahan'] !== ''
-                ? $data['bahan'].' · '.($data['takaran'] !== null ? Angka::tampil($data['takaran']).' '.$data['satuan'] : '?').' per porsi'
-                : 'Tanpa resep',
+                ? __(':bahan, :takaran per porsi', ['bahan' => $data['bahan'], 'takaran' => $data['takaran'] !== null ? Angka::tampil($data['takaran']).' '.$data['satuan'] : '?'])
+                : __('Tanpa resep'),
         ];
     }
 

@@ -39,11 +39,11 @@ class CekWajarService
     public function periksa(string $jenis, int $id, int $lokasiId, string $namaLokasi): array
     {
         if (! AturanWajar::bolehMassal($jenis)) {
-            return ['wajar' => false, 'massal' => false, 'alasan' => 'Cek satu per satu'];
+            return ['wajar' => false, 'massal' => false, 'alasan' => __('Cek satu per satu')];
         }
 
         if (isset($this->lokasiBerperingatan()[$lokasiId])) {
-            return $this->tidak('Ada peringatan di '.$namaLokasi);
+            return $this->tidak(__('Ada peringatan di :lokasi', ['lokasi' => $namaLokasi]));
         }
 
         $alasan = match ($jenis) {
@@ -78,14 +78,14 @@ class CekWajarService
         $permintaan = Permintaan::query()->with(['cabang', 'detail' => fn ($q) => $q->where('status', PermintaanDetail::STATUS_MENUNGGU), 'detail.bahanBaku'])->find($id);
 
         if (! $permintaan || $permintaan->detail->isEmpty()) {
-            return 'Sudah diputuskan';
+            return __('Sudah diputuskan');
         }
 
         $lokasi = $permintaan->cabang;
         $pusat = Cabang::pusatAktifSelain(null);
 
         if (! $pusat) {
-            return 'Gudang Pusat belum ada';
+            return __('Gudang Pusat belum ada');
         }
 
         $bahanIds = $permintaan->detail->pluck('bahan_baku_id')->all();
@@ -96,7 +96,7 @@ class CekWajarService
             $diminta = (float) $d->qty_diminta;
 
             if ($this->stok->saldo($pusat->id, $bahan->id) < $diminta) {
-                return 'Stok pusat kurang: '.$bahan->nama;
+                return __('Stok pusat kurang: :bahan', ['bahan' => $bahan->nama]);
             }
 
             $min = (float) ($minimum[$bahan->id] ?? $d->minimum_saat_itu ?? 0);
@@ -105,7 +105,7 @@ class CekWajarService
             $batasBeli = ceil(round($bahan->keSatuanBeli($kebutuhan) * (1 + (float) $bahan->toleransi_persen / 100), 3));
 
             if ($bahan->keSatuanBeli($diminta) > $batasBeli + 0.0005) {
-                return $bahan->nama.' melebihi kebutuhan';
+                return __(':bahan melebihi kebutuhan', ['bahan' => $bahan->nama]);
             }
         }
 
@@ -118,7 +118,7 @@ class CekWajarService
         $dokumen = BarangMasuk::query()->with('detail.bahanBaku')->find($id);
 
         if (! $dokumen || $dokumen->detail->isEmpty()) {
-            return 'Sudah diputuskan';
+            return __('Sudah diputuskan');
         }
 
         foreach ($dokumen->detail as $d) {
@@ -133,11 +133,11 @@ class CekWajarService
                 ->pluck('barang_masuk_detail.qty');
 
             if ($biasa->isEmpty()) {
-                return $bahan->nama.' baru pertama masuk';
+                return __(':bahan baru pertama masuk', ['bahan' => $bahan->nama]);
             }
 
             if ((float) $d->qty > (float) $biasa->max() * (1 + (float) $bahan->toleransi_persen / 100) + 0.0005) {
-                return $bahan->nama.' lebih banyak dari biasa';
+                return __(':bahan lebih banyak dari biasa', ['bahan' => $bahan->nama]);
             }
         }
 

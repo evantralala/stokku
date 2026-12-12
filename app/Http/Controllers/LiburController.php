@@ -67,7 +67,7 @@ class LiburController extends Controller
             return back()->withInput()->with('galat', $e->getMessage());
         }
 
-        return back()->with('sukses', $lokasi->nama.' libur '.$libur->tanggal->translatedFormat('l, j M Y').'.');
+        return back()->with('sukses', __(':lokasi libur :tanggal.', ['lokasi' => $lokasi->nama, 'tanggal' => $libur->tanggal->translatedFormat('l, j M Y')]));
     }
 
     public function destroy(Request $request, PenjualanLibur $libur): RedirectResponse
@@ -82,7 +82,7 @@ class LiburController extends Controller
             return back()->with('galat', $e->getMessage());
         }
 
-        return back()->with('sukses', 'Libur '.$libur->tanggal->translatedFormat('l, j M Y').' dibatalkan.');
+        return back()->with('sukses', __('Libur :tanggal dibatalkan.', ['tanggal' => $libur->tanggal->translatedFormat('l, j M Y')]));
     }
 
     /** Awalan nama route peran ini: cabang.libur, pusat.libur, atau admin-utama.libur. */
@@ -95,7 +95,7 @@ class LiburController extends Controller
     {
         $lokasi = $request->user()->cabang;
 
-        abort_unless($lokasi && ! $lokasi->isPusat() && $lokasi->aktif, 403, 'Akun Anda belum terhubung ke cabang yang aktif. Hubungi Admin Utama.');
+        abort_unless($lokasi && ! $lokasi->isPusat() && $lokasi->aktif, 403, __('Akun Anda belum terhubung ke cabang yang aktif. Hubungi Admin Utama.'));
 
         return $lokasi;
     }

@@ -11,7 +11,7 @@
                     <span class="nama-barang">{{ $b->nama }}</span>
                     <span class="satuan">
                         @if ($r['minimum'] > 0)
-                            Min. {{ \App\Support\Angka::tampil($b->keSatuanBeli($r['minimum'])) }} {{ $b->satuanBeli->nama }}
+                            {{ __('Min. :jumlah', ['jumlah' => \App\Support\Angka::tampil($b->keSatuanBeli($r['minimum'])).' '.$b->satuanBeli->nama]) }}
                         @endif
                     </span>
                 </span>
@@ -22,7 +22,7 @@
             </a>
         </li>
     @empty
-        <li><x-kosong gambar="selesai" kecil>Semua stok aman.</x-kosong></li>
+        <li><x-kosong gambar="selesai" kecil>{{ __('Semua stok aman.') }}</x-kosong></li>
     @endforelse
 </ul>
-<div class="panel-kaki"><a class="link" href="{{ $ruteStok }}">Lihat semua stok</a></div>
+<div class="panel-kaki"><a class="link" href="{{ $ruteStok }}">{{ __('Lihat semua stok') }}</a></div>

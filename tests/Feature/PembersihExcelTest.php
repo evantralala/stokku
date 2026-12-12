@@ -134,7 +134,7 @@ class PembersihExcelTest extends TestCase
         $baris = $pratinjau->viewData('baris')->keyBy('baris');
 
         $this->assertSame('siap', $baris[2]['status']);
-        $this->assertContains('beras jepang → Beras Jepang', $baris[2]['betul']);
+        $this->assertContains('beras jepang jadi Beras Jepang', $baris[2]['betul']);
         $this->assertSame('cek', $baris[3]['status']);
         $this->assertSame('siap', $baris[4]['status']);
         $this->assertContains('2½ dibaca 2,5', $baris[4]['betul']);
@@ -178,7 +178,7 @@ class PembersihExcelTest extends TestCase
         $this->assertSame('cek', $baris[2]['status']);
         $this->assertTrue($pratinjau->viewData('tebakan')[0]['ada']);
         $this->assertSame('siap', $baris[3]['status']);
-        $this->assertContains('SAUS TIRAM → Saus Tiram', $baris[3]['betul']);
+        $this->assertContains('SAUS TIRAM jadi Saus Tiram', $baris[3]['betul']);
         $pratinjau->assertSee('yang sudah ada. Maksudnya itu?');
 
         $kunci = $pratinjau->viewData('tebakan')[0]['kunci'];

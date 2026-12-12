@@ -96,13 +96,13 @@ class PenggunaRequest extends DataMasterRequest
         }
 
         if ($pengguna->is($this->user())) {
-            $gagal('Anda tidak bisa mengubah peran akun sendiri.');
+            $gagal(__('Anda tidak bisa mengubah peran akun sendiri.'));
 
             return;
         }
 
         if ($pengguna->isAdminUtama() && $pengguna->aktif && ! User::adaAdminUtamaAktifLain($pengguna->id)) {
-            $gagal('Harus tetap ada minimal satu Admin Utama aktif. Tambahkan Admin Utama lain terlebih dahulu.');
+            $gagal(__('Harus tetap ada minimal satu Admin Utama aktif. Tambahkan Admin Utama lain terlebih dahulu.'));
         }
     }
 
@@ -111,36 +111,36 @@ class PenggunaRequest extends DataMasterRequest
         $pengguna = $this->dataYangDiubah();
 
         if (is_string($nilai) && ! array_key_exists($nilai, self::pilihanPeran($this->user())) && ! ($pengguna && $pengguna->role === $nilai)) {
-            $gagal('Hanya Admin Utama yang bisa memberikan peran Admin Utama.');
+            $gagal(__('Hanya Admin Utama yang bisa memberikan peran Admin Utama.'));
         }
     }
 
     private function gudangPusatTersedia(string $atribut, mixed $nilai, Closure $gagal): void
     {
         if ($nilai === User::ROLE_ADMIN_PUSAT && $this->input('cabang_id') === null) {
-            $gagal('Belum ada Gudang Pusat aktif. Tambahkan Gudang Pusat di menu Lokasi terlebih dahulu.');
+            $gagal(__('Belum ada Gudang Pusat aktif. Tambahkan Gudang Pusat di menu Lokasi terlebih dahulu.'));
         }
     }
 
     public function messages(): array
     {
         return [
-            'username.unique'    => 'Username ini sudah dipakai pengguna lain.',
-            'username.regex'     => 'Username 3–30 karakter: huruf, angka, titik, atau garis bawah, tanpa spasi.',
-            'cabang_id.required' => 'Pilih cabang tempat admin ini bertugas.',
-            'cabang_id.exists'   => 'Cabang tidak ditemukan atau sudah tidak aktif. Pilih cabang lain.',
-            'password.confirmed' => 'Ulangi password belum sama. Ketik ulang dengan teliti.',
+            'username.unique'    => __('Username ini sudah dipakai pengguna lain.'),
+            'username.regex'     => __('Username 3–30 karakter: huruf, angka, titik, atau garis bawah, tanpa spasi.'),
+            'cabang_id.required' => __('Pilih cabang tempat admin ini bertugas.'),
+            'cabang_id.exists'   => __('Cabang tidak ditemukan atau sudah tidak aktif. Pilih cabang lain.'),
+            'password.confirmed' => __('Ulangi password belum sama. Ketik ulang dengan teliti.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'nama'      => 'nama',
-            'username'  => 'username',
-            'role'      => 'peran',
-            'cabang_id' => 'cabang',
-            'password'  => 'password',
+            'nama'      => __('nama'),
+            'username'  => __('username'),
+            'role'      => __('peran'),
+            'cabang_id' => __('cabang'),
+            'password'  => __('password'),
         ];
     }
 }

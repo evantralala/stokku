@@ -175,7 +175,7 @@ final class LembarExcel
         try {
             $buku = self::muat($file);
         } catch (Throwable) {
-            throw new DomainException('File tidak bisa dibaca. Pakai Excel (.xlsx) atau CSV dari templat.');
+            throw new DomainException(__('File tidak bisa dibaca. Pakai Excel (.xlsx) atau CSV dari templat.'));
         }
 
         $kenal = self::petaJudul($kolom, $sinonim);
@@ -216,7 +216,7 @@ final class LembarExcel
         if ($temuan === null) {
             $wajib = array_map(fn ($w) => GayaExcel::judulKolom(((array) $w)[0]), $kolomWajib);
 
-            throw new DomainException('Baris judul kolom tidak ditemukan. Pastikan ada kolom '.implode(', ', $wajib).'.');
+            throw new DomainException(__('Baris judul kolom tidak ditemukan. Pastikan ada kolom :kolom.', ['kolom' => implode(', ', $wajib)]));
         }
 
         [$lembar, $semua, $barisKepala, $posisi] = $temuan;
@@ -248,12 +248,12 @@ final class LembarExcel
 
         if ($hasil === []) {
             throw new DomainException($contohDilewati
-                ? 'File hanya berisi baris contoh. Isi data Anda di bawah judul kolom, lalu unggah lagi.'
-                : 'File tidak berisi data.');
+                ? __('File hanya berisi baris contoh. Isi data Anda di bawah judul kolom, lalu unggah lagi.')
+                : __('File tidak berisi data.'));
         }
 
         if (count($hasil) > $maksBaris) {
-            throw new DomainException('File berisi lebih dari '.$maksBaris.' baris. Pecah jadi beberapa file.');
+            throw new DomainException(__('File berisi lebih dari :n baris. Pecah jadi beberapa file.', ['n' => $maksBaris]));
         }
 
         return $hasil;
@@ -366,7 +366,7 @@ final class LembarExcel
         try {
             $buku = self::muat($file);
         } catch (Throwable) {
-            throw new DomainException('File tidak bisa dibaca. Pakai Excel (.xlsx) atau CSV dari templat.');
+            throw new DomainException(__('File tidak bisa dibaca. Pakai Excel (.xlsx) atau CSV dari templat.'));
         }
 
         return collect($buku->getAllSheets())
@@ -602,9 +602,10 @@ final class LembarExcel
             }
 
             if (count($calon) > 1) {
-                throw new DomainException('Ada beberapa kolom '.($cara[$k] === 'tanggal' ? 'tanggal' : 'angka').' ('
-                    .implode(', ', array_map($judulKolom, $calon)).'), jadi kolom '.GayaExcel::judulKolom($k)
-                    .' tidak bisa ditebak. Ganti judul kolomnya menjadi "'.GayaExcel::judulKolom($k).'".');
+                throw new DomainException(__($cara[$k] === 'tanggal'
+                    ? 'Ada beberapa kolom tanggal (:calon), jadi kolom :kolom tidak bisa ditebak. Ganti judul kolomnya menjadi ":kolom".'
+                    : 'Ada beberapa kolom angka (:calon), jadi kolom :kolom tidak bisa ditebak. Ganti judul kolomnya menjadi ":kolom".',
+                    ['calon' => implode(', ', array_map($judulKolom, $calon)), 'kolom' => GayaExcel::judulKolom($k)]));
             }
 
             $posisi[$k] = $calon[0];

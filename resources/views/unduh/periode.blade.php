@@ -5,9 +5,9 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ $kembali }}">Kembali</a>
+    <a class="link" href="{{ $kembali }}">{{ __('Kembali') }}</a>
 @endsection
-@section('judul', 'Unduh Excel')
+@section('judul', __('Unduh Excel'))
 @section('sub', $judul)
 
 @section('content')
@@ -16,25 +16,25 @@
             <input type="hidden" name="{{ $kunci }}" value="{{ $nilai }}">
         @endforeach
 
-        <p class="intip-catatan satuan unduh-ket">Tekan periode cepat untuk langsung mengunduh, atau isi tanggal lalu tekan Unduh Excel.</p>
+        <p class="intip-catatan satuan unduh-ket">{{ __('Tekan periode cepat untuk langsung mengunduh, atau isi tanggal lalu tekan Unduh Excel.') }}</p>
 
-        <nav class="chip-saring chip-geser unduh-cepat" aria-label="Periode cepat">
+        <nav class="chip-saring chip-geser unduh-cepat" aria-label="{{ __('Periode cepat') }}">
             @foreach (\App\Support\Periode::pilihanCepat() as $label => [$dari, $sampai])
-                <a class="chip" href="{{ route($rute, $parameter + ['dari' => $dari, 'sampai' => $sampai]) }}" download>{{ $label }}</a>
+                <a class="chip" href="{{ route($rute, $parameter + ['dari' => $dari, 'sampai' => $sampai]) }}" download>{{ __($label) }}</a>
             @endforeach
         </nav>
 
         <div class="form-grid">
-            <x-form.teks name="dari" label="Dari" type="date" :value="$periode->dariTanggal()" :max="now()->toDateString()" />
-            <x-form.teks name="sampai" label="Sampai" type="date" :value="$periode->sampaiTanggal()" :max="now()->toDateString()" />
+            <x-form.teks name="dari" :label="__('Dari')" type="date" :value="$periode->dariTanggal()" :max="now()->toDateString()" />
+            <x-form.teks name="sampai" :label="__('Sampai')" type="date" :value="$periode->sampaiTanggal()" :max="now()->toDateString()" />
         </div>
 
         <div class="simpan-bar lekat">
             <div class="simpan-aksi">
-                <a class="btn" href="{{ $kembali }}" data-popup-batal>Batal</a>
+                <a class="btn" href="{{ $kembali }}" data-popup-batal>{{ __('Batal') }}</a>
                 <button type="submit" class="btn btn-merah">
                     <x-ikon nama="masuk" />
-                    Unduh Excel
+                    {{ __('Unduh Excel') }}
                 </button>
             </div>
         </div>

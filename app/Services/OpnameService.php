@@ -8,6 +8,7 @@ use App\Models\Opname;
 use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ class OpnameService
     public function hambatanMulai(Cabang $lokasi): ?string
     {
         if ($lokasi->opname_aktif) {
-            return 'Opname di lokasi ini masih berjalan. Lanjutkan opname tersebut.';
+            return __('Opname di lokasi ini masih berjalan. Lanjutkan opname tersebut.');
         }
 
         $dokumenMenunggu = StokMutasi::query()
@@ -41,8 +42,7 @@ class OpnameService
             ->count('dokumen_id');
 
         return $dokumenMenunggu > 0
-            ? "Masih ada {$dokumenMenunggu} dokumen di lokasi ini yang menunggu persetujuan Admin Utama. "
-                .'Selesaikan dulu supaya hasil opname tidak terhitung dua kali.'
+            ? __('Masih ada :n dokumen di lokasi ini yang menunggu persetujuan Admin Utama. Selesaikan dulu supaya hasil opname tidak terhitung dua kali.', ['n' => $dokumenMenunggu])
             : null;
     }
 
@@ -109,7 +109,7 @@ class OpnameService
                 if (! $detail->has($bahanId)) {
                     $nama = BahanBaku::query()->whereKey($bahanId)->value('nama') ?? 'Bahan';
 
-                    throw new DomainException("{$nama} tidak ikut dihitung di opname ini karena sedang nonaktif dan stoknya kosong.");
+                    throw new DomainException(__(':nama tidak ikut dihitung di opname ini karena sedang nonaktif dan stoknya kosong.', ['nama' => $nama]));
                 }
             }
 
@@ -136,7 +136,7 @@ class OpnameService
             $opname = Opname::whereKey($opname->id)->lockForUpdate()->firstOrFail();
 
             if (! $opname->sedangDihitung()) {
-                throw new DomainException('Opname ini sudah dikirim ke Admin Utama, jadi hasil hitung tidak bisa diubah.');
+                throw new DomainException(__('Opname ini sudah dikirim ke Admin Utama, jadi hasil hitung tidak bisa diubah.'));
             }
 
             $detail = $opname->detail()->with('bahanBaku:id,isi_per_satuan_beli')->get();
@@ -158,14 +158,18 @@ class OpnameService
 
             if ($kirim) {
                 if ($belum > 0) {
-                    throw new DomainException("Masih ada {$belum} bahan yang belum dihitung. Isi 0 untuk bahan yang habis.");
+                    throw new DomainException(__('Masih ada :belum bahan yang belum dihitung. Isi 0 untuk bahan yang habis.', ['belum' => $belum]));
                 }
 
                 $opname->update(['status' => Opname::STATUS_DIKIRIM]);
 
                 $this->notifikasi->keAdminUtama(
-                    'Hasil stock opname '.$opname->cabang->nama,
-                    $opname->detail()->count().' bahan dihitung · '.$opname->nomor.' · stok lokasi dikunci sampai diputuskan',
+                    Kalimat::buat('Hasil stock opname :lokasi', ['lokasi' => $opname->cabang->nama]),
+                    Kalimat::gabung([
+                        Kalimat::buat(':n bahan dihitung', ['n' => $opname->detail()->count()]),
+                        $opname->nomor,
+                        Kalimat::buat('stok lokasi dikunci sampai diputuskan'),
+                    ]),
                     route('admin-utama.persetujuan.opname', $opname, false)
                 );
             }
@@ -180,7 +184,7 @@ class OpnameService
             $opname = Opname::whereKey($opname->id)->lockForUpdate()->firstOrFail();
 
             if (! $opname->sedangDihitung()) {
-                throw new DomainException('Opname yang sudah dikirim ke Admin Utama tidak bisa dibatalkan.');
+                throw new DomainException(__('Opname yang sudah dikirim ke Admin Utama tidak bisa dibatalkan.'));
             }
 
             $opname->update(['status' => Opname::STATUS_BATAL]);

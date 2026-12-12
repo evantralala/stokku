@@ -13,6 +13,7 @@ use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\HariOperasional;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -39,8 +40,8 @@ class PenjualanService
     public static function labelHari(Carbon $tanggal): string
     {
         return match (true) {
-            $tanggal->isToday()     => 'Hari Ini',
-            $tanggal->isYesterday() => 'Kemarin',
+            $tanggal->isToday()     => __('Hari Ini'),
+            $tanggal->isYesterday() => __('Kemarin'),
             default                 => $tanggal->translatedFormat('D, j M'),
         };
     }
@@ -94,7 +95,7 @@ class PenjualanService
             $lokasi = Cabang::whereKey($lokasi->id)->lockForUpdate()->firstOrFail();
 
             if ($this->cari($lokasi, $tanggal)) {
-                throw new DomainException('Penjualan tanggal ini sudah dicatat. Buka dan ubah catatan tersebut.');
+                throw new DomainException(__('Penjualan tanggal ini sudah dicatat. Buka dan ubah catatan tersebut.'));
             }
 
             return $this->buat($lokasi, $tanggal, $porsi, $pencatat);
@@ -116,12 +117,12 @@ class PenjualanService
 
             if (! $hakPenuh && ! $penjualan->bisaDiubah()) {
                 throw new DomainException($penjualan->dicatatCabang()
-                    ? 'Penjualan ini sudah melewati batas waktu perubahan.'
-                    : 'Penjualan ini diimpor Admin Utama, jadi tidak bisa diubah dari cabang.');
+                    ? __('Penjualan ini sudah melewati batas waktu perubahan.')
+                    : __('Penjualan ini diimpor Admin Utama, jadi tidak bisa diubah dari cabang.'));
             }
 
             if (app(PeriodeBukuService::class)->penjualanTertutup($penjualan->cabang_id, $penjualan->tanggal->toDateString())) {
-                throw new DomainException(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP);
+                throw new DomainException(__(PeriodeBukuService::PESAN_PENJUALAN_TERTUTUP));
             }
 
             $lama = $penjualan->detail()->with('menu:id,nama')->get()->mapWithKeys(fn ($d) => [$d->menu->nama => (int) $d->porsi]);
@@ -139,8 +140,11 @@ class PenjualanService
                     $pencatat,
                     LogPerubahan::KATEGORI_SISTEM,
                     'penjualan.ubah',
-                    'Penjualan '.$penjualan->cabang->nama.' '.$penjualan->tanggal->translatedFormat('j M Y').' diubah: '
-                        .$berubah->map(fn (array $ubah, string $menu) => "{$menu} {$ubah[0]} → {$ubah[1]}")->implode(', ').' porsi.',
+                    Kalimat::buat('Penjualan :lokasi :tanggal diubah: :rincian porsi.', [
+                        'lokasi'  => $penjualan->cabang->nama,
+                        'tanggal' => Kalimat::tanggal($penjualan->tanggal, 'j M Y'),
+                        'rincian' => Kalimat::gabung($berubah->map(fn (array $ubah, string $menu) => Kalimat::buat(':menu :lama jadi :baru', ['menu' => $menu, 'lama' => $ubah[0], 'baru' => $ubah[1]]))->values()->all()),
+                    ]),
                     $berubah->map(fn (array $ubah, string $menu) => ['label' => $menu, 'lama' => $ubah[0].' porsi', 'baru' => $ubah[1].' porsi'])->values()->all(),
                     $penjualan,
                 );
@@ -162,17 +166,20 @@ class PenjualanService
     private function beriTahuPerubahan(PenjualanHarian $penjualan, User $pencatat, \Illuminate\Support\Collection $berubah, bool $hakPenuh): void
     {
         $penjualan->loadMissing('cabang:id,nama');
-        $rincian = $berubah->map(fn (array $ubah, string $menu) => "{$menu} {$ubah[0]} → {$ubah[1]}")->take(3)->implode(', ')
-            .($berubah->count() > 3 ? ', …' : '').' · '.$pencatat->nama;
-        $tanggal = $penjualan->tanggal->translatedFormat('j M Y');
+        $rincian = Kalimat::gabung([
+            ...$berubah->take(3)->map(fn (array $ubah, string $menu) => Kalimat::buat(':menu :lama jadi :baru', ['menu' => $menu, 'lama' => $ubah[0], 'baru' => $ubah[1]]))->values()->all(),
+            $berubah->count() > 3 ? '…' : null,
+            $pencatat->nama,
+        ]);
+        $tanggal = Kalimat::tanggal($penjualan->tanggal, 'j M Y');
 
         if ($hakPenuh) {
-            $this->notifikasi->keLokasi($penjualan->cabang_id, "Penjualan {$tanggal} diubah {$pencatat->label_role}", $rincian,
+            $this->notifikasi->keLokasi($penjualan->cabang_id, Kalimat::buat('Penjualan :tanggal diubah :peran', ['tanggal' => $tanggal, 'peran' => Kalimat::buat(User::LABEL_ROLE[$pencatat->role] ?? $pencatat->role)]), $rincian,
                 route('cabang.penjualan.lihat', $penjualan, false));
         }
 
         if (! $pencatat->isAdminUtama()) {
-            $this->notifikasi->keAdminUtama("Penjualan {$penjualan->cabang->nama} {$tanggal} diubah", $rincian,
+            $this->notifikasi->keAdminUtama(Kalimat::buat('Penjualan :lokasi :tanggal diubah', ['lokasi' => $penjualan->cabang->nama, 'tanggal' => $tanggal]), $rincian,
                 route('admin-utama.penjualan.lihat', $penjualan, false));
         }
     }
@@ -193,7 +200,7 @@ class PenjualanService
             $ada = $this->cari($lokasi, $tanggal, kunci: true);
 
             if ($ada && $ada->dicatatCabang()) {
-                throw new DomainException("Penjualan {$lokasi->nama} tanggal ini sudah dicatat cabang, jadi tidak diganti.");
+                throw new DomainException(__('Penjualan :lokasi tanggal ini sudah dicatat cabang, jadi tidak diganti.', ['lokasi' => $lokasi->nama]));
             }
 
             if ($ada) {
@@ -292,7 +299,7 @@ class PenjualanService
         $porsi = collect($porsi)->map(fn ($p) => (int) $p)->filter(fn (int $p) => $p > 0);
 
         if ($porsi->isEmpty()) {
-            throw new DomainException('Isi jumlah porsi untuk minimal satu menu.');
+            throw new DomainException(__('Isi jumlah porsi untuk minimal satu menu.'));
         }
 
         $menu = Menu::query()->aktif()->whereKey($porsi->keys()->all())->get();
@@ -368,8 +375,8 @@ class PenjualanService
         $lokasi = $dokumen->cabang;
 
         $this->notifikasi->keAdminUtama(
-            'Stok minus di '.$lokasi->nama,
-            $minus->count().' bahan: '.$minus->implode(', ').'. Pemakaian dapur melebihi stok tercatat.',
+            Kalimat::buat('Stok minus di :lokasi', ['lokasi' => $lokasi->nama]),
+            Kalimat::buat(':n bahan: :daftar. Pemakaian dapur melebihi stok tercatat.', ['n' => $minus->count(), 'daftar' => $minus->implode(', ')]),
             route('admin-utama.stok', ['lokasi' => $lokasi->id, 'status' => PantauanStokService::STATUS_MINUS], false)
         );
     }

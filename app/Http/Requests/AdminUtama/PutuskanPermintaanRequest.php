@@ -52,14 +52,14 @@ class PutuskanPermintaanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'keputusan.required'          => 'Belum ada barang yang bisa diputuskan.',
-            'keputusan.*.aksi.required'   => 'Pilih keputusan untuk barang ini.',
-            'keputusan.*.aksi.in'         => 'Pilih Setujui, Tolak, atau Nanti.',
-            'keputusan.*.qty.required'    => 'Isi jumlah yang disetujui.',
-            'keputusan.*.qty.numeric'     => 'Jumlah harus berupa angka, mis. 2 atau 2,5.',
-            'keputusan.*.qty.gt'          => 'Jumlah harus lebih dari 0. Pilih Tolak bila tidak disetujui.',
-            'keputusan.*.qty.max'         => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'keputusan.*.catatan.max'     => 'Catatan maksimal :max karakter.',
+            'keputusan.required'          => __('Belum ada barang yang bisa diputuskan.'),
+            'keputusan.*.aksi.required'   => __('Pilih keputusan untuk barang ini.'),
+            'keputusan.*.aksi.in'         => __('Pilih Setujui, Tolak, atau Nanti.'),
+            'keputusan.*.qty.required'    => __('Isi jumlah yang disetujui.'),
+            'keputusan.*.qty.numeric'     => __('Jumlah harus berupa angka, mis. 2 atau 2,5.'),
+            'keputusan.*.qty.gt'          => __('Jumlah harus lebih dari 0. Pilih Tolak bila tidak disetujui.'),
+            'keputusan.*.qty.max'         => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'keputusan.*.catatan.max'     => __('Catatan maksimal :max karakter.'),
         ];
     }
 }

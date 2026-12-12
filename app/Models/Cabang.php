@@ -93,7 +93,7 @@ class Cabang extends Model
     /** $lokasi->label_jenis -> "Gudang Pusat" */
     protected function labelJenis(): Attribute
     {
-        return Attribute::get(fn () => self::LABEL_JENIS[$this->jenis] ?? $this->jenis);
+        return Attribute::get(fn () => __(self::LABEL_JENIS[$this->jenis] ?? $this->jenis));
     }
 
     public function kolomUnik(): array

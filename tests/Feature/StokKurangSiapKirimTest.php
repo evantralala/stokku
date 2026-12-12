@@ -59,8 +59,8 @@ class StokKurangSiapKirimTest extends TestCase
             ->assertOk()
             ->assertSee('id="stok-kurang-'.$permintaan->id.'"', false)
             ->assertSeeInOrder(['Stok kurang', '2', 'barang',
-                'Bubuk Cabai', 'Kurang 1 kg', 'Perlu 1 kg · Stok 0 kg',
-                'Garam', 'Kurang 1,5 kg', 'Perlu 2 kg · Stok 0,5 kg'])
+                'Bubuk Cabai', 'Kurang 1 kg', 'Perlu 1 kg, stok 0 kg',
+                'Garam', 'Kurang 1,5 kg', 'Perlu 2 kg, stok 0,5 kg'])
             ->assertDontSee('<span class="stok-kurang-nama">Nori</span>', false);
     }
 }

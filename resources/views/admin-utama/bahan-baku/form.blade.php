@@ -2,9 +2,9 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route($rute) }}">Bahan baku</a>
+    <a class="link" href="{{ route($rute) }}">{{ __('Bahan baku') }}</a>
 @endsection
-@section('judul', $item ? 'Ubah Bahan Baku' : 'Tambah Bahan Baku')
+@section('judul', $item ? __('Ubah Bahan Baku') : __('Tambah Bahan Baku'))
 @section('sub', $item?->nama ?? '')
 
 @section('content')
@@ -13,11 +13,13 @@
             <div class="kilat kilat-info" role="status">
                 <x-ikon nama="peringatan" />
                 <p>
-                    Isi dulu
-                    @unless ($pilihanKategori) <a class="link" href="{{ route('admin-utama.kategori.tambah') }}" data-popup>kategori bahan</a> @endunless
-                    @unless ($pilihanKategori || $pilihanSatuan) dan @endunless
-                    @unless ($pilihanSatuan) <a class="link" href="{{ route('admin-utama.satuan.tambah') }}" data-popup>satuan</a> @endunless
-                    sebelum menambah bahan baku.
+                    @if (! $pilihanKategori && ! $pilihanSatuan)
+                        {!! __('Isi dulu :kategori dan :satuan sebelum menambah bahan baku.', ['kategori' => '<a class="link" href="'.e(route('admin-utama.kategori.tambah')).'" data-popup>'.e(__('kategori bahan')).'</a>', 'satuan' => '<a class="link" href="'.e(route('admin-utama.satuan.tambah')).'" data-popup>'.e(__('satuan')).'</a>']) !!}
+                    @elseif (! $pilihanKategori)
+                        {!! __('Isi dulu :kategori sebelum menambah bahan baku.', ['kategori' => '<a class="link" href="'.e(route('admin-utama.kategori.tambah')).'" data-popup>'.e(__('kategori bahan')).'</a>']) !!}
+                    @else
+                        {!! __('Isi dulu :satuan sebelum menambah bahan baku.', ['satuan' => '<a class="link" href="'.e(route('admin-utama.satuan.tambah')).'" data-popup>'.e(__('satuan')).'</a>']) !!}
+                    @endif
                 </p>
             </div>
         @endif
@@ -30,34 +32,34 @@
             @endif
 
             <div class="form-grid">
-                <x-form.teks name="nama" label="Nama Bahan" :value="$item?->nama" wajib lebar
-                             :maxlength="$maks['nama']" autocomplete="off" placeholder="Contoh: Daun bawang" />
+                <x-form.teks name="nama" :label="__('Nama Bahan')" :value="$item?->nama" wajib lebar
+                             :maxlength="$maks['nama']" autocomplete="off" :placeholder="__('Contoh: Daun bawang')" />
 
-                <x-form.teks name="nama_lain" label="Nama Lain" :value="$item?->nama_lain" lebar maxlength="500" autocomplete="off"
-                             placeholder="Opsional, pisahkan dengan koma. Contoh: telor, egg" />
+                <x-form.teks name="nama_lain" :label="__('Nama Lain')" :value="$item?->nama_lain" lebar maxlength="500" autocomplete="off"
+                             :placeholder="__('Opsional, pisahkan dengan koma. Contoh: telor, egg')" />
 
                 <x-form.foto :src="$item?->urlFoto()" :nama="$item?->nama ?? ''" />
 
-                <x-form.pilihan name="kategori_id" label="Kategori" :pilihan="$pilihanKategori"
-                                :value="$item?->kategori_id" kosong="Pilih Kategori" wajib />
+                <x-form.pilihan name="kategori_id" :label="__('Kategori')" :pilihan="$pilihanKategori"
+                                :value="$item?->kategori_id" :kosong="__('Pilih Kategori')" wajib />
 
-                <x-form.pilihan name="satuan_id" label="Satuan" :pilihan="$pilihanSatuan"
-                                :value="$item?->satuan_beli_id" kosong="Pilih Satuan" wajib
-                                :bantu="$satuanTerkunci ? 'Sudah punya stok, hanya bisa diganti ke satuan sejenis (mis. kg ke gram).' : 'Untuk kg dan liter, resep ditulis dalam gram dan ml.'" />
+                <x-form.pilihan name="satuan_id" :label="__('Satuan')" :pilihan="$pilihanSatuan"
+                                :value="$item?->satuan_beli_id" :kosong="__('Pilih Satuan')" wajib
+                                :bantu="$satuanTerkunci ? __('Sudah punya stok, hanya bisa diganti ke satuan sejenis (mis. kg ke gram).') : __('Untuk kg dan liter, resep ditulis dalam gram dan ml.')" />
 
-                <x-isian-jumlah name="toleransi_persen" label="Toleransi Selisih" desimal satuan="%" maxlength="6" wajib
+                <x-isian-jumlah name="toleransi_persen" :label="__('Toleransi Selisih')" desimal satuan="%" maxlength="6" wajib
                                 :value="\App\Support\Angka::isian($item?->toleransi_persen ?? $toleransiBawaan, 2)"
-                                bantu="Selisih di bawah ini dianggap wajar." />
+                                :bantu="__('Selisih di bawah ini dianggap wajar.')" />
             </div>
 
             <x-form.simpan :batal="route($rute)"
-                           :label="$item ? 'Simpan Perubahan' : 'Simpan Bahan'"
+                           :label="$item ? __('Simpan Perubahan') : __('Simpan Bahan')"
                            :tambah-lagi="! $item" />
         </form>
 
         @if ($item)
-            <x-master.kelola :rute="$rute" :item="$item" label="bahan baku" :bisa-dihapus="$bisaDihapus"
-                             dampak="tidak muncul di pilihan bahan pada transaksi baru" />
+            <x-master.kelola :rute="$rute" :item="$item" :label="__('bahan baku')" :bisa-dihapus="$bisaDihapus"
+                             :dampak="__('tidak muncul di pilihan bahan pada transaksi baru')" />
         @endif
     </div>
 @endsection

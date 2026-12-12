@@ -62,7 +62,7 @@ class BarangMasukController extends PusatController
 
         return redirect()
             ->route('pusat.barang-masuk.lihat', $dokumen)
-            ->with('sukses', "Barang masuk {$dokumen->nomor} tersimpan. Stok bertambah setelah disetujui Admin Utama.");
+            ->with('sukses', __('Barang masuk :nomor tersimpan. Stok bertambah setelah disetujui Admin Utama.', ['nomor' => $dokumen->nomor]));
     }
 
     /** PDF bukti barang masuk. */
@@ -93,7 +93,7 @@ class BarangMasukController extends PusatController
 
         if (! $barangMasuk->bisaDiubah()) {
             return redirect()->route('pusat.barang-masuk.lihat', $barangMasuk)
-                ->with('galat', 'Barang masuk ini sudah diputuskan Admin Utama, jadi tidak bisa diubah.');
+                ->with('galat', __('Barang masuk ini sudah diputuskan Admin Utama, jadi tidak bisa diubah.'));
         }
 
         $baris = $barangMasuk->detail()
@@ -121,7 +121,7 @@ class BarangMasukController extends PusatController
 
         return redirect()
             ->route('pusat.barang-masuk.lihat', $barangMasuk)
-            ->with('sukses', "Perubahan {$barangMasuk->nomor} tersimpan. Stok bertambah setelah disetujui Admin Utama.");
+            ->with('sukses', __('Perubahan :nomor tersimpan. Stok bertambah setelah disetujui Admin Utama.', ['nomor' => $barangMasuk->nomor]));
     }
 
     public function batalkan(Request $request, BarangMasuk $barangMasuk): RedirectResponse
@@ -136,7 +136,7 @@ class BarangMasukController extends PusatController
 
         return redirect()
             ->route('pusat.barang-masuk')
-            ->with('sukses', "Barang masuk {$barangMasuk->nomor} dibatalkan. Stok tidak berubah.");
+            ->with('sukses', __('Barang masuk :nomor dibatalkan. Stok tidak berubah.', ['nomor' => $barangMasuk->nomor]));
     }
 
     private function form(?BarangMasuk $dokumen, array $baris): View

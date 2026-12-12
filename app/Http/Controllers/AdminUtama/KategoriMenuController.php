@@ -74,7 +74,7 @@ class KategoriMenuController extends DataMasterController
     {
         $jumlah = $item->menu()->tampil()->count();
 
-        return $jumlah > 0 ? "Masih ada {$jumlah} menu di kategori {$item->nama}. Pindahkan atau hapus menunya dulu." : null;
+        return $jumlah > 0 ? __('Masih ada :n menu di kategori :nama. Pindahkan atau hapus menunya dulu.', ['n' => $jumlah, 'nama' => $item->nama]) : null;
     }
 
 }

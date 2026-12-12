@@ -24,9 +24,9 @@ class CekAkses
             return $next($request);
         }
 
-        abort_if($request->routeIs(DaftarKontrol::AWALAN_UTAMA.'.*'), 403, 'Anda tidak memiliki akses ke halaman ini.');
+        abort_if($request->routeIs(DaftarKontrol::AWALAN_UTAMA.'.*'), 403, __('Anda tidak memiliki akses ke halaman ini.'));
 
-        $pesan = 'Menu ini sedang tidak tersedia untuk peran Anda. Hubungi Admin Utama bila perlu.';
+        $pesan = __('Menu ini sedang tidak tersedia untuk peran Anda. Hubungi Admin Utama bila perlu.');
 
         return $request->isMethod('GET')
             ? redirect()->route($user->ruteDashboard())->with('galat', $pesan)

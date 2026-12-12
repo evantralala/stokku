@@ -72,7 +72,7 @@ class KosongkanStokTest extends TestCase
             ->assertOk()
             ->assertSee('data-popup-isi', false)
             ->assertDontSee('checked', false)
-            ->assertSeeInOrder(['Pilih semua bahan (3)', 'Beras Jepang', 'Stok 8 kg → 0', 'Kecap Lama', '1,5 kg → 0 · nonaktif', 'Nori'])
+            ->assertSeeInOrder(['Pilih semua bahan (3)', 'Beras Jepang', 'Stok 8 kg jadi 0', 'Kecap Lama', '1,5 kg jadi 0, nonaktif', 'Nori'])
             ->assertSee('Ketik KOSONGKAN');
     }
 
@@ -130,7 +130,7 @@ class KosongkanStokTest extends TestCase
         $this->get(route('admin-utama.stok.kosongkan', ['bahan' => $this->beras->id, 'lokasi' => $this->pusat->id]))
             ->assertOk()
             ->assertSee('Kosongkan Beras Jepang')
-            ->assertSee('8 kg → 0')
+            ->assertSee('8 kg jadi 0')
             ->assertSee('name="bahan[]" value="'.$this->beras->id.'"', false)
             ->assertDontSee('Nori')
             ->assertDontSee('Pilih semua bahan')

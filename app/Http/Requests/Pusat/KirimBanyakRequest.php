@@ -30,7 +30,7 @@ class KirimBanyakRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'permintaan.*' => 'Pilihan permintaan tidak dikenal. Muat ulang halaman.',
+            'permintaan.*' => __('Pilihan permintaan tidak dikenal. Muat ulang halaman.'),
         ];
     }
 }

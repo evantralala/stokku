@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Services\LogPerubahanService;
+use App\Support\Kalimat;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 /**
  * Catatan siapa mengubah apa dan kapan. Ditulis lewat LogPerubahanService,
@@ -36,6 +39,7 @@ class LogPerubahan extends Model
         'kategori',
         'aksi',
         'ringkasan',
+        'terjemahan',
         'rincian',
         'objek_tipe',
         'objek_id',
@@ -45,6 +49,7 @@ class LogPerubahan extends Model
     protected function casts(): array
     {
         return [
+            'terjemahan' => 'array',
             'rincian'    => 'array',
             'created_at' => 'datetime',
         ];
@@ -98,9 +103,14 @@ class LogPerubahan extends Model
         };
     }
 
+    public function ringkasanTampil(): string
+    {
+        return $this->terjemahan ? Str::limit(Kalimat::dari($this->terjemahan)->teks(), LogPerubahanService::MAKS_RINGKASAN - 3) : $this->ringkasan;
+    }
+
     /** $log->label_kategori -> "Pengaturan" */
     protected function labelKategori(): Attribute
     {
-        return Attribute::get(fn () => self::LABEL_KATEGORI[$this->kategori] ?? $this->kategori);
+        return Attribute::get(fn () => __(self::LABEL_KATEGORI[$this->kategori] ?? $this->kategori));
     }
 }

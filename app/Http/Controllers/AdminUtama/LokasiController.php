@@ -104,8 +104,7 @@ class LokasiController extends DataMasterController
             $pusatLain = Cabang::pusatAktifSelain($item->id);
 
             if ($pusatLain) {
-                return "Tidak bisa diaktifkan karena {$pusatLain->nama} masih menjadi Gudang Pusat aktif. "
-                    .'Nonaktifkan Gudang Pusat itu terlebih dahulu.';
+                return __('Tidak bisa diaktifkan karena :nama masih menjadi Gudang Pusat aktif. Nonaktifkan Gudang Pusat itu terlebih dahulu.', ['nama' => $pusatLain->nama]);
             }
         }
 
@@ -113,8 +112,7 @@ class LokasiController extends DataMasterController
             $jumlahPengguna = $item->users()->where('aktif', true)->count();
 
             if ($jumlahPengguna > 0) {
-                return "Masih ada {$jumlahPengguna} pengguna aktif di {$item->nama}. "
-                    .'Pindahkan atau nonaktifkan pengguna tersebut terlebih dahulu.';
+                return __('Masih ada :n pengguna aktif di :nama. Pindahkan atau nonaktifkan pengguna tersebut terlebih dahulu.', ['n' => $jumlahPengguna, 'nama' => $item->nama]);
             }
         }
 
@@ -127,11 +125,11 @@ class LokasiController extends DataMasterController
         $jumlah = DB::table('stok_saldo')->where('cabang_id', $item->id)->where('saldo', '!=', 0)->count();
 
         if ($jumlah > 0) {
-            return "Masih ada stok {$jumlah} bahan di {$item->nama}. Kosongkan stoknya dulu (Stok → Kosongkan), lalu hapus lagi.";
+            return __('Masih ada stok :n bahan di :nama. Kosongkan stoknya dulu di halaman Stok, lalu hapus lagi.', ['n' => $jumlah, 'nama' => $item->nama]);
         }
 
         if (StokMutasi::query()->menunggu()->where('cabang_id', $item->id)->exists()) {
-            return "{$item->nama} masih punya dokumen yang menunggu persetujuan. Selesaikan dokumennya dulu.";
+            return __(':nama masih punya dokumen yang menunggu persetujuan. Selesaikan dokumennya dulu.', ['nama' => $item->nama]);
         }
 
         return null;

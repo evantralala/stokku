@@ -53,9 +53,9 @@ class ImporOpnameService extends ImporExcel
     public function teksUnggah(): array
     {
         return [
-            'Impor Opname',
-            'Isi kolom Hitung Fisik. Bahan yang tidak diisi dianggap 0.',
-            'Unduh Templat',
+            __('Impor Opname'),
+            __('Isi kolom Hitung Fisik. Bahan yang tidak diisi dianggap 0.'),
+            __('Unduh Templat'),
         ];
     }
 
@@ -147,26 +147,26 @@ class ImporOpnameService extends ImporExcel
             $pesan = [];
 
             if (! $b) {
-                $pesan[] = $namaBahan === '' ? 'Nama bahan wajib diisi.' : "Bahan {$namaBahan} tidak ada di daftar bahan baku.";
+                $pesan[] = $namaBahan === '' ? __('Nama bahan wajib diisi.') : __('Bahan :bahan tidak ada di daftar bahan baku.', ['bahan' => $namaBahan]);
             } elseif (! $dihitung->has($b->id)) {
-                $pesan[] = "Bahan {$b->nama} sedang nonaktif dan stoknya kosong, jadi tidak ikut opname.";
+                $pesan[] = __('Bahan :nama sedang nonaktif dan stoknya kosong, jadi tidak ikut opname.', ['nama' => $b->nama]);
             }
 
             if (! is_numeric($fisik) || $fisik < 0 || $fisik > OpnameHitungRequest::MAKS_QTY) {
-                $pesan[] = 'Hitung Fisik harus angka 0 atau lebih, mis. 24,5.';
+                $pesan[] = __('Hitung Fisik harus angka 0 atau lebih, mis. 24,5.');
             }
 
             if (mb_strlen((string) $catatan) > OpnameHitungRequest::MAKS_CATATAN) {
-                $pesan[] = 'Catatan maksimal '.OpnameHitungRequest::MAKS_CATATAN.' karakter.';
+                $pesan[] = __('Catatan maksimal :max karakter.', ['max' => OpnameHitungRequest::MAKS_CATATAN]);
             }
 
             $diperiksa[] = ['baris' => $no, 'data' => $data, 'pesan' => $pesan,
-                'catatan' => $kosong && $pesan === [] ? ['Hitung Fisik kosong, dianggap 0.'] : []];
+                'catatan' => $kosong && $pesan === [] ? [__('Hitung Fisik kosong, dianggap 0.')] : []];
         }
 
         $umum = match (true) {
             ($hambatan = $this->opname->hambatanMulai($lokasi->fresh())) !== null => $hambatan,
-            $diperiksa !== [] && collect($diperiksa)->doesntContain('data.diisi', true) => 'Kolom Hitung Fisik masih kosong semua. Isi hasil hitung dulu.',
+            $diperiksa !== [] && collect($diperiksa)->doesntContain('data.diisi', true) => __('Kolom Hitung Fisik masih kosong semua. Isi hasil hitung dulu.'),
             default => null,
         };
         $adaSalah = collect($diperiksa)->contains(fn ($r) => $r['pesan'] !== []);
@@ -175,7 +175,7 @@ class ImporOpnameService extends ImporExcel
             $pesan = $umum !== null ? [$umum, ...$r['pesan']] : $r['pesan'];
 
             if ($pesan === [] && $adaSalah) {
-                $pesan = ['Opname tidak dibuat karena ada baris lain yang salah.'];
+                $pesan = [__('Opname tidak dibuat karena ada baris lain yang salah.')];
             }
 
             return [
@@ -190,7 +190,7 @@ class ImporOpnameService extends ImporExcel
 
     public function teksBarisSalah(): string
     {
-        return 'Opname tidak dibuat selama masih ada baris salah isi. Betulkan di file lalu unggah ulang.';
+        return __('Opname tidak dibuat selama masih ada baris salah isi. Betulkan di file lalu unggah ulang.');
     }
 
     public function catatanPratinjau(array $baris): array
@@ -202,9 +202,9 @@ class ImporOpnameService extends ImporExcel
             return [];
         }
 
-        $nama = $tidakAda->take(5)->implode(', ').($tidakAda->count() > 5 ? ', dan '.($tidakAda->count() - 5).' lainnya' : '');
+        $nama = $tidakAda->take(5)->implode(', ').($tidakAda->count() > 5 ? ', '.__('dan :n lainnya', ['n' => $tidakAda->count() - 5]) : '');
 
-        return [$tidakAda->count().' bahan tidak ada di file dan dianggap 0: '.$nama.'.'];
+        return [__(':n bahan tidak ada di file dan dianggap 0: :daftar.', ['n' => $tidakAda->count(), 'daftar' => $nama])];
     }
 
     public function simpan(array $mentah, User $oleh, ?string $namaFile): array
@@ -216,7 +216,7 @@ class ImporOpnameService extends ImporExcel
             $salah = $hasil->firstWhere('status', self::STATUS_SALAH);
 
             if ($salah !== null) {
-                throw new DomainException('Opname tidak dibuat: '.$salah['pesan'][0].' Betulkan file lalu unggah ulang.');
+                throw new DomainException(__('Opname tidak dibuat: :alasan Betulkan file lalu unggah ulang.', ['alasan' => $salah['pesan'][0]]));
             }
 
             $hitung = $hasil->mapWithKeys(fn ($r) => [$r['data']['bahan_baku_id'] => [
@@ -232,8 +232,8 @@ class ImporOpnameService extends ImporExcel
                 'disimpan' => count($hitung),
                 'dilewati' => 0,
                 'catatan'  => array_values(array_filter([
-                    $nol > 0 ? $nol.' bahan lain dianggap 0' : null,
-                    'opname '.$opname->nomor.' dikirim ke Admin Utama',
+                    $nol > 0 ? __(':n bahan lain dianggap 0', ['n' => $nol]) : null,
+                    __('opname :nomor dikirim ke Admin Utama', ['nomor' => $opname->nomor]),
                 ])),
             ];
         });
@@ -242,8 +242,8 @@ class ImporOpnameService extends ImporExcel
     public function ringkasan(array $data): array
     {
         return [
-            $data['bahan'] !== '' ? $data['bahan'] : '(tanpa nama bahan)',
-            $data['fisik'] !== null ? 'Hitung fisik '.Angka::tampil($data['fisik']).' '.$data['satuan'] : '',
+            $data['bahan'] !== '' ? $data['bahan'] : __('(tanpa nama bahan)'),
+            $data['fisik'] !== null ? __('Hitung fisik :jumlah', ['jumlah' => Angka::tampil($data['fisik']).' '.$data['satuan']]) : '',
         ];
     }
 
@@ -267,6 +267,6 @@ class ImporOpnameService extends ImporExcel
 
     private function lokasiDipakai(): Cabang
     {
-        return $this->lokasi ?? throw new LogicException('Lokasi opname belum dipilih.');
+        return $this->lokasi ?? throw new LogicException(__('Lokasi opname belum dipilih.'));
     }
 }

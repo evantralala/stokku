@@ -38,7 +38,7 @@ class GrafikDasborService
     {
         [$awal, , $perHari] = self::rentang($periode);
 
-        return $perHari ? $awal->translatedFormat('F Y') : 'Tahun '.$awal->year;
+        return $perHari ? $awal->translatedFormat('F Y') : __('Tahun :tahun', ['tahun' => $awal->year]);
     }
 
     /**

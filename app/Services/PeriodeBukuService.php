@@ -13,6 +13,7 @@ use App\Models\Permintaan;
 use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\Angka;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -61,22 +62,22 @@ class PeriodeBukuService
     {
         $alasan = [];
         $hitung = [
-            'dokumen menunggu persetujuan'       => $this->antrean->daftar()->count(),
-            'permintaan belum selesai'           => Permintaan::query()->where('status', Permintaan::STATUS_MENUNGGU)->count(),
-            'kiriman belum diterima cabang'      => Kiriman::query()->whereIn('status', [Kiriman::STATUS_DISIAPKAN, Kiriman::STATUS_DIKIRIM])->count(),
-            'opname belum selesai'               => Opname::query()->belumSelesai()->count(),
-            'dokumen dikembalikan untuk diperbaiki' => BarangMasuk::query()->where('status', BarangMasuk::STATUS_REVISI)->count()
+            ':n dokumen menunggu persetujuan'       => $this->antrean->daftar()->count(),
+            ':n permintaan belum selesai'           => Permintaan::query()->where('status', Permintaan::STATUS_MENUNGGU)->count(),
+            ':n kiriman belum diterima cabang'      => Kiriman::query()->whereIn('status', [Kiriman::STATUS_DISIAPKAN, Kiriman::STATUS_DIKIRIM])->count(),
+            ':n opname belum selesai'               => Opname::query()->belumSelesai()->count(),
+            ':n dokumen dikembalikan untuk diperbaiki' => BarangMasuk::query()->where('status', BarangMasuk::STATUS_REVISI)->count()
                 + BarangKeluar::query()->where('status', BarangKeluar::STATUS_REVISI)->count(),
         ];
 
         foreach ($hitung as $label => $n) {
             if ($n > 0) {
-                $alasan[] = Angka::tampil($n).' '.$label;
+                $alasan[] = __($label, ['n' => Angka::tampil($n)]);
             }
         }
 
         if ($alasan === [] && StokMutasi::query()->menunggu()->exists()) {
-            $alasan[] = 'Masih ada perubahan stok yang belum disahkan';
+            $alasan[] = __('Masih ada perubahan stok yang belum disahkan');
         }
 
         return $alasan;
@@ -164,7 +165,7 @@ class PeriodeBukuService
         $penghalang = $this->penghalang();
 
         if ($penghalang !== []) {
-            throw new DomainException('Selesaikan dulu: '.mb_strtolower(implode(', ', $penghalang)).'.');
+            throw new DomainException(__('Selesaikan dulu: :daftar.', ['daftar' => mb_strtolower(implode(', ', $penghalang))]));
         }
 
         $nama = Str::squish($nama);
@@ -208,7 +209,7 @@ class PeriodeBukuService
         Cache::flush();
 
         $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'periode.tutup',
-            'Tutup buku periode '.$nama.' ('.$periode->rentang().'). Arsip: '.$periode->berkas_excel.', '.$periode->berkas_cadangan.'.');
+            Kalimat::buat('Tutup buku periode :nama (:rentang). Arsip: :excel, :cadangan.', ['nama' => $nama, 'rentang' => $periode->rentang(), 'excel' => $periode->berkas_excel, 'cadangan' => $periode->berkas_cadangan]));
 
         return $periode->fresh();
     }
@@ -229,7 +230,7 @@ class PeriodeBukuService
     public function catatUnduh(User $oleh, PeriodeBuku $periode, string $jenis): void
     {
         $this->log->catat($oleh, LogPerubahan::KATEGORI_SISTEM, 'periode.unduh',
-            'Arsip periode '.$periode->nama.' diunduh ('.($jenis === 'excel' ? 'Excel' : 'cadangan database').').');
+            Kalimat::buat($jenis === 'excel' ? 'Arsip periode :nama diunduh (Excel).' : 'Arsip periode :nama diunduh (cadangan database).', ['nama' => $periode->nama]));
     }
 
     /** @return array<string, int> [label => jumlah] */

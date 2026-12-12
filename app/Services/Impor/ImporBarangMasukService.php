@@ -142,7 +142,7 @@ class ImporBarangMasukService extends ImporExcel
             ];
 
             if (blank($isi['jumlah'])) {
-                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => ['Jumlah kosong.'], 'catatan' => []];
+                $hasil[] = ['baris' => $no, 'status' => self::STATUS_DILEWATI, 'data' => $data, 'pesan' => [__('Jumlah kosong.')], 'catatan' => []];
 
                 continue;
             }
@@ -150,23 +150,23 @@ class ImporBarangMasukService extends ImporExcel
             $pesan = [];
 
             if ($tanggal === null) {
-                $pesan[] = blank($isi['tanggal']) ? 'Tanggal wajib diisi.' : 'Tanggal tidak terbaca. Pakai HH/BB/TTTT, mis. 16/10/2026.';
+                $pesan[] = blank($isi['tanggal']) ? __('Tanggal wajib diisi.') : __('Tanggal tidak terbaca. Pakai HH/BB/TTTT, mis. 16/10/2026.');
             } elseif ($tanggal > $hariIni) {
-                $pesan[] = 'Tanggal barang masuk tidak boleh setelah hari ini.';
+                $pesan[] = __('Tanggal barang masuk tidak boleh setelah hari ini.');
             }
 
             if (! $b) {
-                $pesan[] = $namaBahan === '' ? 'Nama bahan wajib diisi.' : "Bahan {$namaBahan} tidak ada di daftar bahan baku.";
+                $pesan[] = $namaBahan === '' ? __('Nama bahan wajib diisi.') : __('Bahan :bahan tidak ada di daftar bahan baku.', ['bahan' => $namaBahan]);
             } elseif (! $b->aktif) {
-                $pesan[] = "Bahan {$b->nama} sedang nonaktif.";
+                $pesan[] = __('Bahan :nama sedang nonaktif.', ['nama' => $b->nama]);
             }
 
             if (! is_numeric($jumlah) || $jumlah <= 0 || $jumlah > BarangMasukRequest::MAKS_QTY) {
-                $pesan[] = 'Jumlah harus angka lebih dari 0.';
+                $pesan[] = __('Jumlah harus angka lebih dari 0.');
             }
 
             if (mb_strlen((string) $keterangan) > BarangMasukRequest::MAKS_KETERANGAN) {
-                $pesan[] = 'Keterangan maksimal '.BarangMasukRequest::MAKS_KETERANGAN.' karakter.';
+                $pesan[] = __('Keterangan maksimal :max karakter.', ['max' => BarangMasukRequest::MAKS_KETERANGAN]);
             }
 
             $diperiksa[] = ['no' => $no, 'data' => $data, 'pesan' => $pesan, 'catatan' => []];
@@ -180,7 +180,7 @@ class ImporBarangMasukService extends ImporExcel
                     'baris'   => $r['no'],
                     'status'  => $salah ? self::STATUS_SALAH : self::STATUS_SIAP,
                     'data'    => $r['data'],
-                    'pesan'   => $salah && $r['pesan'] === [] ? ['Dokumen tanggal ini tidak dibuat karena ada baris lain yang salah.'] : $r['pesan'],
+                    'pesan'   => $salah && $r['pesan'] === [] ? [__('Dokumen tanggal ini tidak dibuat karena ada baris lain yang salah.')] : $r['pesan'],
                     'catatan' => $salah ? [] : $r['catatan'],
                 ];
             }
@@ -217,7 +217,7 @@ class ImporBarangMasukService extends ImporExcel
             return [
                 'disimpan' => $siap->count(),
                 'dilewati' => $hasil->count() - $siap->count(),
-                'catatan'  => $dokumen === [] ? [] : [count($dokumen).' dokumen menunggu persetujuan Admin Utama ('.implode(', ', $dokumen).')'],
+                'catatan'  => $dokumen === [] ? [] : [__(':n dokumen menunggu persetujuan Admin Utama (:nomor)', ['n' => count($dokumen), 'nomor' => implode(', ', $dokumen)])],
             ];
         });
     }
@@ -227,7 +227,7 @@ class ImporBarangMasukService extends ImporExcel
         $tanggal = strlen($data['tanggal']) === 10 ? Carbon::parse($data['tanggal'])->translatedFormat('j M Y') : $data['tanggal'];
 
         return [
-            $data['bahan'] !== '' ? $data['bahan'] : '(tanpa nama bahan)',
+            $data['bahan'] !== '' ? $data['bahan'] : __('(tanpa nama bahan)'),
             collect([
                 $tanggal,
                 $data['jumlah'] !== null ? Angka::tampil($data['jumlah']).' '.$data['satuan'] : null,
@@ -237,6 +237,6 @@ class ImporBarangMasukService extends ImporExcel
 
     private function lokasiDipakai(): Cabang
     {
-        return $this->lokasi ?? throw new LogicException('Lokasi barang masuk belum dipilih.');
+        return $this->lokasi ?? throw new LogicException(__('Lokasi barang masuk belum dipilih.'));
     }
 }

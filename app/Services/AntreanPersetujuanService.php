@@ -90,7 +90,7 @@ class AntreanPersetujuanService
             ->map(fn (Permintaan $p) => $this->baris(
                 Permintaan::DOKUMEN_TIPE, $p, $p->nomor, $p->cabang, $p->diajukan_pada, $p->batas_keputusan,
                 false, $p->otomatis(),
-                $p->menunggu_count.' barang', route('admin-utama.persetujuan.permintaan', $p),
+                __(':n barang', ['n' => $p->menunggu_count]), route('admin-utama.persetujuan.permintaan', $p),
             ));
     }
 
@@ -103,7 +103,7 @@ class AntreanPersetujuanService
             ->get()
             ->map(fn (BarangMasuk $b) => $this->baris(
                 BarangMasuk::DOKUMEN_TIPE, $b, $b->nomor, $b->cabang, $b->updated_at, null, false, false,
-                $b->detail_count.' barang', route('admin-utama.persetujuan.barang-masuk', $b),
+                __(':n barang', ['n' => $b->detail_count]), route('admin-utama.persetujuan.barang-masuk', $b),
             ));
     }
 
@@ -117,7 +117,7 @@ class AntreanPersetujuanService
             ->get()
             ->map(fn (BarangKeluar $b) => $this->baris(
                 BarangKeluar::DOKUMEN_TIPE, $b, $b->nomor, $b->cabang, $b->updated_at, null, false, false,
-                $b->detail_count.' barang', route('admin-utama.persetujuan.barang-keluar', $b),
+                __(':n barang', ['n' => $b->detail_count]), route('admin-utama.persetujuan.barang-keluar', $b),
             ));
     }
 
@@ -130,7 +130,7 @@ class AntreanPersetujuanService
             ->get()
             ->map(fn (Opname $o) => $this->baris(
                 Opname::DOKUMEN_TIPE, $o, $o->nomor, $o->cabang, $o->updated_at, null, true, false,
-                $o->detail_count.' bahan · stok dikunci', route('admin-utama.persetujuan.opname', $o),
+                __(':n bahan, stok dikunci', ['n' => $o->detail_count]), route('admin-utama.persetujuan.opname', $o),
             ));
     }
 }

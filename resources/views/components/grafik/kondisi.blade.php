@@ -3,7 +3,7 @@
     Prop: jumlah ([lampu => angka], dari PantauanStokService::hitungPerLampu), rute atau jangkar (diteruskan ke x-lampu-kepala),
           judul, sub (opsional).
 --}}
-@props(['jumlah', 'rute' => null, 'jangkar' => null, 'judul' => 'Kondisi Stok', 'sub' => null])
+@props(['jumlah', 'rute' => null, 'jangkar' => null, 'judul' => null, 'sub' => null])
 
 @php
     $lampu = \App\Services\PantauanStokService::class;
@@ -23,7 +23,7 @@
 <section {{ $attributes->class(['panel', 'grafik-kartu', 'donat-kartu']) }}>
     <div class="panel-head">
         <div>
-            <h2>{{ $judul }}</h2>
+            <h2>{{ $judul ?? __('Kondisi Stok') }}</h2>
             @if ($sub)
                 <div class="sub">{{ $sub }}</div>
             @endif
@@ -32,10 +32,10 @@
 
     <div class="donat-badan">
         <div class="donat" style="background: {{ $latar }}" role="img"
-             aria-label="{{ $total }} bahan: {{ $jumlah[$lampu::LAMPU_MERAH] ?? 0 }} habis, {{ $jumlah[$lampu::LAMPU_KUNING] ?? 0 }} menipis, {{ $jumlah[$lampu::LAMPU_HIJAU] ?? 0 }} aman">
+             aria-label="{{ __(':total bahan: :habis habis, :menipis menipis, :aman aman', ['total' => $total, 'habis' => $jumlah[$lampu::LAMPU_MERAH] ?? 0, 'menipis' => $jumlah[$lampu::LAMPU_KUNING] ?? 0, 'aman' => $jumlah[$lampu::LAMPU_HIJAU] ?? 0]) }}">
             <div class="donat-lubang">
                 <span class="donat-angka num">{{ $persenAman }}%</span>
-                <span class="donat-ket">aman</span>
+                <span class="donat-ket">{{ __('aman') }}</span>
             </div>
         </div>
         <x-lampu-kepala :jumlah="$jumlah" :rute="$rute" :jangkar="$jangkar" />

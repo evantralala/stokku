@@ -34,7 +34,7 @@ class PermintaanController extends CabangController
     {
         $lokasi = $this->lokasi($request);
 
-        return $this->unduhPerPeriode($request, 'Permintaan '.$lokasi->nama, 'cabang.permintaan.unduh', route('cabang.permintaan'),
+        return $this->unduhPerPeriode($request, __('Permintaan :lokasi', ['lokasi' => $lokasi->nama]), 'cabang.permintaan.unduh', route('cabang.permintaan'),
             fn (Periode $periode) => $ekspor->permintaan($lokasi, $periode));
     }
 
@@ -81,7 +81,7 @@ class PermintaanController extends CabangController
 
         return redirect()
             ->route('cabang.permintaan.lihat', $permintaan)
-            ->with('sukses', "Permintaan {$permintaan->nomor} terkirim dan menunggu persetujuan Admin Utama.");
+            ->with('sukses', __('Permintaan :nomor terkirim dan menunggu persetujuan Admin Utama.', ['nomor' => $permintaan->nomor]));
     }
 
     public function show(Request $request, Permintaan $permintaan): View
@@ -114,7 +114,7 @@ class PermintaanController extends CabangController
             return redirect()->route('cabang.permintaan.lihat', $permintaan)->with('galat', $e->getMessage());
         }
 
-        return redirect()->route('cabang.permintaan')->with('sukses', "Permintaan {$permintaan->nomor} dibatalkan.");
+        return redirect()->route('cabang.permintaan')->with('sukses', __('Permintaan :nomor dibatalkan.', ['nomor' => $permintaan->nomor]));
     }
 
     private function form(Cabang $lokasi, array $baris, int $jumlahUsulan): View
@@ -158,10 +158,10 @@ class PermintaanController extends CabangController
     private function teksKondisi(BahanBaku $bahan, array $kondisi): string
     {
         $satuan = $bahan->satuanBeli->nama;
-        $teks = 'Stok sekarang '.Angka::tampil($bahan->keSatuanBeli($kondisi['saldo'])).' '.$satuan;
+        $teks = __('Stok sekarang :jumlah', ['jumlah' => Angka::tampil($bahan->keSatuanBeli($kondisi['saldo'])).' '.$satuan]);
 
         if ($kondisi['minimum'] > 0) {
-            $teks .= ' · minimum '.Angka::tampil($bahan->keSatuanBeli($kondisi['minimum'])).' '.$satuan;
+            $teks .= ', '.__('minimum :jumlah', ['jumlah' => Angka::tampil($bahan->keSatuanBeli($kondisi['minimum'])).' '.$satuan]);
         }
 
         return $teks;

@@ -86,6 +86,6 @@ class Pengaturan extends Model
 
         $rentang = Angka::tampil($this->nilai_min ?? 0, 2).'–'.Angka::tampil($this->nilai_maks, 2);
 
-        return trim($rentang.' '.$this->satuan);
+        return trim($rentang.' '.__((string) $this->satuan));
     }
 }

@@ -105,7 +105,7 @@ class LaporanHarianService
         $tanggal ??= now();
 
         if ($pengaturan->alamat === []) {
-            throw new DomainException('Isi minimal satu email tujuan dulu.');
+            throw new DomainException(__('Isi minimal satu email tujuan dulu.'));
         }
 
         $isi = $this->susun($pengguna, Daftar::saring($pengguna->role, $pengaturan->laporan ?? []), $tanggal);
@@ -126,13 +126,13 @@ class LaporanHarianService
     public function susun(User $pengguna, array $laporan, Carbon $tanggal): array
     {
         if ($laporan === []) {
-            throw new DomainException('Centang minimal satu laporan dulu.');
+            throw new DomainException(__('Centang minimal satu laporan dulu.'));
         }
 
         $lokasi = $pengguna->isAdminUtama() ? null : $pengguna->cabang;
 
         if (! $pengguna->isAdminUtama() && $lokasi === null) {
-            throw new DomainException('Akun ini belum punya lokasi, jadi laporannya tidak bisa dibuat.');
+            throw new DomainException(__('Akun ini belum punya lokasi, jadi laporannya tidak bisa dibuat.'));
         }
 
         $periode = Periode::antara($tanggal, $tanggal);
@@ -156,11 +156,11 @@ class LaporanHarianService
         }
 
         $buku->setActiveSheetIndex(0);
-        $tempat = $lokasi?->nama ?? 'Semua Lokasi';
+        $tempat = $lokasi?->nama ?? __('Semua Lokasi');
         $hari = $tanggal->translatedFormat('j F Y');
 
         return [
-            'subjek'    => 'Laporan Harian '.$tempat.' · '.$hari.' · '.Identitas::aplikasi(),
+            'subjek'    => __('Laporan Harian :tempat, :hari, :aplikasi', ['tempat' => $tempat, 'hari' => $hari, 'aplikasi' => Identitas::aplikasi()]),
             'ringkasan' => $ringkasan,
             'lampiran'  => $this->isiBerkas($buku),
             'nama_file' => Str::slug('laporan harian '.($lokasi?->kode ?? 'semua').' '.$tanggal->toDateString()).'.xlsx',
@@ -172,9 +172,8 @@ class LaporanHarianService
         $this->salinLembar($buku, $this->ekspor->stok($lokasi), 'Stok');
         $lampu = PantauanStokService::hitungPerLampu($this->pantauan->daftar($lokasi));
 
-        return ['judul' => 'Stok '.$lokasi->nama, 'baris' => [
-            ($lampu[PantauanStokService::LAMPU_MERAH] ?? 0).' habis/minus · '.($lampu[PantauanStokService::LAMPU_KUNING] ?? 0)
-                .' menipis · '.($lampu[PantauanStokService::LAMPU_HIJAU] ?? 0).' aman',
+        return ['judul' => __('Stok :lokasi', ['lokasi' => $lokasi->nama]), 'baris' => [
+            __(':habis habis/minus, :menipis menipis, :aman aman', ['habis' => $lampu[PantauanStokService::LAMPU_MERAH] ?? 0, 'menipis' => $lampu[PantauanStokService::LAMPU_KUNING] ?? 0, 'aman' => $lampu[PantauanStokService::LAMPU_HIJAU] ?? 0]),
         ]];
     }
 
@@ -183,8 +182,8 @@ class LaporanHarianService
         $this->salinLembar($buku, $this->ekspor->penjualan($lokasi, $periode), 'Penjualan');
         $menu = $this->laporan->penjualanMenu($lokasi, $periode);
 
-        return ['judul' => 'Penjualan '.$lokasi->nama, 'baris' => [
-            $menu->isEmpty() ? 'Belum ada penjualan tercatat.' : $menu->sum('porsi').' porsi dari '.$menu->count().' menu',
+        return ['judul' => __('Penjualan :lokasi', ['lokasi' => $lokasi->nama]), 'baris' => [
+            $menu->isEmpty() ? __('Belum ada penjualan tercatat.') : __(':porsi porsi dari :n menu', ['porsi' => $menu->sum('porsi'), 'n' => $menu->count()]),
         ]];
     }
 
@@ -198,7 +197,7 @@ class LaporanHarianService
             ->whereBetween('dikirim_pada', [$periode->dari, $periode->sampai])
             ->count();
 
-        return ['judul' => $masuk ? 'Barang diterima' : 'Kiriman keluar', 'baris' => [$jumlah.' kiriman']];
+        return ['judul' => $masuk ? __('Barang diterima') : __('Kiriman keluar'), 'baris' => [__(':n kiriman', ['n' => $jumlah])]];
     }
 
     private function kirimanPusat(Spreadsheet $buku, Cabang $lokasi, Periode $periode): array
@@ -206,7 +205,7 @@ class LaporanHarianService
         $keluar = $this->kiriman($buku, $lokasi, $periode, false);
         $masuk = $this->kiriman($buku, $lokasi, $periode, true);
 
-        return ['judul' => 'Kiriman', 'baris' => ['Keluar: '.$keluar['baris'][0], 'Masuk: '.$masuk['baris'][0]]];
+        return ['judul' => __('Kiriman'), 'baris' => [__('Keluar: :isi', ['isi' => $keluar['baris'][0]]), __('Masuk: :isi', ['isi' => $masuk['baris'][0]])]];
     }
 
     private function barangMasuk(Spreadsheet $buku, Cabang $lokasi, Periode $periode): array
@@ -231,7 +230,7 @@ class LaporanHarianService
 
         $dokumen = $detail->pluck('barang_masuk_id')->unique()->count();
 
-        return ['judul' => 'Barang masuk', 'baris' => [$dokumen.' dokumen, '.$detail->count().' baris barang']];
+        return ['judul' => __('Barang masuk'), 'baris' => [__(':dokumen dokumen, :n baris barang', ['dokumen' => $dokumen, 'n' => $detail->count()])]];
     }
 
     private function rusak(Spreadsheet $buku, Cabang $lokasi, Periode $periode): array
@@ -243,7 +242,7 @@ class LaporanHarianService
             ->where('status', '!=', BarangKeluar::STATUS_BATAL)
             ->count();
 
-        return ['judul' => 'Barang rusak', 'baris' => [$jumlah.' laporan']];
+        return ['judul' => __('Barang rusak'), 'baris' => [__(':n laporan', ['n' => $jumlah])]];
     }
 
     private function menipis(Spreadsheet $buku): array
@@ -254,8 +253,7 @@ class LaporanHarianService
         foreach ($this->lokasiAktif() as $lokasi) {
             $daftar = $this->pantauan->daftar($lokasi)->filter(fn (array $r) => $r['lampu'] !== PantauanStokService::LAMPU_HIJAU);
             $lampu = PantauanStokService::hitungPerLampu($daftar);
-            $ringkas[] = $lokasi->nama.': '.($lampu[PantauanStokService::LAMPU_MERAH] ?? 0).' habis/minus, '
-                .($lampu[PantauanStokService::LAMPU_KUNING] ?? 0).' menipis';
+            $ringkas[] = __(':lokasi: :habis habis/minus, :menipis menipis', ['lokasi' => $lokasi->nama, 'habis' => $lampu[PantauanStokService::LAMPU_MERAH] ?? 0, 'menipis' => $lampu[PantauanStokService::LAMPU_KUNING] ?? 0]);
 
             foreach ($daftar->sortBy(fn (array $r) => [$r['lampu'] === PantauanStokService::LAMPU_MERAH ? 0 : 1, $r['bahan']->nama]) as $r) {
                 $b = $r['bahan'];
@@ -273,7 +271,7 @@ class LaporanHarianService
             $baris, teksKosong: 'Semua stok aman.');
         $this->salinLembar($buku, $sumber, 'Stok Menipis');
 
-        return ['judul' => 'Stok menipis & habis', 'baris' => $ringkas === [] ? ['Belum ada lokasi aktif.'] : $ringkas];
+        return ['judul' => __('Stok menipis & habis'), 'baris' => $ringkas === [] ? [__('Belum ada lokasi aktif.')] : $ringkas];
     }
 
     private function penjualanSemua(Spreadsheet $buku, Periode $periode): array
@@ -283,7 +281,7 @@ class LaporanHarianService
 
         foreach ($this->lokasiAktif()->where('jenis', Cabang::JENIS_CABANG) as $lokasi) {
             $menu = $this->laporan->penjualanMenu($lokasi, $periode);
-            $ringkas[] = $lokasi->nama.': '.($menu->isEmpty() ? 'belum ada penjualan' : $menu->sum('porsi').' porsi');
+            $ringkas[] = $menu->isEmpty() ? __(':lokasi: belum ada penjualan', ['lokasi' => $lokasi->nama]) : __(':lokasi: :n porsi', ['lokasi' => $lokasi->nama, 'n' => $menu->sum('porsi')]);
             $menu->each(fn ($m) => $baris->push([$lokasi->nama, $m->kategori, $m->nama, $m->porsi]));
         }
 
@@ -293,7 +291,7 @@ class LaporanHarianService
             $baris, ['Porsi'], 'Belum ada penjualan tercatat.');
         $this->salinLembar($buku, $sumber, 'Penjualan');
 
-        return ['judul' => 'Penjualan semua cabang', 'baris' => $ringkas === [] ? ['Belum ada cabang aktif.'] : $ringkas];
+        return ['judul' => __('Penjualan semua cabang'), 'baris' => $ringkas === [] ? [__('Belum ada cabang aktif.')] : $ringkas];
     }
 
     private function menunggu(Spreadsheet $buku): array
@@ -312,8 +310,8 @@ class LaporanHarianService
 
         $mendesak = $antrean->where('mendesak', true)->count();
 
-        return ['judul' => 'Menunggu persetujuan', 'baris' => [
-            $antrean->count().' dokumen'.($mendesak > 0 ? ', '.$mendesak.' mendesak' : ''),
+        return ['judul' => __('Menunggu persetujuan'), 'baris' => [
+            __(':n dokumen', ['n' => $antrean->count()]).($mendesak > 0 ? ', '.__(':n mendesak', ['n' => $mendesak]) : ''),
         ]];
     }
 
@@ -325,7 +323,7 @@ class LaporanHarianService
             $this->salinLembar($buku, $this->ekspor->stok($l), 'Stok '.$l->kode);
         }
 
-        return ['judul' => 'Stok lengkap', 'baris' => [$lokasi->count().' lokasi, satu lembar per lokasi di lampiran']];
+        return ['judul' => __('Stok lengkap'), 'baris' => [__(':n lokasi, satu lembar per lokasi di lampiran', ['n' => $lokasi->count()])]];
     }
 
     private function rusakOpname(Spreadsheet $buku, Periode $periode): array
@@ -347,8 +345,8 @@ class LaporanHarianService
         $this->salinLembar($buku, $sumber, 'Barang Rusak');
         $this->salinLembar($buku, $sumber, 'Selisih Opname');
 
-        return ['judul' => 'Barang rusak & selisih opname', 'baris' => [
-            $rusak->count().' bahan rusak · '.$opname->count().' bahan berselisih',
+        return ['judul' => __('Barang rusak & selisih opname'), 'baris' => [
+            __(':rusak bahan rusak, :selisih bahan berselisih', ['rusak' => $rusak->count(), 'selisih' => $opname->count()]),
         ]];
     }
 

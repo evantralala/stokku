@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\Kalimat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 /** Pemberitahuan untuk satu pengguna. Dibuat lewat App\Services\NotifikasiService. */
 class Notifikasi extends Model
@@ -22,6 +24,7 @@ class Notifikasi extends Model
         'judul',
         'keterangan',
         'tautan',
+        'terjemahan',
         'dibaca_pada',
     ];
 
@@ -29,6 +32,7 @@ class Notifikasi extends Model
     {
         return [
             'dibaca_pada' => 'datetime',
+            'terjemahan'  => 'array',
         ];
     }
 
@@ -45,6 +49,20 @@ class Notifikasi extends Model
     public function scopeBelumDibaca(Builder $query): void
     {
         $query->whereNull('dibaca_pada');
+    }
+
+    public function judulTampil(): string
+    {
+        $data = $this->terjemahan['judul'] ?? null;
+
+        return $data ? Str::limit(Kalimat::dari($data)->teks(), self::MAKS_JUDUL, '') : $this->judul;
+    }
+
+    public function keteranganTampil(): ?string
+    {
+        $data = $this->terjemahan['keterangan'] ?? null;
+
+        return $data ? Str::limit(Kalimat::dari($data)->teks(), self::MAKS_KETERANGAN - 3) : $this->keterangan;
     }
 
     public function sudahDibaca(): bool

@@ -52,16 +52,16 @@ class IsiStokRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'baris.required'                             => 'Centang minimal satu bahan yang mau diisi.',
-            'baris.*.bahan_baku_id.required'             => 'Bahan tidak ditemukan. Tutup lalu buka lagi.',
-            'baris.*.bahan_baku_id.integer'              => 'Bahan tidak ditemukan. Tutup lalu buka lagi.',
-            'baris.*.bahan_baku_id.distinct'             => 'Bahan ini muncul dua kali.',
-            'baris.*.bahan_baku_id.exists'               => 'Bahan ini sudah tidak aktif. Hapus centangnya.',
-            'baris.*.qty.required'                       => 'Isi jumlahnya.',
-            'baris.*.qty.numeric'                        => 'Jumlah harus berupa angka, mis. 5 atau 2,5.',
-            'baris.*.qty.gt'                             => 'Jumlah harus lebih dari 0.',
-            'baris.*.qty.max'                            => 'Jumlah terlalu besar. Periksa lagi angkanya.',
-            'keterangan.max'                             => 'Keterangan maksimal :max karakter.',
+            'baris.required'                             => __('Centang minimal satu bahan yang mau diisi.'),
+            'baris.*.bahan_baku_id.required'             => __('Bahan tidak ditemukan. Tutup lalu buka lagi.'),
+            'baris.*.bahan_baku_id.integer'              => __('Bahan tidak ditemukan. Tutup lalu buka lagi.'),
+            'baris.*.bahan_baku_id.distinct'             => __('Bahan ini muncul dua kali.'),
+            'baris.*.bahan_baku_id.exists'               => __('Bahan ini sudah tidak aktif. Hapus centangnya.'),
+            'baris.*.qty.required'                       => __('Isi jumlahnya.'),
+            'baris.*.qty.numeric'                        => __('Jumlah harus berupa angka, mis. 5 atau 2,5.'),
+            'baris.*.qty.gt'                             => __('Jumlah harus lebih dari 0.'),
+            'baris.*.qty.max'                            => __('Jumlah terlalu besar. Periksa lagi angkanya.'),
+            'keterangan.max'                             => __('Keterangan maksimal :max karakter.'),
         ];
     }
 

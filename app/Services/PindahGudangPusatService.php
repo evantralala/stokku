@@ -12,6 +12,7 @@ use App\Models\LogPerubahan;
 use App\Models\StokMutasi;
 use App\Models\User;
 use App\Support\NomorDokumen;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -55,26 +56,26 @@ class PindahGudangPusatService
         $hambatan = [];
 
         if (Cabang::query()->whereKey($pusat->id)->value('opname_aktif')) {
-            $hambatan[] = 'Stock opname di '.$pusat->nama.' belum selesai. Selesaikan atau batalkan dulu.';
+            $hambatan[] = __('Stock opname di :lokasi belum selesai. Selesaikan atau batalkan dulu.', ['lokasi' => $pusat->nama]);
         }
 
         $menunggu = StokMutasi::query()->menunggu()->where('cabang_id', $pusat->id)->distinct()->count('dokumen_id');
 
         if ($menunggu > 0) {
-            $hambatan[] = $menunggu.' transaksi di '.$pusat->nama.' masih menunggu persetujuan atau penerimaan.';
+            $hambatan[] = __(':n transaksi di :lokasi masih menunggu persetujuan atau penerimaan.', ['n' => $menunggu, 'lokasi' => $pusat->nama]);
         }
 
         $revisi = BarangMasuk::query()->where('cabang_id', $pusat->id)->where('status', BarangMasuk::STATUS_REVISI)->count()
             + BarangKeluar::query()->where('cabang_id', $pusat->id)->where('status', BarangKeluar::STATUS_REVISI)->count();
 
         if ($revisi > 0) {
-            $hambatan[] = $revisi.' dokumen di '.$pusat->nama.' masih perlu diperbaiki. Perbaiki atau batalkan dulu.';
+            $hambatan[] = __(':n dokumen di :lokasi masih perlu diperbaiki. Perbaiki atau batalkan dulu.', ['n' => $revisi, 'lokasi' => $pusat->nama]);
         }
 
         $retur = Kiriman::query()->where('ke_cabang_id', $pusat->id)->where('status', Kiriman::STATUS_DIKIRIM)->count();
 
         if ($retur > 0) {
-            $hambatan[] = $retur.' kiriman ke '.$pusat->nama.' masih dalam perjalanan. Terima dulu.';
+            $hambatan[] = __(':n kiriman ke :lokasi masih dalam perjalanan. Terima dulu.', ['n' => $retur, 'lokasi' => $pusat->nama]);
         }
 
         return $hambatan;
@@ -92,7 +93,7 @@ class PindahGudangPusatService
             $lama = Cabang::query()->pusat()->aktif()->lockForUpdate()->first();
 
             if ($lama === null) {
-                throw new DomainException('Belum ada Gudang Pusat aktif yang bisa dipindah.');
+                throw new DomainException(__('Belum ada Gudang Pusat aktif yang bisa dipindah.'));
             }
 
             $hambatan = $this->hambatan($lama);
@@ -126,8 +127,10 @@ class PindahGudangPusatService
 
             $this->notifikasi->keLokasi(
                 $baru,
-                'Gudang Pusat pindah ke '.$baru->nama,
-                'Stok dari '.$lama->nama.' sudah dipindah'.($kiriman ? ' ('.$kiriman->nomor.')' : '').'. Transaksi berikutnya dicatat di '.$baru->nama.'.',
+                Kalimat::buat('Gudang Pusat pindah ke :lokasi', ['lokasi' => $baru->nama]),
+                $kiriman
+                    ? Kalimat::buat('Stok dari :lama sudah dipindah (:nomor). Transaksi berikutnya dicatat di :baru.', ['lama' => $lama->nama, 'nomor' => $kiriman->nomor, 'baru' => $baru->nama])
+                    : Kalimat::buat('Stok dari :lama sudah dipindah. Transaksi berikutnya dicatat di :baru.', ['lama' => $lama->nama, 'baru' => $baru->nama]),
                 route('pusat.stok', [], false)
             );
 
@@ -135,7 +138,7 @@ class PindahGudangPusatService
                 $oleh,
                 LogPerubahan::KATEGORI_DATA,
                 'lokasi.pindah-pusat',
-                "Gudang Pusat dipindah dari {$lama->nama} ke {$baru->nama}: {$pindah->count()} bahan, {$admin} Admin Pusat, {$minimum} stok minimum.",
+                Kalimat::buat('Gudang Pusat dipindah dari :lama ke :baru: :bahan bahan, :admin Admin Pusat, :minimum stok minimum.', ['lama' => $lama->nama, 'baru' => $baru->nama, 'bahan' => $pindah->count(), 'admin' => $admin, 'minimum' => $minimum]),
                 ['dari' => $lama->nama, 'ke' => $baru->nama, 'kiriman' => $kiriman?->nomor, 'bahan_minus' => $minus],
                 $baru
             );

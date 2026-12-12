@@ -5,9 +5,9 @@
 @extends('layouts.app')
 
 @section('crumb')
-    <a class="link" href="{{ route($rute, $parameterLokasi) }}">Stok {{ $lokasi->nama }}</a>
+    <a class="link" href="{{ route($rute, $parameterLokasi) }}">{{ __('Stok :lokasi', ['lokasi' => $lokasi->nama]) }}</a>
 @endsection
-@section('judul', 'Lembar Opname')
+@section('judul', __('Lembar Opname'))
 @section('sub', $lokasi->nama)
 
 @section('content')
@@ -16,18 +16,18 @@
             <input type="hidden" name="{{ $kunci }}" value="{{ $nilai }}">
         @endforeach
 
-        <p class="intip-catatan satuan">PDF berisi nama bahan, stok sistem, dan satuan per kategori, dengan kolom kosong untuk hasil hitung fisik.</p>
+        <p class="intip-catatan satuan">{{ __('PDF berisi nama bahan, stok sistem, dan satuan per kategori, dengan kolom kosong untuk hasil hitung fisik.') }}</p>
 
         <div class="form-grid">
-            <x-form.pilihan name="kategori" label="Kategori" :pilihan="$pilihanKategori" kosong="Semua Kategori" lebar />
+            <x-form.pilihan name="kategori" :label="__('Kategori')" :pilihan="$pilihanKategori" :kosong="__('Semua Kategori')" lebar />
         </div>
 
         <div class="simpan-bar lekat">
             <div class="simpan-aksi">
-                <a class="btn" href="{{ route($rute, $parameterLokasi) }}" data-popup-batal>Batal</a>
+                <a class="btn" href="{{ route($rute, $parameterLokasi) }}" data-popup-batal>{{ __('Batal') }}</a>
                 <button type="submit" class="btn btn-merah">
                     <x-ikon nama="masuk" />
-                    Unduh PDF
+                    {{ __('Unduh PDF') }}
                 </button>
             </div>
         </div>

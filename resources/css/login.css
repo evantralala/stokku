@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tema.css";
+@import "./bahasa.css";
 
 @source '../views/auth/*.blade.php';
 
@@ -56,6 +57,7 @@
 
 @layer components {
     .layar {
+        position: relative;
         display: grid;
         grid-template-columns: 1fr;
         min-height: 100dvh;

@@ -17,10 +17,10 @@
 @endphp
 
 @section('crumb')
-    <a class="link" href="{{ route($rute, $parameterLokasi) }}">Stok {{ $lokasi->nama }}</a>
+    <a class="link" href="{{ route($rute, $parameterLokasi) }}">{{ __('Stok :lokasi', ['lokasi' => $lokasi->nama]) }}</a>
 @endsection
-@section('judul', $minta ? 'Minta Stok' : 'Isi Stok')
-@section('sub', $lokasi->nama.' · '.$daftar->count().' bahan')
+@section('judul', $minta ? __('Minta Stok') : __('Isi Stok'))
+@section('sub', __(':lokasi, :n bahan', ['lokasi' => $lokasi->nama, 'n' => $daftar->count()]))
 
 @section('content')
     <form class="panel isi-stok" method="POST" action="{{ route($rute.'.isi.simpan', $parameterLokasi) }}" novalidate data-popup-isi>
@@ -28,9 +28,9 @@
 
         <p class="intip-catatan satuan">
             @if ($minta)
-                Semua bahan yang dicentang menjadi satu permintaan ke Admin Utama. Jumlah awal = stok minimum + {{ $teksPersen }}; ubah dulu bila perlu.
+                {{ __('Semua bahan yang dicentang menjadi satu permintaan ke Admin Utama. Jumlah awal = stok minimum + :persen; ubah dulu bila perlu.', ['persen' => $teksPersen]) }}
             @else
-                Stok {{ $lokasi->nama }} langsung bertambah dan tercatat di riwayat. Jumlah awal = stok minimum + {{ $teksPersen }}; ubah dulu bila perlu.
+                {{ __('Stok :lokasi langsung bertambah dan tercatat di riwayat. Jumlah awal = stok minimum + :persen; ubah dulu bila perlu.', ['lokasi' => $lokasi->nama, 'persen' => $teksPersen]) }}
             @endif
         </p>
 
@@ -39,11 +39,11 @@
         @enderror
 
         @if ($sudahDiminta->isNotEmpty())
-            <p class="intip-catatan satuan">Sudah dalam permintaan yang berjalan: {{ $sudahDiminta->implode(', ') }}.</p>
+            <p class="intip-catatan satuan">{{ __('Sudah dalam permintaan yang berjalan: :daftar.', ['daftar' => $sudahDiminta->implode(', ')]) }}</p>
         @endif
 
         @if ($daftar->isEmpty())
-            <x-kosong gambar="selesai">Tidak ada bahan habis atau menipis yang perlu diisi.</x-kosong>
+            <x-kosong gambar="selesai">{{ __('Tidak ada bahan habis atau menipis yang perlu diisi.') }}</x-kosong>
         @else
             <ul class="isi-stok-daftar">
                 @foreach ($daftar as $r)
@@ -58,8 +58,8 @@
                             <span class="isi-stok-teks">
                                 <span class="nama-barang">{{ $b->nama }}</span>
                                 <span class="satuan">
-                                    Stok {{ $keBeli($b, $r['saldo']) }} ·
-                                    {{ $r['minimum'] > 0 ? 'Min. '.$keBeli($b, $r['minimum']) : 'Min. belum diatur' }}
+                                    {{ __('Stok :jumlah', ['jumlah' => $keBeli($b, $r['saldo'])]) }},
+                                    {{ $r['minimum'] > 0 ? __('Min. :jumlah', ['jumlah' => $keBeli($b, $r['minimum'])]) : __('Min. belum diatur') }}
                                 </span>
                             </span>
                             <x-lampu-stok :status="$r['status']" :rinci="false" />
@@ -67,9 +67,9 @@
                         <input type="hidden" name="{{ $awalan }}[bahan_baku_id]" value="{{ $b->id }}">
 
                         <div class="isi-stok-isian">
-                            <x-isian-jumlah bebas :name="$awalan.'[qty]'" :label="$minta ? 'Jumlah Diminta' : 'Jumlah Ditambah'"
+                            <x-isian-jumlah bebas :name="$awalan.'[qty]'" :label="$minta ? __('Jumlah Diminta') : __('Jumlah Ditambah')"
                                             desimal :value="$r['usulan']" :satuan="$b->satuanBeli->nama" maxlength="24" placeholder="0"
-                                            :bantu="$r['usulan'] !== null ? 'Usulan: minimum + '.$teksPersen : 'Minimum belum diatur, isi sendiri'" />
+                                            :bantu="$r['usulan'] !== null ? __('Usulan: minimum + :persen', ['persen' => $teksPersen]) : __('Minimum belum diatur, isi sendiri')" />
                         </div>
                     </li>
                 @endforeach
@@ -77,18 +77,18 @@
 
             @unless ($minta)
                 <div class="form-grid isi-stok-keterangan">
-                    <x-form.teks name="keterangan" label="Keterangan" lebar :maxlength="$maksKeterangan" autocomplete="off"
-                                 placeholder="Opsional, mis. belanja pasar pagi" />
+                    <x-form.teks name="keterangan" :label="__('Keterangan')" lebar :maxlength="$maksKeterangan" autocomplete="off"
+                                 :placeholder="__('Opsional, mis. belanja pasar pagi')" />
                 </div>
             @endunless
         @endif
 
         @if ($daftar->isNotEmpty())
-            <x-form.simpan :batal="route($rute, $parameterLokasi)" :label="$minta ? 'Kirim Permintaan' : 'Tambah Stok'" />
+            <x-form.simpan :batal="route($rute, $parameterLokasi)" :label="$minta ? __('Kirim Permintaan') : __('Tambah Stok')" />
         @else
             <div class="simpan-bar lekat">
                 <div class="simpan-aksi">
-                    <a class="btn" href="{{ route($rute, $parameterLokasi) }}" data-popup-batal>Tutup</a>
+                    <a class="btn" href="{{ route($rute, $parameterLokasi) }}" data-popup-batal>{{ __('Tutup') }}</a>
                 </div>
             </div>
         @endif

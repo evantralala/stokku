@@ -24,7 +24,7 @@ class AksesRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'akses.*' => 'Isian hak akses tidak valid. Muat ulang halaman lalu coba lagi.',
+            'akses.*' => __('Isian hak akses tidak valid. Muat ulang halaman lalu coba lagi.'),
         ];
     }
 }

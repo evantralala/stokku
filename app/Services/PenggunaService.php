@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Cabang;
 use App\Models\LogPerubahan;
 use App\Models\User;
+use App\Support\Kalimat;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -68,7 +69,7 @@ class PenggunaService
                 $oleh,
                 LogPerubahan::KATEGORI_AKUN,
                 $aktif ? 'akun.nyala' : 'akun.mati',
-                ($aktif ? 'Akun dinyalakan: ' : 'Akun dimatikan: ').$pengguna->nama,
+                Kalimat::buat($aktif ? 'Akun dinyalakan: :nama' : 'Akun dimatikan: :nama', ['nama' => $pengguna->nama]),
                 [],
                 $pengguna,
             );
@@ -81,7 +82,7 @@ class PenggunaService
             $oleh,
             LogPerubahan::KATEGORI_PENGGUNA,
             'pengguna.tambah',
-            "Pengguna ditambahkan: {$pengguna->nama}",
+            Kalimat::buat('Pengguna ditambahkan: :nama', ['nama' => $pengguna->nama]),
             LogPerubahanService::rincian([], $this->teksTampilan($pengguna->getAttributes()), self::LABEL_KOLOM),
             $pengguna,
         );
@@ -100,7 +101,7 @@ class PenggunaService
             return;
         }
 
-        $this->log->catat($oleh, LogPerubahan::KATEGORI_PENGGUNA, 'pengguna.ubah', "Data pengguna diubah: {$pengguna->nama}", $rincian, $pengguna);
+        $this->log->catat($oleh, LogPerubahan::KATEGORI_PENGGUNA, 'pengguna.ubah', Kalimat::buat('Data pengguna diubah: :nama', ['nama' => $pengguna->nama]), $rincian, $pengguna);
     }
 
     public function catatDihapus(User $pengguna, User $oleh): void
@@ -109,7 +110,7 @@ class PenggunaService
             $oleh,
             LogPerubahan::KATEGORI_PENGGUNA,
             'pengguna.hapus',
-            "Pengguna dihapus: {$pengguna->nama} ({$pengguna->username})",
+            Kalimat::buat('Pengguna dihapus: :nama (:username)', ['nama' => $pengguna->nama, 'username' => $pengguna->username]),
             [],
             $pengguna,
         );
@@ -121,7 +122,7 @@ class PenggunaService
         DB::transaction(function () use ($pengguna, $passwordBaru, $oleh) {
             $pengguna->aturPassword($passwordBaru);
 
-            $this->log->catat($oleh, LogPerubahan::KATEGORI_PENGGUNA, 'pengguna.password', "Password diatur ulang: {$pengguna->nama}", [], $pengguna);
+            $this->log->catat($oleh, LogPerubahan::KATEGORI_PENGGUNA, 'pengguna.password', Kalimat::buat('Password diatur ulang: :nama', ['nama' => $pengguna->nama]), [], $pengguna);
         });
     }
 

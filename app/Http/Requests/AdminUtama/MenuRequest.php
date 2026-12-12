@@ -32,15 +32,15 @@ class MenuRequest extends DataMasterRequest
     public function messages(): array
     {
         return [
-            'nama.unique' => 'Menu dengan nama ini sudah ada. Periksa daftar menu.',
+            'nama.unique' => __('Menu dengan nama ini sudah ada. Periksa daftar menu.'),
         ] + $this->pesanFoto();
     }
 
     public function attributes(): array
     {
         return [
-            'nama'             => 'nama menu',
-            'kategori_menu_id' => 'kategori menu',
+            'nama'             => __('nama menu'),
+            'kategori_menu_id' => __('kategori menu'),
         ];
     }
 

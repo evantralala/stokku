@@ -52,24 +52,24 @@ class ResepRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'berlaku_sejak.after_or_equal'   => 'Tanggal berlaku tidak boleh sebelum hari ini. Resep yang sudah lewat tidak bisa diubah supaya laporan lama tetap benar.',
-            'berlaku_sejak.date_format'      => 'Pilih tanggal berlaku dari kalender.',
-            'baris.required'                 => 'Tambahkan minimal satu bahan ke resep.',
-            'baris.*.bahan_baku_id.required' => 'Pilih bahan dari daftar.',
-            'baris.*.bahan_baku_id.integer'  => 'Pilih bahan dari daftar.',
-            'baris.*.bahan_baku_id.distinct' => 'Bahan ini sudah ada di baris lain. Gabungkan takarannya di satu baris.',
-            'baris.*.bahan_baku_id.exists'   => 'Bahan ini sudah tidak aktif atau tidak ditemukan. Pilih bahan lain.',
-            'baris.*.jumlah.required'        => 'Isi takaran bahan ini.',
-            'baris.*.jumlah.numeric'         => 'Takaran harus berupa angka, mis. 150 atau 2,5.',
-            'baris.*.jumlah.gt'              => 'Takaran harus lebih dari 0.',
-            'baris.*.jumlah.max'             => 'Takaran terlalu besar. Periksa lagi angkanya.',
+            'berlaku_sejak.after_or_equal'   => __('Tanggal berlaku tidak boleh sebelum hari ini. Resep yang sudah lewat tidak bisa diubah supaya laporan lama tetap benar.'),
+            'berlaku_sejak.date_format'      => __('Pilih tanggal berlaku dari kalender.'),
+            'baris.required'                 => __('Tambahkan minimal satu bahan ke resep.'),
+            'baris.*.bahan_baku_id.required' => __('Pilih bahan dari daftar.'),
+            'baris.*.bahan_baku_id.integer'  => __('Pilih bahan dari daftar.'),
+            'baris.*.bahan_baku_id.distinct' => __('Bahan ini sudah ada di baris lain. Gabungkan takarannya di satu baris.'),
+            'baris.*.bahan_baku_id.exists'   => __('Bahan ini sudah tidak aktif atau tidak ditemukan. Pilih bahan lain.'),
+            'baris.*.jumlah.required'        => __('Isi takaran bahan ini.'),
+            'baris.*.jumlah.numeric'         => __('Takaran harus berupa angka, mis. 150 atau 2,5.'),
+            'baris.*.jumlah.gt'              => __('Takaran harus lebih dari 0.'),
+            'baris.*.jumlah.max'             => __('Takaran terlalu besar. Periksa lagi angkanya.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'berlaku_sejak' => 'tanggal berlaku',
+            'berlaku_sejak' => __('tanggal berlaku'),
         ];
     }
 }

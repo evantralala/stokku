@@ -5,7 +5,7 @@
 <dialog class="popup" id="popup" aria-labelledby="popup-judul" data-ukuran="pendek">
     <div class="popup-kepala">
         <h2 id="popup-judul" data-popup-judul></h2>
-        <button type="button" class="popup-tutup" data-popup-tutup aria-label="Tutup">
+        <button type="button" class="popup-tutup" data-popup-tutup aria-label="{{ __('Tutup') }}">
             <x-ikon nama="silang" width="22" height="22" />
         </button>
     </div>

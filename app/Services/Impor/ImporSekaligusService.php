@@ -122,7 +122,7 @@ class ImporSekaligusService
         $hasil = array_filter($hasil, fn (array $l) => $l['mentah'] !== []);
 
         if ($hasil === []) {
-            throw new DomainException('Tidak ada lembar yang dikenali. Beri nama lembar Lokasi, Bahan, Menu, Resep, Stok Minimum, atau Stok.');
+            throw new DomainException(__('Tidak ada lembar yang dikenali. Beri nama lembar Lokasi, Bahan, Menu, Resep, Stok Minimum, atau Stok.'));
         }
 
         uksort($hasil, fn ($a, $b) => array_search($a, array_keys(self::LEMBAR), true) <=> array_search($b, array_keys(self::LEMBAR), true));
@@ -164,11 +164,11 @@ class ImporSekaligusService
     public function pesanSimpan(array $hasil): string
     {
         $simpan = collect($hasil)->filter(fn (array $h) => $h['disimpan'] > 0)
-            ->map(fn (array $h, string $jenis) => $h['label'].' '.$h['disimpan'].($jenis === 'resep' ? ' menu' : ''))
+            ->map(fn (array $h, string $jenis) => __($h['label']).' '.$h['disimpan'].($jenis === 'resep' ? ' '.__('menu') : ''))
             ->implode(', ');
         $dilewati = collect($hasil)->sum('dilewati');
 
-        return ($simpan !== '' ? 'Tersimpan: '.$simpan.'.' : 'Tidak ada data baru.').($dilewati > 0 ? ' '.$dilewati.' baris dilewati.' : '');
+        return ($simpan !== '' ? __('Tersimpan: :daftar.', ['daftar' => $simpan]) : __('Tidak ada data baru.')).($dilewati > 0 ? ' '.__(':n baris dilewati.', ['n' => $dilewati]) : '');
     }
 
     public function templat(): Spreadsheet
@@ -269,17 +269,17 @@ class ImporSekaligusService
                 : collect(array_filter([LokasiImpor::cari($lokasi, $teks)]));
 
             $salah = match (true) {
-                $teks === '' => 'Lokasi wajib diisi (kode lokasi, Semua, atau Semua Cabang).',
-                ! $semua && $sasaran->isEmpty() => "Lokasi {$teks} tidak dikenal.",
-                ! $semua && ! $sasaran->first()->aktif => $sasaran->first()->nama.' sedang nonaktif.',
+                $teks === '' => __('Lokasi wajib diisi (kode lokasi, Semua, atau Semua Cabang).'),
+                ! $semua && $sasaran->isEmpty() => __('Lokasi :teks tidak dikenal.', ['teks' => $teks]),
+                ! $semua && ! $sasaran->first()->aktif => __(':nama sedang nonaktif.', ['nama' => $sasaran->first()->nama]),
                 default => null,
             };
 
             if ($salah !== null || $sasaran->isEmpty()) {
                 $lainnya++;
                 $baris[] = ['baris' => $no, 'status' => $salah !== null ? ImporExcel::STATUS_SALAH : ImporExcel::STATUS_DILEWATI,
-                    'data' => [], 'pesan' => [$salah ?? 'Semua lokasinya sudah diisi di baris lain.'], 'catatan' => [],
-                    'betul' => [], 'tebakan' => [], 'tunggu' => [], 'ringkas' => [Str::squish((string) ($isi['bahan'] ?? '')) ?: '(tanpa nama bahan)', $teks]];
+                    'data' => [], 'pesan' => [$salah ?? __('Semua lokasinya sudah diisi di baris lain.')], 'catatan' => [],
+                    'betul' => [], 'tebakan' => [], 'tunggu' => [], 'ringkas' => [Str::squish((string) ($isi['bahan'] ?? '')) ?: __('(tanpa nama bahan)'), $teks]];
 
                 continue;
             }
@@ -306,7 +306,7 @@ class ImporSekaligusService
 
                 if ($l->opname_aktif && $r['status'] === ImporExcel::STATUS_SIAP) {
                     $r['status'] = ImporExcel::STATUS_SALAH;
-                    $r['pesan'] = [$l->nama.' sedang stock opname. Selesaikan opname dulu.'];
+                    $r['pesan'] = [__(':lokasi sedang stock opname. Selesaikan opname dulu.', ['lokasi' => $l->nama])];
                 }
 
                 $baris[] = $r + ['ringkas' => [$judul, collect([$l->nama, $ket])->filter()->implode(' · ')]];
@@ -377,12 +377,12 @@ class ImporSekaligusService
 
             if (blank($isi['satuan'] ?? null) && blank($isi['satuan_dasar'] ?? null)) {
                 $mentah[$no]['satuan'] = self::SATUAN_BAWAAN;
-                $catatan[$no][] = 'Satuan kosong, dipakai '.self::SATUAN_BAWAAN.'. Bisa diubah di menu Bahan Baku.';
+                $catatan[$no][] = __('Satuan kosong, dipakai :satuan. Bisa diubah di menu Bahan Baku.', ['satuan' => self::SATUAN_BAWAAN]);
             }
 
             if (blank($isi['kategori'] ?? null)) {
                 $mentah[$no]['kategori'] = self::KATEGORI_BAWAAN;
-                $catatan[$no][] = 'Kategori kosong, dipakai '.self::KATEGORI_BAWAAN.'.';
+                $catatan[$no][] = __('Kategori kosong, dipakai :kategori.', ['kategori' => self::KATEGORI_BAWAAN]);
             }
         }
 
@@ -409,7 +409,7 @@ class ImporSekaligusService
             foreach ($daftar->keys() as $i => $no) {
                 $mentah[$no]['kategori_menu'] = self::KATEGORI_BAWAAN;
                 if ($i === 0) {
-                    $catatan[$no][] = 'Kategori menu kosong, dipakai '.self::KATEGORI_BAWAAN.'.';
+                    $catatan[$no][] = __('Kategori menu kosong, dipakai :kategori.', ['kategori' => self::KATEGORI_BAWAAN]);
                 }
             }
         }
@@ -422,11 +422,11 @@ class ImporSekaligusService
         try {
             return $this->layananBaca($jenis)->diLembar($nama)->diRentang($rentang)->bacaFile($file);
         } catch (DomainException $e) {
-            if ($e->getMessage() === 'File tidak berisi data.') {
+            if ($e->getMessage() === __('File tidak berisi data.')) {
                 return [];
             }
 
-            throw new DomainException('Lembar '.$nama.': '.$e->getMessage());
+            throw new DomainException(__('Lembar :nama: :pesan', ['nama' => $nama, 'pesan' => $e->getMessage()]));
         }
     }
 
